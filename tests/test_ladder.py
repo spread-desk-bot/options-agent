@@ -23,22 +23,34 @@ def stock(j, shares=50, entry=3.00, stop=2.70):
     return j.position(pid)
 
 
-def test_stock_ladder_sells_40_20_20_and_trails(j):
+def test_stock_ladder_sells_40_20_20_at_10_20_30_pct_and_trails(j):
     p = stock(j)
-    assert p.r_unit == 0.30 and p.target_price == 4.50          # cap at +5R
-    upd, sells, notes = ladder.step(p, 3.31, None)               # +1R
+    assert p.r_unit == 0.30 and p.target_price == 4.50          # cap at +50%
+    assert ladder.stage_levels(p) == [3.30, 3.60, 3.90]          # +10/+20/+30%
+    upd, sells, notes = ladder.step(p, 3.31, None)
     assert [(s.qty, s.stage) for s in sells] == [(20, 1)] and upd["stop_price"] == 3.00
     j.partial_close(p.id, 20, 6.2, {k: v for k, v in upd.items()})
     p = j.position(p.id)
     assert p.shares == 30 and p.realized_partial == 6.2
-    upd, sells, _ = ladder.step(p, 3.95, None)                   # jumps past +2R and +3R at once
+    upd, sells, _ = ladder.step(p, 4.20, None)                   # jumps past +20% and +30% at once
     assert [(s.qty, s.stage) for s in sells] == [(10, 2), (10, 3)]
-    assert upd["tp_stage"] == 3 and upd["stop_price"] == round(3.95 - 0.30, 2)   # runner trails 1R under the high
+    assert upd["tp_stage"] == 3 and upd["stop_price"] == 3.78    # runner trails 10% under the high
     j.partial_close(p.id, 20, 17.0, upd)
     p = j.position(p.id)
     assert p.shares == 10
     total = j.close_generic(p.id, 5.0, 3.50, "stop")
     assert total == round(6.2 + 17.0 + 5.0, 2)
+
+
+def test_old_r_based_ladder_is_moved_to_pct_stages(j):
+    p = stock(j, shares=20, entry=5.90, stop=5.44)
+    j.update_position(p.id, r_unit=0.46, target_price=8.20)      # what the R ladder left behind
+    p = j.position(p.id)
+    upd = ladder.init(p)
+    assert upd == {"r_unit": 0.59, "target_price": 8.85}
+    j.update_position(p.id, **upd)
+    assert ladder.init(j.position(p.id)) == {}
+    assert ladder.stage_levels(j.position(p.id)) == [6.49, 7.08, 7.67]
 
 
 def test_one_contract_spread_gets_the_stop_ladder_without_sells(j):
@@ -50,12 +62,21 @@ def test_one_contract_spread_gets_the_stop_ladder_without_sells(j):
     j.update_position(pid, **ladder.init(p))
     p = j.position(pid)
     assert p.target_at == 57.0                                   # cap at 95% of max profit
-    assert ladder.stage_levels(p) == [20.0, 36.0, 51.0]           # min(kR, 35/60/85% of max profit)
-    upd, sells, notes = ladder.step(p, None, 22.0)
+    assert ladder.stage_levels(p) == [10.0, 20.0, 30.0]           # +25/+50/+75% of the $40 debit
+    upd, sells, notes = ladder.step(p, None, 11.0)
     assert sells == [] and upd["stop_at"] == 0.0 and "too small to split" in notes[0]
     j.update_position(pid, **upd)
-    upd, sells, _ = ladder.step(j.position(pid), None, 40.0)
-    assert upd["stop_at"] == 20.0                                 # stop up to the stage-1 level
+    upd, sells, _ = ladder.step(j.position(pid), None, 21.0)
+    assert upd["stop_at"] == 10.0                                 # stop up to the stage-1 level
+
+
+def test_wide_spread_stages_are_capped_by_max_profit(j):
+    pid = j.add_position(ticker="QQQ", structure="bull_call", direction="bullish", sector="index",
+                         expiration="2027-01-15", credit=2.00, qty=1, max_loss=200, max_profit=100, stop_at=-100,
+                         target_at=50, mode="paper", sleeve="debit", kind="debit", entry_net=-2.00,
+                         legs_json=LEGS)
+    p = j.position(pid)
+    assert ladder.stage_levels(p) == [35.0, 60.0, 85.0]           # min(+25/50/75% of $200, 35/60/85% of $100)
 
 
 def test_credit_spread_moves_to_breakeven_at_a_quarter_of_the_credit(j):

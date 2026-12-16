@@ -820,7 +820,8 @@ class Desk:
                 "pnl": c.pnl if c else None, "distance_pct": c.distance_pct if c else None,
                 "tp_stage": p.tp_stage or 0, "orig_qty": p.orig_qty, "banked": p.realized_partial or 0,
                 "next_tp": (lambda lv: lv[p.tp_stage or 0] if lv and (p.tp_stage or 0) < len(lv) else None)(
-                    ladder.stage_levels(p) if p.r_unit else [])})
+                    ladder.stage_levels(p) if p.r_unit else []),
+                "next_tp_pct": ladder.next_pct(p) if p.r_unit else None})
         curve = self.j.equity_curve()
         if candidates:
             cands = [{"ticker": c.ticker, "status": c.status, "bias": c.bias, "iv_rank": c.iv_rank,
