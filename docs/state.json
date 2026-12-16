@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T10:35-05:00",
-  "slot": "scan",
+  "updated": "2026-12-16T10:36-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -8,15 +8,15 @@
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 97.96,
+    "cap": 95.37,
     "max_positions": 9,
     "total_risk_pct": 0.6,
     "start_date": "2026-12-11"
   },
-  "book_equity": 489.79,
-  "open_pnl": -9.66,
-  "equity": 480.13,
-  "at_risk": 103.18,
+  "book_equity": 476.87,
+  "open_pnl": -11.59,
+  "equity": 465.28,
+  "at_risk": 100.22,
   "positions": [
     {
       "id": 1,
@@ -37,30 +37,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 3.0,
+      "pnl": 2.5,
       "distance_pct": 7.1
-    },
-    {
-      "id": 3,
-      "ticker": "ATPC",
-      "label": "ATPC x76 shares",
-      "structure": "stock",
-      "status": "open",
-      "sleeve": "momentum",
-      "kind": "stock",
-      "mode": "paper",
-      "expiration": "2026-12-22",
-      "dte": null,
-      "credit": 1.6,
-      "qty": 76,
-      "shares": 76,
-      "max_loss": 12.16,
-      "stop": -12.16,
-      "target": 24.32,
-      "stop_price": 1.44,
-      "target_price": 1.92,
-      "pnl": -11.02,
-      "distance_pct": null
     },
     {
       "id": 4,
@@ -81,7 +59,29 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 3.38,
-      "pnl": -1.64,
+      "pnl": -1.23,
+      "distance_pct": null
+    },
+    {
+      "id": 6,
+      "ticker": "FLNC",
+      "label": "FLNC x20 shares",
+      "structure": "stock",
+      "status": "pending",
+      "sleeve": "momentum",
+      "kind": "stock",
+      "mode": "paper",
+      "expiration": "2026-12-23",
+      "dte": null,
+      "credit": 5.94,
+      "qty": 20,
+      "shares": 20,
+      "max_loss": 9.2,
+      "stop": -9.2,
+      "target": 18.4,
+      "stop_price": 5.48,
+      "target_price": 6.86,
+      "pnl": null,
       "distance_pct": null
     }
   ],
@@ -89,10 +89,10 @@
     "credit": {
       "label": "Credit spreads",
       "risk_pct": 0.2,
-      "cap": 97.96,
+      "cap": 95.37,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 3.0,
+      "open_pnl": 2.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -112,7 +112,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 73.47,
+      "cap": 71.53,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -135,7 +135,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 48.98,
+      "cap": 47.69,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -158,30 +158,30 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 24.49,
+      "cap": 23.84,
       "max_positions": 2,
-      "at_risk": 21.18,
-      "open_pnl": -12.66,
+      "at_risk": 18.22,
+      "open_pnl": -1.23,
       "stats": {
-        "trades": 0,
-        "win_rate": null,
+        "trades": 1,
+        "win_rate": 0.0,
         "avg_win": null,
-        "avg_loss": null,
-        "expectancy": null,
+        "avg_loss": -12.92,
+        "expectancy": -12.92,
         "breakeven_win_rate": null,
         "profit_factor": null,
-        "total": 0,
+        "total": -12.92,
         "slippage_avg": 0.0,
         "slippage_total": 0.0,
         "fills": 2,
         "excluded": 1
       },
-      "realized": -12.21
+      "realized": -25.13
     },
     "zerodte": {
       "label": "0DTE",
       "risk_pct": 0.1,
-      "cap": 48.98,
+      "cap": 47.69,
       "max_positions": 1,
       "at_risk": 0,
       "open_pnl": 0,
@@ -2555,7 +2555,7 @@
       {
         "ticker": "LIDR",
         "source": "Gapped up 100% at the open",
-        "last": 1.14,
+        "last": 1.18,
         "or_high": 1.24,
         "or_low": 1.0,
         "vwap": 1.13,
@@ -2573,7 +2573,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.405,
+        "last": 9.41,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.57,
@@ -2591,16 +2591,16 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 4% at the open",
-        "last": 6.855,
+        "last": 6.87,
         "or_high": 7.155,
         "or_low": 6.285,
-        "vwap": 6.55,
+        "vwap": 6.56,
         "note": "Waiting for a break above 7.16"
       },
       {
         "ticker": "NXL",
         "source": "Gapped up 25% at the open",
-        "last": 1.7801,
+        "last": 1.8,
         "or_high": 2.2,
         "or_low": 1.65,
         "vwap": 1.92,
@@ -2609,7 +2609,7 @@
       {
         "ticker": "GDHG",
         "source": "Gapped up 18% at the open",
-        "last": 1.245,
+        "last": 1.24,
         "or_high": 1.51,
         "or_low": 1.36,
         "vwap": 1.33,
@@ -2618,7 +2618,7 @@
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 2.6903,
+        "last": 2.66,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.81,
@@ -2627,7 +2627,7 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.64,
+        "last": 6.615,
         "or_high": 7.07,
         "or_low": 6.7182,
         "vwap": 6.84,
@@ -3010,6 +3010,10 @@
       [
         "10:35",
         480.13
+      ],
+      [
+        "10:36",
+        465.28
       ]
     ]
   },
@@ -3372,364 +3376,10 @@
         [
           "10:35",
           3.0
-        ]
-      ],
-      "3": [
-        [
-          "09:00",
-          7.6
-        ],
-        [
-          "09:01",
-          7.6
-        ],
-        [
-          "09:02",
-          7.6
-        ],
-        [
-          "09:03",
-          7.6
-        ],
-        [
-          "09:04",
-          7.6
-        ],
-        [
-          "09:05",
-          7.6
-        ],
-        [
-          "09:06",
-          7.6
-        ],
-        [
-          "09:07",
-          7.6
-        ],
-        [
-          "09:08",
-          7.6
-        ],
-        [
-          "09:09",
-          7.6
-        ],
-        [
-          "09:10",
-          7.6
-        ],
-        [
-          "09:11",
-          7.6
-        ],
-        [
-          "09:12",
-          7.6
-        ],
-        [
-          "09:13",
-          7.6
-        ],
-        [
-          "09:14",
-          7.6
-        ],
-        [
-          "09:15",
-          7.6
-        ],
-        [
-          "09:16",
-          7.6
-        ],
-        [
-          "09:17",
-          7.6
-        ],
-        [
-          "09:18",
-          7.6
-        ],
-        [
-          "09:19",
-          7.6
-        ],
-        [
-          "09:20",
-          7.6
-        ],
-        [
-          "09:21",
-          7.6
-        ],
-        [
-          "09:22",
-          7.6
-        ],
-        [
-          "09:23",
-          7.6
-        ],
-        [
-          "09:30",
-          7.69
-        ],
-        [
-          "09:32",
-          7.6
-        ],
-        [
-          "09:33",
-          6.84
-        ],
-        [
-          "09:34",
-          8.36
-        ],
-        [
-          "09:35",
-          9.88
-        ],
-        [
-          "09:36",
-          6.08
-        ],
-        [
-          "09:37",
-          6.08
-        ],
-        [
-          "09:38",
-          7.68
-        ],
-        [
-          "09:39",
-          7.6
-        ],
-        [
-          "09:40",
-          9.88
-        ],
-        [
-          "09:41",
-          9.88
-        ],
-        [
-          "09:42",
-          6.51
-        ],
-        [
-          "09:43",
-          7.15
-        ],
-        [
-          "09:44",
-          9.12
-        ],
-        [
-          "09:45",
-          6.21
-        ],
-        [
-          "09:46",
-          7.6
-        ],
-        [
-          "09:47",
-          3.8
-        ],
-        [
-          "09:48",
-          1.52
-        ],
-        [
-          "09:49",
-          2.66
-        ],
-        [
-          "09:50",
-          3.8
-        ],
-        [
-          "09:51",
-          0.0
-        ],
-        [
-          "09:52",
-          6.84
-        ],
-        [
-          "09:53",
-          2.21
-        ],
-        [
-          "09:54",
-          1.52
-        ],
-        [
-          "09:55",
-          1.52
-        ],
-        [
-          "09:56",
-          5.32
-        ],
-        [
-          "09:57",
-          3.42
-        ],
-        [
-          "09:58",
-          3.42
-        ],
-        [
-          "09:59",
-          1.52
-        ],
-        [
-          "10:00",
-          2.17
-        ],
-        [
-          "10:01",
-          4.55
-        ],
-        [
-          "10:02",
-          4.56
-        ],
-        [
-          "10:03",
-          0.76
-        ],
-        [
-          "10:04",
-          0.23
-        ],
-        [
-          "10:05",
-          2.28
-        ],
-        [
-          "10:06",
-          2.28
-        ],
-        [
-          "10:07",
-          2.28
-        ],
-        [
-          "10:08",
-          2.28
-        ],
-        [
-          "10:09",
-          -1.51
-        ],
-        [
-          "10:10",
-          -1.51
-        ],
-        [
-          "10:11",
-          -1.51
-        ],
-        [
-          "10:12",
-          -0.76
-        ],
-        [
-          "10:13",
-          0.0
-        ],
-        [
-          "10:14",
-          0.0
-        ],
-        [
-          "10:15",
-          0.76
-        ],
-        [
-          "10:16",
-          0.76
-        ],
-        [
-          "10:17",
-          0.76
-        ],
-        [
-          "10:18",
-          0.76
-        ],
-        [
-          "10:19",
-          0.76
-        ],
-        [
-          "10:20",
-          0.76
-        ],
-        [
-          "10:21",
-          0.76
-        ],
-        [
-          "10:22",
-          1.52
-        ],
-        [
-          "10:23",
-          1.52
-        ],
-        [
-          "10:24",
-          1.52
-        ],
-        [
-          "10:25",
-          -9.88
-        ],
-        [
-          "10:26",
-          -9.88
-        ],
-        [
-          "10:27",
-          -11.65
-        ],
-        [
-          "10:28",
-          -11.65
-        ],
-        [
-          "10:29",
-          -9.88
-        ],
-        [
-          "10:30",
-          -9.88
-        ],
-        [
-          "10:31",
-          -9.88
-        ],
-        [
-          "10:32",
-          -9.88
-        ],
-        [
-          "10:33",
-          -11.4
-        ],
-        [
-          "10:34",
-          -11.4
         ],
         [
-          "10:35",
-          -11.02
+          "10:36",
+          2.5
         ]
       ],
       "4": [
@@ -4088,25 +3738,39 @@
         [
           "10:35",
           -1.64
+        ],
+        [
+          "10:36",
+          -1.23
         ]
       ]
     }
   },
   "stats": {
-    "trades": 1,
-    "win_rate": 100.0,
+    "trades": 2,
+    "win_rate": 50.0,
     "avg_win": 2.0,
-    "avg_loss": null,
-    "expectancy": 2.0,
-    "breakeven_win_rate": null,
-    "profit_factor": null,
-    "total": 2.0,
+    "avg_loss": -12.92,
+    "expectancy": -5.46,
+    "breakeven_win_rate": 86.6,
+    "profit_factor": 0.15,
+    "total": -10.92,
     "slippage_avg": 0.0,
     "slippage_total": 0.0,
     "fills": 3,
     "excluded": 1
   },
   "closed": [
+    {
+      "label": "ATPC x76 shares",
+      "closed_at": "2026-12-16T15:36:16+00:00",
+      "realized": -12.92,
+      "exit_reason": "stop",
+      "credit": 1.6,
+      "debit": 1.43,
+      "mode": "paper",
+      "sleeve": "momentum"
+    },
     {
       "label": "SPY 693/694 bull call",
       "closed_at": "2026-12-16T15:25:20+00:00",
@@ -4155,6 +3819,26 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T15:36:18+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: FLNC stock (momentum stocks)"
+    },
+    {
+      "at": "2026-12-16T15:36:18+00:00",
+      "agent": "Main agent",
+      "text": "Paper buy placed: FLNC x20 shares at $5.94"
+    },
+    {
+      "at": "2026-12-16T15:36:16+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (stop): ATPC x76 shares sold at the bid $1.43, -13"
+    },
+    {
+      "at": "2026-12-16T15:36:15+00:00",
+      "agent": "Risk and journal",
+      "text": "STOP HIT on ATPC x76 shares: 1.43 at or under the 1.44 stop. Sell it."
+    },
     {
       "at": "2026-12-16T15:29:18+00:00",
       "agent": "Risk and journal",
@@ -4259,26 +3943,6 @@
       "at": "2026-12-15T18:45:48+00:00",
       "agent": "Main agent",
       "text": "Live scan placed a paper order: POWW stock (momentum stocks)"
-    },
-    {
-      "at": "2026-12-15T18:45:48+00:00",
-      "agent": "Main agent",
-      "text": "Paper buy placed: POWW x41 shares at $2.94"
-    },
-    {
-      "at": "2026-12-15T18:40:21+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill: ATPC x76 shares at $1.45"
-    },
-    {
-      "at": "2026-12-15T18:35:25+00:00",
-      "agent": "Scanner",
-      "text": "Live scan: 1 new setup(s)"
-    },
-    {
-      "at": "2026-12-15T18:35:25+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: ATPC stock (momentum stocks)"
     }
   ]
 }
