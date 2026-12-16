@@ -50,6 +50,20 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # The website's live copy is the newest state (1-minute runs publish it without a journal
+      # commit), so start from it: today's minute-by-minute charts carry on from run to run.
+      - name: Load the latest dashboard state
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SITE_TOKEN" ]; then exit 0; fi
+          if git clone -q --depth 1 -b live "https://x-access-token:${SITE_TOKEN}@github.com/${{ github.repository_owner }}/options-desk-site.git" live-in 2>/dev/null && [ -f live-in/state.json ]; then
+            mkdir -p docs && cp live-in/state.json docs/state.json && echo "Loaded the live state."
+          else
+            echo "No live state yet."
+          fi
+          rm -rf live-in
+
       - name: Pick the task
         id: pick
         env:
@@ -91,6 +105,10 @@ jobs:
         run: |
           git config user.name "options-agent bot"
           git config user.email "options-agent-bot@users.noreply.github.com"
+          if [ ! -f data/.commit ]; then
+            echo "Quiet run, nothing to save (the website still gets this run's state)."
+            exit 0
+          fi
           git add data docs
           if git diff --cached --quiet; then
             echo "Nothing to save."
@@ -110,10 +128,25 @@ jobs:
         run: |
           if [ -z "$SITE_TOKEN" ]; then echo "No SITE_DEPLOY_TOKEN yet, skipping the website."; exit 0; fi
           if [ ! -f docs/state.json ]; then echo "No state yet."; exit 0; fi
-          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/${{ github.repository_owner }}/options-desk-site.git" site-out
+          SITE_URL="https://x-access-token:${SITE_TOKEN}@github.com/${{ github.repository_owner }}/options-desk-site.git"
+          # 1. Live copy, every run: one commit on the "live" branch, replaced each time (no history).
+          #    The page reads it straight from GitHub, so it updates within a minute.
+          mkdir live-out && cp docs/state.json live-out/state.json
+          (cd live-out && git init -q -b live && git config user.name "options-agent bot" \
+            && git config user.email "options-agent-bot@users.noreply.github.com" \
+            && git add state.json && git commit -qm "Live state" && git push -qf "$SITE_URL" live) \
+            && echo "Live state published."
+          # 2. The page itself (and a backup copy of the state) on main: only when the page changed or
+          #    every 10 minutes, so GitHub Pages isn't rebuilt every minute.
+          git clone -q --depth 1 "$SITE_URL" site-out
+          last=$(cd site-out && git log -1 --format=%ct)
+          age=$(( $(date +%s) - last ))
           cp site/index.html site-out/index.html
-          cp docs/state.json site-out/state.json
           touch site-out/.nojekyll
+          if (cd site-out && git diff --quiet -- index.html) && [ "$age" -lt 600 ]; then
+            echo "Page unchanged and published ${age}s ago, skipping the Pages update."; exit 0
+          fi
+          cp docs/state.json site-out/state.json
           cd site-out
           git config user.name "options-agent bot"
           git config user.email "options-agent-bot@users.noreply.github.com"

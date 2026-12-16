@@ -289,3 +289,31 @@ def test_live_data_token_can_only_read_market_data():
                  lambda: t.get_order("acct", "1")):
         with pytest.raises(TradierError):
             call()
+
+
+def test_fast_check_is_quiet_and_builds_the_intraday_series(journal, monkeypatch, tmp_path):
+    import json
+    import agent.main as m
+    sent = []
+
+    class TG:
+        enabled = False
+        def send(self, text): sent.append(text)
+
+    class Sec:
+        finnhub_key = ""
+
+    desk = object.__new__(m.Desk)
+    desk.j, desk.tg, desk.sec, desk.paper, desk.md = journal, TG(), Sec(), None, object()
+    desk.mode = "alerts"
+    desk._changes0 = journal.db.total_changes
+    monkeypatch.setattr(m, "STATE_PATH", str(tmp_path / "state.json"))
+    monkeypatch.setattr(m, "DB_PATH", str(tmp_path / "agent.db"))
+    monkeypatch.setattr(desk, "handle_messages", lambda: None)
+    monkeypatch.setattr(desk, "zerodte_tickets", lambda *a, **k: [])
+    monkeypatch.setattr(m.momentum, "fast_breakouts", lambda *a, **k: [])
+    desk.fast_check()
+    desk.mark_changes()
+    st = json.load(open(tmp_path / "state.json"))
+    assert sent == [] and st["equity_intraday"]["points"]
+    assert not (tmp_path / ".commit").exists()  # nothing happened, so no journal commit

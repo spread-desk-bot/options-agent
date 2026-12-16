@@ -173,6 +173,8 @@ class Journal:
         return row["value"] if row else default
 
     def set(self, key: str, value: str) -> None:
+        if self.get(key) == value:
+            return  # unchanged: no write, so quiet runs don't touch the journal file
         self.db.execute("INSERT INTO kv(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                         (key, value))
         self.db.commit()

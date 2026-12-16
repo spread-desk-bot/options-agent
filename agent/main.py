@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 from . import analyst, momentum, risk, scanner, strats, writer
 from .levels import credit_stop
-from .config import ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
+from .config import DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
 from .journal import Journal
 from .paper import Paper
 from .telegram import HELP, Telegram, parse
@@ -72,6 +72,10 @@ def in_window(slot: str, now: dt.datetime) -> bool:
     return start <= now < _at(now, SLOT_ENDS[slot])
 
 
+# A full scan (every ticker, chains, the 4,900-stock sweep) every 5 minutes; the 1-minute runs in
+# between only check open positions, the momentum watchlist and 0DTE.
+FULL_SCAN_EVERY_S = 270
+
 # Tradier's extended sessions for stocks (limit orders only). Options don't trade then.
 PRE_SESSION, POST_SESSION = ((7, 0), (9, 24)), ((16, 0), (19, 55))
 
@@ -106,6 +110,7 @@ class Desk:
     def __init__(self):
         self.sec = secrets()
         self.j = Journal()
+        self._changes0 = self.j.db.total_changes
         self.tg = Telegram(self.sec.telegram_bot_token, self.sec.telegram_chat_id)
         # broker: the account orders go to (the sandbox in paper mode).
         # md: where prices come from. With a live-data token that's the real-time brokerage feed,
@@ -317,7 +322,6 @@ class Desk:
         out = notes + alerts
         if out:
             self.tg.send("\n".join(out))
-        self.j.snapshot_equity(open_pnl)
         self.write_state(checks, [], [], slot="check")
 
     # ---------- Telegram replies ----------
@@ -404,7 +408,12 @@ class Desk:
             self.run(slot)
             return
         if self.md and in_live_window(now) and self.md.market_open():
-            self.live_scan()
+            last = self.j.get("last_full_scan")
+            due = not last or (now - dt.datetime.fromisoformat(last)).total_seconds() >= FULL_SCAN_EVERY_S
+            if due:
+                self.live_scan()
+            else:
+                self.fast_check()
             return
         sess = extended_session(now)
         if self.md and sess and self.trading_day(now.date()):
@@ -466,9 +475,8 @@ class Desk:
         """Same-day SPY/QQQ debit spreads after an opening-range break (see strats.build_zerodte)."""
         out, notes = [], {}
         if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
-            self.j.set("zdte_notes", json.dumps({"date": now.date().isoformat(),
-                                                 "notes": {tk: "Trades only 10:00 AM to 1:30 PM"
-                                                           for tk in strats.ZDTE_TICKERS}}))
+            self._zdte = {"date": now.date().isoformat(),
+                          "notes": {tk: "Trades only 10:00 AM to 1:30 PM" for tk in strats.ZDTE_TICKERS}}
             return out
         day = now.date().isoformat()
         cap = risk.trade_cap(self.j.book_equity(), "zerodte")
@@ -487,7 +495,7 @@ class Desk:
                     out.append(t)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
-        self.j.set("zdte_notes", json.dumps({"date": day, "notes": notes}))
+        self._zdte = {"date": day, "notes": notes}
         return out
 
     def live_scan(self) -> None:
@@ -509,7 +517,49 @@ class Desk:
         ztix = self.zerodte_tickets(candidates, now)
         tickets = self.build_tickets(candidates, extra=mtix + ztix, record=False)
         today = now.date().isoformat()
-        acted = 0
+        self.j.set("last_full_scan", now.isoformat(timespec="seconds"))
+        acted, notes = self.act_on(tickets, now)
+        out += notes
+        if out:
+            self.tg.send(f"Live scan · {now:%I:%M %p}\n\n" + "\n\n".join(out))
+        counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
+        print(f"Live scan: {len(candidates)} tickers, {counts['ready']} credit-ready, {len(tickets)} tickets, "
+              f"{acted} new")
+        if acted or not self.j.get(f"live_logged:{today}"):
+            self.j.event("Scanner", "Live scanning: full scan every 5 minutes, positions every minute" if not acted
+                         else f"Live scan: {acted} new setup(s)")
+            self.j.set(f"live_logged:{today}", "1")
+        self.write_state(checks, candidates, tickets, slot="scan", momentum_rows=mrows)
+
+    def fast_check(self) -> None:
+        """1-minute run: positions, momentum watchlist breakouts and 0DTE. Quiet unless something happens."""
+        import types
+        now = now_et()
+        self.handle_messages()
+        out = self.paper_sync()
+        checks, alerts, open_pnl = self.monitor(act=True)
+        out += alerts
+        mtix = []
+        try:
+            mtix = momentum.fast_breakouts(self.md, self.j, self.j.book_equity(), self.earnings, now)
+        except Exception as e:
+            print(f"Watchlist check skipped: {e}")
+        prev = self._prev_state()
+        biases = [types.SimpleNamespace(ticker=c.get("ticker"), bias=c.get("bias"))
+                  for c in prev.get("candidates", []) if c.get("ticker") in strats.ZDTE_TICKERS]
+        ztix = self.zerodte_tickets(biases, now)
+        tickets = self.build_tickets([], extra=mtix + ztix, record=False) if (mtix or ztix) else []
+        acted, notes = self.act_on(tickets, now)
+        out += notes
+        if out:
+            self.tg.send(f"Check · {now:%I:%M %p}\n\n" + "\n\n".join(out))
+        print(f"Fast check: {len(checks)} positions, {len(mtix)} breakout(s), {len(ztix)} 0DTE, {acted} new")
+        self.write_state(checks, [], [], slot="fast", open_pnl_now=open_pnl)
+
+    def act_on(self, tickets, now) -> tuple[int, list[str]]:
+        """Place (paper) or announce (alerts) each new proposed ticket once a day."""
+        today = now.date().isoformat()
+        acted, out = 0, []
         for t, gate, status in tickets:
             if status != "proposed":
                 continue
@@ -541,16 +591,7 @@ class Desk:
                 self.j.event("Main agent", f"Live scan found a new setup: {label}")
             self.j.set(key, now.isoformat())
             acted += 1
-        if out:
-            self.tg.send(f"Live scan · {now:%I:%M %p}\n\n" + "\n\n".join(out))
-        counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
-        print(f"Live scan: {len(candidates)} tickers, {counts['ready']} credit-ready, {len(tickets)} tickets, "
-              f"{acted} new")
-        if acted or not self.j.get(f"live_logged:{today}"):
-            self.j.event("Scanner", "Live scanning every 5 minutes" if not acted
-                         else f"Live scan: {acted} new setup(s)")
-            self.j.set(f"live_logged:{today}", "1")
-        self.write_state(checks, candidates, tickets, slot="scan", momentum_rows=mrows)
+        return acted, out
 
     def run(self, slot: str, force: bool = False) -> None:
         now = now_et()
@@ -672,15 +713,29 @@ class Desk:
         self.j.event("Telegram", f"{'Pre-market brief' if slot == 'premarket' else 'After-close review'} sent")
         self.write_state(checks, candidates, tickets, slot=slot, momentum_rows=mrows)
 
-    def write_state(self, checks, candidates, tickets, slot: str = "", momentum_rows=None) -> None:
-        """Snapshot for the website. Runs that don't scan keep the last scan's results."""
-        os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
-        prev = {}
+    def mark_changes(self) -> None:
+        """Tell the workflow whether the journal changed. Quiet 1-minute runs change nothing, so they
+        don't add a commit; the website's live copy is published every run either way."""
+        changed = self.j.db.total_changes > self._changes0
+        os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
+        marker = os.path.join(os.path.dirname(DB_PATH) or ".", ".commit")
+        if changed:
+            open(marker, "w").write("1")
+        elif os.path.exists(marker):
+            os.remove(marker)
+
+    def _prev_state(self) -> dict:
         try:
             with open(STATE_PATH) as f:
-                prev = json.load(f)
+                return json.load(f)
         except Exception:
-            prev = {}
+            return {}
+
+    def write_state(self, checks, candidates, tickets, slot: str = "", momentum_rows=None,
+                    open_pnl_now: float | None = None) -> None:
+        """Snapshot for the website. Runs that don't scan keep the last scan's results."""
+        os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+        prev = self._prev_state()
         eq = self.j.book_equity()
         open_pnl = round(sum(c.pnl or 0 for c in checks), 2)
         by_id = {c.position.id: c for c in checks}
@@ -713,16 +768,52 @@ class Desk:
             cands, tix, scanned_at = prev.get("candidates", []), prev.get("tickets", []), prev.get("scanned_at")
         mom = {"rows": momentum_rows, "swept": json.loads(self.j.get("momentum_swept") or "{}")} \
             if momentum_rows is not None else dict(prev.get("momentum", {"rows": [], "swept": {}}))
-        today_iso = now_et().date().isoformat()
-        wr = json.loads(self.j.get("mom_watch_rows") or "{}")
+        now = now_et()
+        today_iso = now.date().isoformat()
+        wr = momentum.LAST_WATCH_ROWS
+        prev_mom = prev.get("momentum") or {}
         if wr.get("date") == today_iso:
             mom["watchlist"] = wr.get("rows", [])
+        elif prev_mom.get("watch_date") == today_iso and prev_mom.get("watchlist"):
+            mom["watchlist"] = prev_mom["watchlist"]
         else:
             names = json.loads(self.j.get(f"mom_watch:{today_iso}") or "[]")
             mom["watchlist"] = [{"ticker": n["ticker"], "source": n["source"], "note": "Waiting for the open"}
                                 for n in names]
-        zn = json.loads(self.j.get("zdte_notes") or "{}")
-        zerodte = {"notes": zn.get("notes", {}) if zn.get("date") == today_iso else {}}
+        mom["watch_date"] = today_iso
+        zn = getattr(self, "_zdte", None) or {}
+        if zn.get("date") == today_iso:
+            zerodte = {"notes": zn.get("notes", {}), "date": today_iso}
+        else:
+            pz = prev.get("zerodte") or {}
+            zerodte = pz if pz.get("date") == today_iso else {"notes": {}, "date": today_iso}
+
+        # Minute-by-minute series for today's charts (kept in the website state, not the journal).
+        stamp = now.strftime("%H:%M")
+        total = round(eq + open_pnl, 2)
+        ei = prev.get("equity_intraday") or {}
+        if ei.get("date") != today_iso:
+            ei = {"date": today_iso, "points": []}
+        pts = ei["points"]
+        if pts and pts[-1][0] == stamp:
+            pts[-1] = [stamp, total]
+        else:
+            pts.append([stamp, total])
+        ei["points"] = pts[-900:]
+        ph = prev.get("pnl_history") or {}
+        if ph.get("date") != today_iso:
+            ph = {"date": today_iso, "series": {}}
+        series = {}
+        for pos in positions:
+            if pos["pnl"] is None:
+                continue
+            arr = list(ph["series"].get(str(pos["id"]), []))
+            if arr and arr[-1][0] == stamp:
+                arr[-1] = [stamp, pos["pnl"]]
+            else:
+                arr.append([stamp, pos["pnl"]])
+            series[str(pos["id"])] = arr[-900:]
+        ph["series"] = series
         closed = self.j.closed_positions()
         sleeves = {}
         for key, cfg in SLEEVES.items():
@@ -753,6 +844,8 @@ class Desk:
             "tickets": tix,
             "momentum": mom,
             "zerodte": zerodte,
+            "equity_intraday": ei,
+            "pnl_history": ph,
             "stats": self.j.stats(),
             "closed": [{"label": p.label(), "closed_at": p.closed_at, "realized": p.realized,
                         "exit_reason": p.exit_reason, "credit": p.credit, "debit": p.close_debit, "mode": p.mode,
@@ -816,13 +909,16 @@ def main(argv=None) -> int:
     desk = Desk()
     if a.cmd == "paper-check":
         return paper_check(desk)
-    if a.cmd == "messages":
-        desk.handle_messages()
-        desk.intraday()
-    elif a.cmd == "auto":
-        desk.auto()
-    else:
-        desk.run(a.slot, force=a.force)
+    try:
+        if a.cmd == "messages":
+            desk.handle_messages()
+            desk.intraday()
+        elif a.cmd == "auto":
+            desk.auto()
+        else:
+            desk.run(a.slot, force=a.force)
+    finally:
+        desk.mark_changes()
     return 0
 
 

@@ -41,6 +41,7 @@ MIN_EARLY_DOLLAR_VOLUME = 1_000_000
 OR_END = (10, 0)
 LAST_ENTRY = (14, 30)
 MAX_LIVE_NAMES = 10
+LAST_WATCH_ROWS: dict = {}   # latest watchlist table for the website (kept out of the journal)
 LISTED = {"XNAS", "XNYS", "XASE", "ARCX", "BATS", "XNGS", "XNCM", "XNMS", "IEXG"}
 TOP_N = 8
 
@@ -348,19 +349,22 @@ def breakouts(md, journal, quotes: dict, equity: float, earnings_for, now: dt.da
     names = json.loads(raw) if raw else build_watchlist(journal, now.date())
     seen = {n["ticker"] for n in names}
     if (now.hour, now.minute) >= (9, 35):
+        added = False
         for g in _gappers(quotes):
             if g["ticker"] not in seen:
                 names.append({"ticker": g["ticker"], "source": g["source"]})
                 seen.add(g["ticker"])
-        journal.set(f"mom_watch:{day}", json.dumps(names))
+                added = True
+        if added:
+            journal.set(f"mom_watch:{day}", json.dumps(names))
     names = names[:MAX_LIVE_NAMES]
     if not ((9, 35) <= (now.hour, now.minute) <= LAST_ENTRY):
         # Outside entry hours: no bar lookups (keeps each run under a minute), just keep the table.
-        prev = json.loads(journal.get("mom_watch_rows") or "{}")
+        prev = LAST_WATCH_ROWS
         old = {r["ticker"]: r for r in prev.get("rows", [])} if prev.get("date") == day else {}
         note = "Past 2:30 PM, no new entries" if (now.hour, now.minute) > LAST_ENTRY else "Waiting for the open"
         rows = [{**old.get(n["ticker"], {"ticker": n["ticker"], "source": n["source"]}), "note": note} for n in names]
-        journal.set("mom_watch_rows", json.dumps({"date": day, "rows": rows}))
+        LAST_WATCH_ROWS.clear(); LAST_WATCH_ROWS.update({"date": day, "rows": rows})
         return []
     rows, tickets = [], []
     for n in names:
@@ -375,5 +379,15 @@ def breakouts(md, journal, quotes: dict, equity: float, earnings_for, now: dt.da
         rows.append(row)
         if t:
             tickets.append(t)
-    journal.set("mom_watch_rows", json.dumps({"date": day, "rows": rows}))
+    LAST_WATCH_ROWS.clear(); LAST_WATCH_ROWS.update({"date": day, "rows": rows})
     return tickets
+
+
+def fast_breakouts(md, journal, equity: float, earnings_for, now: dt.datetime) -> list[dict]:
+    """1-minute check: only the names already on today's watchlist (gappers join on the 5-minute scan)."""
+    raw = journal.get(f"mom_watch:{now.date().isoformat()}")
+    names = json.loads(raw) if raw else []
+    if not names:
+        return []
+    quotes = md.quotes([n["ticker"] for n in names[:MAX_LIVE_NAMES]])
+    return breakouts(md, journal, quotes, equity, earnings_for, now)
