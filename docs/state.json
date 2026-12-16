@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T14:31-05:00",
-  "slot": "scan",
+  "updated": "2026-12-16T14:34-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 475.87,
-  "open_pnl": 1.08,
-  "equity": 476.95,
+  "open_pnl": 1.28,
+  "equity": 477.15,
   "at_risk": 100.22,
   "positions": [
     {
@@ -38,7 +38,11 @@
       "stop_price": null,
       "target_price": null,
       "pnl": -1.5,
-      "distance_pct": 5.9
+      "distance_pct": 5.9,
+      "tp_stage": 0,
+      "orig_qty": 1,
+      "banked": 0,
+      "next_tp": 4.5
     },
     {
       "id": 4,
@@ -58,9 +62,13 @@
       "stop": -9.02,
       "target": 18.04,
       "stop_price": 2.72,
-      "target_price": 3.38,
+      "target_price": 4.04,
       "pnl": -5.12,
-      "distance_pct": null
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": 41,
+      "banked": 0,
+      "next_tp": 3.16
     },
     {
       "id": 6,
@@ -80,9 +88,13 @@
       "stop": -9.2,
       "target": 18.2,
       "stop_price": 5.44,
-      "target_price": 6.81,
-      "pnl": 7.7,
-      "distance_pct": null
+      "target_price": 8.2,
+      "pnl": 7.9,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": 20,
+      "banked": 0,
+      "next_tp": 6.36
     }
   ],
   "sleeves": {
@@ -161,7 +173,7 @@
       "cap": 23.79,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": 2.58,
+      "open_pnl": 2.78,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -3914,6 +3926,18 @@
       [
         "14:31",
         476.95
+      ],
+      [
+        "14:32",
+        477.65
+      ],
+      [
+        "14:33",
+        477.46
+      ],
+      [
+        "14:34",
+        477.15
       ]
     ]
   },
@@ -5208,6 +5232,18 @@
         [
           "14:31",
           -1.5
+        ],
+        [
+          "14:32",
+          -1.0
+        ],
+        [
+          "14:33",
+          -1.5
+        ],
+        [
+          "14:34",
+          -1.5
         ]
       ],
       "4": [
@@ -6498,6 +6534,18 @@
         [
           "14:31",
           -5.12
+        ],
+        [
+          "14:32",
+          -5.12
+        ],
+        [
+          "14:33",
+          -4.92
+        ],
+        [
+          "14:34",
+          -5.12
         ]
       ],
       "6": [
@@ -7428,6 +7476,18 @@
         [
           "14:31",
           7.7
+        ],
+        [
+          "14:32",
+          7.9
+        ],
+        [
+          "14:33",
+          8.01
+        ],
+        [
+          "14:34",
+          7.9
         ]
       ]
     }
