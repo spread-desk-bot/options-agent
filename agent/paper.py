@@ -251,9 +251,7 @@ class Paper:
     LIVE_FEED_SINCE = "2026-12-15T18:21:00+00:00"
 
     def _reprice_legacy(self) -> None:
-        if self.j.get("repriced_v1"):
-            return
-        for p in self.j.open_positions():
+        for p in ([] if self.j.get("repriced_v1") else self.j.open_positions()):
             if p.fill_model or not p.limit_price or p.opened_at < self.LIVE_FEED_SINCE or p.mode != "paper":
                 continue
             fill = p.limit_price
@@ -270,6 +268,23 @@ class Paper:
             self.j.event("Risk and journal", f"Re-priced {p.label()} to its live-price entry ${fill:.2f} "
                                              f"(the sandbox had filled it on delayed prices)")
         self.j.set("repriced_v1", "1")
+        if not self.j.get("repriced_v2"):
+            # Stocks re-priced to their live entry get their original planned stop and target back
+            # (the old fill had shifted them).
+            for p in self.j.open_positions():
+                if p.structure != "stock" or p.fill_model != "repriced":
+                    continue
+                row = self.j.db.execute("SELECT data FROM tickets WHERE ticker=? AND created_at<=? "
+                                        "ORDER BY id DESC LIMIT 1", (p.ticker, p.opened_at)).fetchone()
+                t = json.loads(row["data"] or "{}") if row else {}
+                if t.get("stop_price") and t.get("target_price") and abs((t.get("price") or 0) - p.credit) < 0.011:
+                    lv = levels("stock", p.credit, shares=p.shares or p.qty, stop_price=t["stop_price"],
+                                target_price=t["target_price"])
+                    self.j.update_position(p.id, stop_price=t["stop_price"], target_price=t["target_price"],
+                                           max_loss=lv["max_loss"], stop_at=lv["stop_at"], target_at=lv["target_at"])
+                    self.j.event("Risk and journal", f"{p.label()}: back to its planned stop {t['stop_price']:.2f} "
+                                                     f"and target {t['target_price']:.2f}")
+            self.j.set("repriced_v2", "1")
 
     # ---------- exits ----------
     def _close_price(self, p, session: str | None, limit: float | None) -> tuple[float, float] | None:
