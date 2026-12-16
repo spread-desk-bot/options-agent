@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T13:45-05:00",
-  "slot": "scan",
+  "updated": "2026-12-16T13:46-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -8,15 +8,15 @@
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 91.17,
+    "cap": 95.17,
     "max_positions": 9,
     "total_risk_pct": 0.6,
     "start_date": "2026-12-11"
   },
-  "book_equity": 455.87,
-  "open_pnl": 12.58,
-  "equity": 468.45,
-  "at_risk": 137.22,
+  "book_equity": 475.87,
+  "open_pnl": 21.18,
+  "equity": 497.05,
+  "at_risk": 100.22,
   "positions": [
     {
       "id": 1,
@@ -37,7 +37,7 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 0.0,
+      "pnl": -0.5,
       "distance_pct": 6.2
     },
     {
@@ -59,7 +59,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 3.38,
-      "pnl": -4.92,
+      "pnl": -5.12,
       "distance_pct": null
     },
     {
@@ -81,29 +81,7 @@
       "target": 18.2,
       "stop_price": 5.44,
       "target_price": 6.81,
-      "pnl": 5.5,
-      "distance_pct": null
-    },
-    {
-      "id": 8,
-      "ticker": "SPY",
-      "label": "SPY 694/695 bull call",
-      "structure": "bull_call",
-      "status": "open",
-      "sleeve": "zerodte",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-16",
-      "dte": 0,
-      "credit": 0.37,
-      "qty": 1,
-      "shares": null,
-      "max_loss": 37.0,
-      "stop": -18.5,
-      "target": 18.5,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": 12.0,
+      "pnl": 6.3,
       "distance_pct": null
     }
   ],
@@ -111,10 +89,10 @@
     "credit": {
       "label": "Credit spreads",
       "risk_pct": 0.2,
-      "cap": 91.17,
+      "cap": 95.17,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 0,
+      "open_pnl": -0.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -134,7 +112,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 68.38,
+      "cap": 71.38,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -157,7 +135,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 45.59,
+      "cap": 47.59,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -180,10 +158,10 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 22.79,
+      "cap": 23.79,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": 0.58,
+      "open_pnl": 1.18,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -203,25 +181,25 @@
     "zerodte": {
       "label": "0DTE",
       "risk_pct": 0.1,
-      "cap": 45.59,
+      "cap": 47.59,
       "max_positions": 1,
-      "at_risk": 37.0,
-      "open_pnl": 12.0,
+      "at_risk": 0,
+      "open_pnl": 0,
       "stats": {
-        "trades": 2,
-        "win_rate": 50.0,
-        "avg_win": 2.0,
+        "trades": 3,
+        "win_rate": 66.7,
+        "avg_win": 11.0,
         "avg_loss": -21.0,
-        "expectancy": -9.5,
-        "breakeven_win_rate": 91.3,
-        "profit_factor": 0.1,
-        "total": -19.0,
+        "expectancy": 0.33,
+        "breakeven_win_rate": 65.6,
+        "profit_factor": 1.05,
+        "total": 1.0,
         "slippage_avg": 0.0,
         "slippage_total": 0.0,
         "fills": 3,
         "excluded": 0
       },
-      "realized": -19.0
+      "realized": 1.0
     }
   },
   "scanned_at": "2026-12-16T13:45-05:00",
@@ -2536,7 +2514,7 @@
       {
         "ticker": "EXK",
         "source": "Gapped up 16% at the open",
-        "last": 7.655,
+        "last": 7.675,
         "or_high": 7.88,
         "or_low": 7.4,
         "vwap": 7.57,
@@ -2545,7 +2523,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.35,
+        "last": 9.365,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.32,
@@ -2554,7 +2532,7 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 4% at the open",
-        "last": 8.74,
+        "last": 8.77,
         "or_high": 9.23,
         "or_low": 8.61,
         "vwap": 8.75,
@@ -2563,16 +2541,16 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 4% at the open",
-        "last": 8.1025,
+        "last": 8.15,
         "or_high": 7.155,
         "or_low": 6.285,
-        "vwap": 7.12,
-        "note": "Already 13% past the break, not chasing"
+        "vwap": 7.13,
+        "note": "Already 14% past the break, not chasing"
       },
       {
         "ticker": "NXL",
         "source": "Gapped up 25% at the open",
-        "last": 1.185,
+        "last": 1.18,
         "or_high": 2.2,
         "or_low": 1.65,
         "vwap": 1.7,
@@ -2590,7 +2568,7 @@
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 3.38,
+        "last": 3.4001,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.93,
@@ -2599,7 +2577,7 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.72,
+        "last": 6.745,
         "or_high": 7.07,
         "or_low": 6.7182,
         "vwap": 6.7,
@@ -2608,11 +2586,11 @@
       {
         "ticker": "FLNC",
         "source": "Gapped up 6% at the open",
-        "last": 6.18,
+        "last": 6.215,
         "or_high": 5.86,
         "or_low": 5.48,
-        "vwap": 5.97,
-        "note": "Already 5% past the break, not chasing"
+        "vwap": 5.98,
+        "note": "Already 6% past the break, not chasing"
       }
     ],
     "watch_date": "2026-12-16"
@@ -3734,6 +3712,10 @@
       [
         "13:45",
         468.45
+      ],
+      [
+        "13:46",
+        497.05
       ]
     ]
   },
@@ -4848,6 +4830,10 @@
         [
           "13:45",
           0.0
+        ],
+        [
+          "13:46",
+          -0.5
         ]
       ],
       "4": [
@@ -5958,6 +5944,10 @@
         [
           "13:45",
           -4.92
+        ],
+        [
+          "13:46",
+          -5.12
         ]
       ],
       "6": [
@@ -6708,423 +6698,39 @@
         [
           "13:45",
           5.5
-        ]
-      ],
-      "8": [
-        [
-          "12:06",
-          0.0
-        ],
-        [
-          "12:07",
-          -2.0
-        ],
-        [
-          "12:08",
-          -2.0
-        ],
-        [
-          "12:09",
-          -7.0
-        ],
-        [
-          "12:10",
-          -5.0
-        ],
-        [
-          "12:11",
-          0.0
-        ],
-        [
-          "12:12",
-          -4.0
-        ],
-        [
-          "12:13",
-          -4.0
-        ],
-        [
-          "12:14",
-          -2.0
-        ],
-        [
-          "12:15",
-          -3.0
-        ],
-        [
-          "12:16",
-          -5.0
-        ],
-        [
-          "12:17",
-          -6.0
-        ],
-        [
-          "12:18",
-          -5.0
-        ],
-        [
-          "12:19",
-          -10.0
-        ],
-        [
-          "12:20",
-          -8.0
-        ],
-        [
-          "12:21",
-          -7.0
-        ],
-        [
-          "12:22",
-          -4.0
-        ],
-        [
-          "12:23",
-          -6.0
-        ],
-        [
-          "12:24",
-          -6.0
-        ],
-        [
-          "12:25",
-          -8.0
-        ],
-        [
-          "12:26",
-          -6.0
-        ],
-        [
-          "12:27",
-          -8.0
-        ],
-        [
-          "12:28",
-          -10.0
-        ],
-        [
-          "12:29",
-          -10.0
-        ],
-        [
-          "12:31",
-          -12.0
-        ],
-        [
-          "12:32",
-          -11.0
-        ],
-        [
-          "12:33",
-          -4.0
-        ],
-        [
-          "12:34",
-          -9.0
-        ],
-        [
-          "12:35",
-          -10.0
-        ],
-        [
-          "12:36",
-          -9.0
-        ],
-        [
-          "12:37",
-          -7.0
-        ],
-        [
-          "12:38",
-          -6.0
-        ],
-        [
-          "12:39",
-          -5.0
-        ],
-        [
-          "12:40",
-          -2.0
-        ],
-        [
-          "12:41",
-          -7.0
-        ],
-        [
-          "12:42",
-          -4.0
-        ],
-        [
-          "12:43",
-          -1.0
-        ],
-        [
-          "12:44",
-          3.0
-        ],
-        [
-          "12:45",
-          11.0
-        ],
-        [
-          "12:46",
-          8.0
-        ],
-        [
-          "12:47",
-          11.0
-        ],
-        [
-          "12:48",
-          13.0
-        ],
-        [
-          "12:49",
-          9.0
-        ],
-        [
-          "12:50",
-          7.0
-        ],
-        [
-          "12:51",
-          3.0
-        ],
-        [
-          "12:52",
-          6.0
-        ],
-        [
-          "12:53",
-          4.0
-        ],
-        [
-          "12:54",
-          6.0
-        ],
-        [
-          "12:55",
-          4.0
-        ],
-        [
-          "12:56",
-          6.0
-        ],
-        [
-          "12:57",
-          2.0
-        ],
-        [
-          "12:58",
-          2.0
-        ],
-        [
-          "12:59",
-          5.0
-        ],
-        [
-          "13:00",
-          -1.0
-        ],
-        [
-          "13:01",
-          -4.0
-        ],
-        [
-          "13:02",
-          -8.0
-        ],
-        [
-          "13:03",
-          -8.0
-        ],
-        [
-          "13:04",
-          -6.0
-        ],
-        [
-          "13:05",
-          -5.0
-        ],
-        [
-          "13:06",
-          -2.0
-        ],
-        [
-          "13:07",
-          -2.0
-        ],
-        [
-          "13:08",
-          -4.0
-        ],
-        [
-          "13:09",
-          -7.0
-        ],
-        [
-          "13:10",
-          -4.0
-        ],
-        [
-          "13:11",
-          0.0
-        ],
-        [
-          "13:12",
-          0.0
-        ],
-        [
-          "13:13",
-          -3.0
-        ],
-        [
-          "13:14",
-          -2.0
-        ],
-        [
-          "13:15",
-          -5.0
-        ],
-        [
-          "13:16",
-          -10.0
-        ],
-        [
-          "13:17",
-          -9.0
-        ],
-        [
-          "13:18",
-          -10.0
-        ],
-        [
-          "13:19",
-          -11.0
-        ],
-        [
-          "13:20",
-          -12.0
-        ],
-        [
-          "13:21",
-          -7.0
-        ],
-        [
-          "13:22",
-          -9.0
-        ],
-        [
-          "13:23",
-          -4.0
-        ],
-        [
-          "13:24",
-          -7.0
-        ],
-        [
-          "13:25",
-          -9.0
-        ],
-        [
-          "13:26",
-          -10.0
-        ],
-        [
-          "13:27",
-          -13.0
-        ],
-        [
-          "13:28",
-          -11.0
-        ],
-        [
-          "13:29",
-          -9.0
-        ],
-        [
-          "13:30",
-          -12.0
-        ],
-        [
-          "13:31",
-          -6.0
-        ],
-        [
-          "13:32",
-          -8.0
-        ],
-        [
-          "13:33",
-          -10.0
-        ],
-        [
-          "13:34",
-          -8.0
-        ],
-        [
-          "13:35",
-          -6.0
-        ],
-        [
-          "13:36",
-          -3.0
-        ],
-        [
-          "13:37",
-          1.0
-        ],
-        [
-          "13:38",
-          9.5
-        ],
-        [
-          "13:39",
-          8.0
-        ],
-        [
-          "13:40",
-          14.0
-        ],
-        [
-          "13:41",
-          13.0
-        ],
-        [
-          "13:42",
-          14.5
-        ],
-        [
-          "13:43",
-          14.0
-        ],
-        [
-          "13:44",
-          15.5
         ],
         [
-          "13:45",
-          12.0
+          "13:46",
+          6.3
         ]
       ]
     }
   },
   "stats": {
-    "trades": 3,
-    "win_rate": 33.3,
-    "avg_win": 2.0,
+    "trades": 4,
+    "win_rate": 50.0,
+    "avg_win": 11.0,
     "avg_loss": -16.96,
-    "expectancy": -10.64,
-    "breakeven_win_rate": 89.5,
-    "profit_factor": 0.06,
-    "total": -31.92,
+    "expectancy": -2.98,
+    "breakeven_win_rate": 60.7,
+    "profit_factor": 0.65,
+    "total": -11.92,
     "slippage_avg": -0.13,
     "slippage_total": -0.8,
     "fills": 6,
     "excluded": 1
   },
   "closed": [
+    {
+      "label": "SPY 694/695 bull call",
+      "closed_at": "2026-12-16T18:46:18+00:00",
+      "realized": 20.0,
+      "exit_reason": "target",
+      "credit": 0.37,
+      "debit": 0.57,
+      "mode": "paper",
+      "sleeve": "zerodte"
+    },
     {
       "label": "QQQ 630/629 bear put",
       "closed_at": "2026-12-16T17:04:18+00:00",
@@ -7193,6 +6799,16 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T18:46:18+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (target): SPY 694/695 bull call sold at the bid $0.57, +20"
+    },
+    {
+      "at": "2026-12-16T18:46:17+00:00",
+      "agent": "Risk and journal",
+      "text": "TARGET HIT on SPY 694/695 bull call: +$20. Close to lock it in."
+    },
     {
       "at": "2026-12-16T17:06:19+00:00",
       "agent": "Risk and journal",
@@ -7307,16 +6923,6 @@
       "at": "2026-12-16T15:19:14+00:00",
       "agent": "Risk and journal",
       "text": "Paper fill: SPY 693/694 bull call at $0.24"
-    },
-    {
-      "at": "2026-12-16T15:18:19+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: SPY bull call (0dte)"
-    },
-    {
-      "at": "2026-12-16T15:18:19+00:00",
-      "agent": "Main agent",
-      "text": "Paper order placed: SPY 693/694 bull call at $0.43 debit"
     }
   ]
 }
