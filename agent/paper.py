@@ -351,6 +351,43 @@ class Paper:
         return (f"PAPER CLOSED #{p.id}: {p.label()} ({reason}){when}, {what} ${fill:.2f} on live prices. "
                 f"Realized ${realized:+.2f}.")
 
+    def partial_exit(self, p, qty: int, stage: int, fields: dict) -> str | None:
+        """Sell part of a position at live prices (the bid, or the market price of the spread)."""
+        if p.mode != "paper" or qty <= 0:
+            return None
+        if p.structure == "stock":
+            q = self.px.stock(p.ticker)
+            if not q:
+                return None
+            entry = abs(p.entry_net) if p.entry_net is not None else p.credit
+            fill, realized = q["bid"], (q["bid"] - entry) * qty
+        else:
+            px = self.px.legs(p.ticker, p.expiration, p.order_legs)
+            if not px:
+                return None
+            entry_net = p.entry_net if p.entry_net is not None else p.credit
+            fill, realized = abs(px["close_get"]), (entry_net + px["close_get"]) * 100 * qty
+        acct = self.account()
+        try:  # mirror
+            if p.structure == "stock":
+                self.md.place_equity(acct, p.ticker, "sell", qty, None, tag=f"desk-tp{stage}-{p.id}")
+            elif p.order_legs and all(x.get("occ") for x in p.order_legs):
+                legs = p.order_legs
+                if len(legs) == 1:
+                    self.md.place_option(acct, p.ticker, legs[0]["occ"], "sell_to_close", qty,
+                                         round_credit(fill, tick_for(p.ticker)), tag=f"desk-tp{stage}-{p.id}")
+                else:
+                    kind = "debit" if (p.kind or "credit") == "credit" else "credit"
+                    price = round_debit(fill, tick_for(p.ticker)) if kind == "debit" else \
+                        round_credit(fill, tick_for(p.ticker))
+                    self.md.place_spread(acct, p.ticker, [(x["occ"], _close_side(x), qty * x.get("ratio", 1))
+                                                         for x in legs], qty, price, kind, tag=f"desk-tp{stage}-{p.id}")
+        except Exception as e:
+            print(f"Sandbox mirror for TP{stage} on #{p.id} not accepted: {e}")
+        realized = self.j.partial_close(p.id, qty, realized, fields)
+        self.j.event("Risk and journal", f"TP{stage}: sold {qty} of {p.label()} at ${fill:.2f}, {realized:+.2f}")
+        return f"TP{stage} #{p.id}: sold {qty} of {p.label()} at ${fill:.2f} on live prices, banked ${realized:+.2f}."
+
     # ---------- order status ----------
     def sync(self) -> list[str]:
         """Working entries fill when the LIVE market reaches them (see entry_fill); the sandbox's own

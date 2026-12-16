@@ -14,7 +14,7 @@ import os
 import sys
 from zoneinfo import ZoneInfo
 
-from . import analyst, momentum, risk, scanner, strats, writer
+from . import ladder, analyst, momentum, risk, scanner, strats, writer
 from .levels import credit_stop
 from .config import DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
 from .journal import Journal
@@ -176,8 +176,12 @@ class Desk:
                     chain = self.md.chain(p.ticker, p.expiration)
                 except Exception:
                     chain = []
-            c = risk.check_position(p, self.price(p.ticker) if self.md else None, chain,
-                                    self.earnings(p.ticker) if self.md else None)
+            px = self.price(p.ticker) if self.md else None
+            earn = self.earnings(p.ticker) if self.md else None
+            c = risk.check_position(p, px, chain, earn)
+            if p.status == "open" and c.pnl is not None:
+                p, c, notes = self._ladder(p, c, chain, px, earn, act)
+                alerts += notes
             checks.append(c)
             open_pnl += c.pnl or 0
             for kind, text in c.alerts:
@@ -197,6 +201,45 @@ class Desk:
             alerts.append(f"Account is at ${equity:.0f}, under the ${RULES.drawdown_alert_level:.0f} line. "
                           "Trading continues at normal size, per your rule.")
         return checks, alerts, round(open_pnl, 2)
+
+    def _ladder(self, p, c, chain, px, earn, act):
+        """Scaled exits (ladder.py): bank part of the position at each stage and move the stop up."""
+        notes = []
+        first = ladder.init(p)
+        if first:
+            self.j.update_position(p.id, **first)
+            p = self.j.position(p.id)
+        price = c.price if p.structure == "stock" else None
+        upd, sells, stage_notes = ladder.step(p, price, c.pnl)
+        if not upd and not sells:
+            return p, c, notes
+        if sells and act and self.paper and p.mode == "paper":
+            fields = {k: v for k, v in upd.items() if k not in ("qty", "shares")}
+            first_sell = True
+            for s in sells:
+                note = self.paper.partial_exit(p, s.qty, s.stage, fields if first_sell else {})
+                first_sell = False
+                if note:
+                    notes.append(note)
+                p = self.j.position(p.id)
+            rest = {k: v for k, v in upd.items() if k not in fields}
+            if rest:
+                self.j.update_position(p.id, **rest)
+        else:
+            self.j.update_position(p.id, **upd)
+            if sells and p.mode != "paper":
+                for s in sells:
+                    notes.append(f"TP{s.stage} on {p.label()}: sell {s.qty} now "
+                                 f"({int(ladder.SELL[s.stage - 1] * 100)}% of the original).")
+        for n in stage_notes:
+            if self.j.alert_once(f"{p.id}:{n[:4]}:ladder"):
+                self.j.event("Risk and journal", n)
+                if not sells or p.mode != "paper":
+                    notes.append(n)
+        p = self.j.position(p.id)
+        if p.status != "open":
+            return p, c, notes
+        return p, risk.check_position(p, px, chain, earn), notes
 
     def positions_text(self, checks) -> str:
         lines = []
@@ -774,7 +817,10 @@ class Desk:
                 "expiration": p.expiration, "dte": p.dte if p.structure != "stock" else None,
                 "credit": p.credit, "qty": p.qty, "shares": p.shares, "max_loss": p.max_loss,
                 "stop": stop, "target": target, "stop_price": p.stop_price, "target_price": p.target_price,
-                "pnl": c.pnl if c else None, "distance_pct": c.distance_pct if c else None})
+                "pnl": c.pnl if c else None, "distance_pct": c.distance_pct if c else None,
+                "tp_stage": p.tp_stage or 0, "orig_qty": p.orig_qty, "banked": p.realized_partial or 0,
+                "next_tp": (lambda lv: lv[p.tp_stage or 0] if lv and (p.tp_stage or 0) < len(lv) else None)(
+                    ladder.stage_levels(p) if p.r_unit else [])})
         curve = self.j.equity_curve()
         if candidates:
             cands = [{"ticker": c.ticker, "status": c.status, "bias": c.bias, "iv_rank": c.iv_rank,

@@ -52,7 +52,8 @@ MIGRATIONS = {
                   ("legs_json", "TEXT"), ("entry_net", "REAL"), ("max_profit", "REAL"), ("stop_at", "REAL"),
                   ("target_at", "REAL"), ("exit_dte", "INTEGER"), ("shares", "INTEGER"), ("stop_price", "REAL"),
                   ("target_price", "REAL"), ("hold_until", "TEXT"), ("width", "REAL"),
-                  ("stop_order_id", "TEXT"), ("fill_model", "TEXT")],
+                  ("stop_order_id", "TEXT"), ("fill_model", "TEXT"), ("tp_stage", "INTEGER"),
+                  ("orig_qty", "INTEGER"), ("r_unit", "REAL"), ("peak", "REAL"), ("realized_partial", "REAL")],
     "tickets": [("occ", "TEXT"), ("sleeve", "TEXT DEFAULT 'credit'"), ("data", "TEXT")],
 }
 ACTIVE = ("pending", "open", "closing")
@@ -104,6 +105,11 @@ class Position:
     width: float | None = None
     stop_order_id: str | None = None
     fill_model: str | None = None   # "live": fills priced off live quotes; None/"sandbox": the sandbox's own fill
+    tp_stage: int | None = None      # scaled exits: how many take-profit stages have hit (see ladder.py)
+    orig_qty: int | None = None      # size at entry (shares for stocks, contracts for options)
+    r_unit: float | None = None      # initial risk per share or per contract
+    peak: float | None = None        # best price (stocks) or best P&L per contract (options) so far
+    realized_partial: float | None = None  # P&L already banked by partial sells
 
     @property
     def order_legs(self) -> list[dict]:
@@ -207,6 +213,9 @@ class Journal:
         self.db.execute(f"UPDATE positions SET {sets} WHERE id=?", (*kw.values(), pid))
         self.db.commit()
 
+    def position(self, pid: int) -> Position:
+        return Position(**dict(self.db.execute("SELECT * FROM positions WHERE id=?", (pid,)).fetchone()))
+
     def closed_positions(self) -> list[Position]:
         rows = self.db.execute("SELECT * FROM positions WHERE status='closed' ORDER BY closed_at DESC").fetchall()
         return [Position(**dict(r)) for r in rows]
@@ -219,7 +228,26 @@ class Journal:
         self.db.commit()
         return cur.lastrowid
 
+    def partial_close(self, pid: int, qty: int, realized: float, fields: dict) -> float:
+        """Bank a partial sale: the size shrinks, the P&L is kept, other fields (stop etc.) updated."""
+        p = self.db.execute("SELECT * FROM positions WHERE id=?", (pid,)).fetchone()
+        banked = round((p["realized_partial"] or 0) + realized, 2)
+        upd = dict(fields, realized_partial=banked)
+        if p["structure"] == "stock":
+            left = (p["shares"] or p["qty"]) - qty
+            upd.update(shares=left, qty=left)
+        else:
+            left, n = p["qty"] - qty, p["qty"]
+            upd["qty"] = left
+            for k in ("max_loss", "max_profit", "target_at"):
+                if p[k] is not None and k not in fields:
+                    upd[k] = round(p[k] / n * left, 2)
+        self.update_position(pid, **upd)
+        return round(realized, 2)
+
     def close_generic(self, pid: int, realized: float, close_price: float, reason: str) -> float:
+        row = self.db.execute("SELECT realized_partial FROM positions WHERE id=?", (pid,)).fetchone()
+        realized = realized + ((row["realized_partial"] or 0) if row else 0)
         self.db.execute("UPDATE positions SET status='closed', closed_at=?, close_debit=?, realized=?, exit_reason=? "
                         "WHERE id=?", (now_iso(), close_price, round(realized, 2), reason, pid))
         self.db.commit()
@@ -292,8 +320,10 @@ class Journal:
         return float(self.db.execute("SELECT COALESCE(SUM(amount),0) FROM cashflows").fetchone()[0])
 
     def realized_total(self) -> float:
-        return float(self.db.execute(
-            "SELECT COALESCE(SUM(realized),0) FROM positions WHERE status='closed'").fetchone()[0])
+        closed = self.db.execute("SELECT COALESCE(SUM(realized),0) FROM positions WHERE status='closed'").fetchone()[0]
+        banked = self.db.execute("SELECT COALESCE(SUM(realized_partial),0) FROM positions "
+                                 "WHERE status IN ('open','closing')").fetchone()[0]
+        return float(closed) + float(banked)
 
     def book_equity(self) -> float:
         """Starting capital + deposits + realized P&L. Used for sizing (ignores open P&L)."""
