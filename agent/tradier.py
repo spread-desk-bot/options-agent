@@ -147,8 +147,9 @@ class Tradier:
         return self._send("POST", f"/accounts/{account}/orders", data).get("order") or {}
 
     def place_equity(self, account: str, symbol: str, side: str, qty: int, price: float | None,
-                     tag: str | None = None) -> dict:
-        data = {"class": "equity", "symbol": symbol, "side": side, "quantity": str(qty), "duration": "day"}
+                     tag: str | None = None, duration: str = "day") -> dict:
+        """duration "pre" or "post" sends a limit order to the extended session (price required)."""
+        data = {"class": "equity", "symbol": symbol, "side": side, "quantity": str(qty), "duration": duration}
         if price is None:
             data["type"] = "market"
         else:

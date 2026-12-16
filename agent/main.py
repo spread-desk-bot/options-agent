@@ -72,6 +72,19 @@ def in_window(slot: str, now: dt.datetime) -> bool:
     return start <= now < _at(now, SLOT_ENDS[slot])
 
 
+# Tradier's extended sessions for stocks (limit orders only). Options don't trade then.
+PRE_SESSION, POST_SESSION = ((7, 0), (9, 24)), ((16, 0), (19, 55))
+
+
+def extended_session(now: dt.datetime) -> str | None:
+    t = (now.hour, now.minute)
+    if PRE_SESSION[0] <= t < PRE_SESSION[1]:
+        return "pre"
+    if POST_SESSION[0] <= t < POST_SESSION[1]:
+        return "post"
+    return None
+
+
 def in_live_window(now: dt.datetime) -> bool:
     return _at(now, LIVE_START) <= now < _at(now, LIVE_END)
 
@@ -393,8 +406,57 @@ class Desk:
         if self.md and in_live_window(now) and self.md.market_open():
             self.live_scan()
             return
+        sess = extended_session(now)
+        if self.md and sess and self.trading_day(now.date()):
+            self.extended_check(sess)
+            return
         self.handle_messages()
         self.intraday()
+
+    def extended_check(self, session: str) -> None:
+        """Pre-market and after-hours: take profit or cut a momentum stock that hits its level,
+        with a limit order the extended session accepts. Options can't trade then, so only stocks."""
+        import types
+        now = now_et()
+        self.handle_messages()
+        out = self.paper_sync()
+        label = "Pre-market" if session == "pre" else "After-hours"
+        for p in self.j.open_positions():
+            if p.structure != "stock" or p.status != "open":
+                continue
+            try:
+                q = self.md.quotes([p.ticker]).get(p.ticker) or {}
+            except Exception:
+                continue
+            bid, ask = float(q.get("bid") or 0), float(q.get("ask") or 0)
+            if bid <= 0:
+                continue
+            mid = (bid + ask) / 2 if ask > 0 else bid
+            if p.target_price and bid >= p.target_price:
+                reason, limit = "target", bid
+            elif p.stop_price and mid <= p.stop_price:
+                reason, limit = "stop", bid * 0.99  # a little under the bid so it actually fills
+            else:
+                continue
+            word = "hit its target" if reason == "target" else "fell through its stop"
+            if self.paper and p.mode == "paper":
+                try:
+                    msg = self.paper.exit(types.SimpleNamespace(position=p, debit=None), reason,
+                                          session=session, limit=limit)
+                    if msg:
+                        out.append(f"{label}: {p.label()} {word} (bid {bid:.2f}). {msg}")
+                        self.j.event("Risk and journal", f"{label} {reason} exit: {p.label()} at {limit:.2f}")
+                except Exception as e:
+                    out.append(f"{label}: {p.label()} {word} but the paper account didn't take an "
+                               f"extended-hours order ({str(e)[:80]}). The bot will act at the open.")
+            elif self.j.alert_once(f"ext:{now.date()}:{session}:{p.id}:{reason}"):
+                out.append(f"{label}: {p.label()} {word}, bid {bid:.2f}. To act now, sell with a limit order "
+                           f"set to extended hours (stop orders don't fire outside 9:30 to 4:00).")
+        if out:
+            self.tg.send("\n".join(out))
+        checks, _, open_pnl = self.monitor(act=False)
+        self.j.snapshot_equity(open_pnl)
+        self.write_state(checks, [], [], slot="check")
 
     @property
     def delayed_data(self) -> bool:

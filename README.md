@@ -128,3 +128,5 @@ Analysis only, not financial advice.
 - **Momentum:** watchlist at 8:30 AM from yesterday's strongest closers, plus gappers at the open. Entries only on a break above the 9:30-10:00 opening-range high, above VWAP, volume pace 2x+, no more than 3% past the break, 10:00 AM to 2:30 PM. Stop under the range low (4-10%), a resting stop order at the broker, 2R target.
 - **Debit spreads:** 15% risk per trade, 2 slots.
 - **0DTE (paper):** SPY/QQQ $1-wide debit spreads expiring today, 10:00 AM-1:30 PM, after an opening-range break with VWAP and the daily trend. 10% risk, 1 slot, +50%/-50% of the debit, flat by 3:30 PM.
+
+- **Extended hours (stocks only):** from 7:00 to 9:24 AM and 4:00 to 7:55 PM the bot checks open momentum stocks. If one reaches its target or falls through its stop, it pulls the resting stop and sells with a limit order sent to that session (extended sessions take limit orders only, and stop orders don't fire outside 9:30 to 4:00). An unfilled order expires at the end of the session and the resting stop goes back in.

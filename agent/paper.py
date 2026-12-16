@@ -184,7 +184,8 @@ class Paper:
         return oid
 
     # ---------- exits ----------
-    def exit(self, check, reason: str) -> str | None:
+    def exit(self, check, reason: str, session: str | None = None, limit: float | None = None) -> str | None:
+        """session "pre"/"post" (stocks only): sell with a limit order in the extended session."""
         p = check.position
         if p.status != "open" or p.mode != "paper":
             return None
@@ -201,9 +202,14 @@ class Paper:
                     pass
                 self._cancel_quiet(acct, p.stop_order_id)
                 self.j.update_position(p.id, stop_order_id=None)
-            order = self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, None,
-                                         tag=f"desk-close-{p.id}")
-            price_txt = "market"
+            if session and limit:
+                order = self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, round(limit, 2),
+                                             tag=f"desk-close-{p.id}", duration=session)
+                price_txt = f"${limit:.2f} limit ({'pre-market' if session == 'pre' else 'after-hours'})"
+            else:
+                order = self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, None,
+                                             tag=f"desk-close-{p.id}")
+                price_txt = "market"
         else:
             legs = p.order_legs
             if not legs or not all(x.get("occ") for x in legs):
@@ -320,5 +326,8 @@ class Paper:
                 notes.append(f"PAPER CLOSED #{p.id}: {p.label()} at ${fill:.2f}. Realized ${realized:+.2f}.")
             elif st in DONE_BAD:
                 self.j.update_position(p.id, status="open", close_order_id=None)
-                notes.append(f"Close order for {p.label()} was {st}. I'll try again at the next check.")
+                extra = ""
+                if p.structure == "stock" and p.stop_price and not p.stop_order_id:
+                    extra = " " + self._rest_stop(acct, p.id, p.ticker, p.shares or p.qty, p.stop_price)
+                notes.append(f"Close order for {p.label()} was {st}. I'll try again at the next check.{extra}")
         return notes

@@ -177,3 +177,40 @@ def test_resting_stop_fill_closes_the_position(j):
     notes = pp.sync()
     assert not j.open_positions() and any("STOPPED OUT" in n for n in notes)
     assert round(j.closed_positions()[0].realized, 2) == -1.6
+
+
+def test_extended_hours_exit_uses_a_limit_in_the_session_and_reopens_if_it_expires(j):
+    import types
+
+    class ExtBroker(StockBroker):
+        def place_equity(self, account, symbol, side, qty, price, tag=None, duration="day"):
+            if side == "sell":
+                self.sells.append((qty, price, duration))
+            return self._new(side=side)
+
+    b = ExtBroker()
+    pp = P.Paper(b, j, "sandbox")
+    pp.enter(stock_ticket())
+    pos = j.open_positions()[0]
+    b.fill(pos.open_order_id, 3.00)
+    pp.sync()
+    pos = j.open_positions()[0]
+    msg = pp.exit(types.SimpleNamespace(position=pos, debit=None), "target", session="post", limit=3.31)
+    assert b.sells == [(10, 3.31, "post")] and "after-hours" in msg
+    assert pos.stop_order_id in b.cancelled
+    closing = j.positions_with_status("closing")[0]
+    b.orders[str(closing.close_order_id)]["status"] = "expired"
+    pp.sync()
+    reopened = j.open_positions()[0]
+    assert reopened.status == "open" and reopened.stop_order_id  # resting stop put back
+
+
+def test_extended_session_windows():
+    import datetime as dt
+    from agent.main import extended_session
+    d = lambda h, m: dt.datetime(2026, 12, 16, h, m)
+    assert extended_session(d(6, 59)) is None
+    assert extended_session(d(7, 0)) == "pre" and extended_session(d(9, 20)) == "pre"
+    assert extended_session(d(9, 30)) is None and extended_session(d(12, 0)) is None
+    assert extended_session(d(16, 0)) == "post" and extended_session(d(19, 50)) == "post"
+    assert extended_session(d(19, 55)) is None
