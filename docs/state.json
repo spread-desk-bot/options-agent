@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-15T16:30-05:00",
-  "slot": "close",
+  "updated": "2026-12-16T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 487.79,
-  "open_pnl": 11.38,
-  "equity": 499.17,
+  "open_pnl": 9.88,
+  "equity": 497.67,
   "at_risk": 99.55,
   "positions": [
     {
@@ -28,7 +28,7 @@
       "kind": "credit",
       "mode": "paper",
       "expiration": "2027-01-22",
-      "dte": 38,
+      "dte": 37,
       "credit": 0.18,
       "qty": 1,
       "shares": null,
@@ -37,7 +37,7 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 0.5,
+      "pnl": -1.0,
       "distance_pct": 6.8
     },
     {
@@ -92,7 +92,7 @@
       "cap": 97.56,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 0.5,
+      "open_pnl": -1.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2454,104 +2454,10 @@
       "quoted": 4922,
       "spikes": 0
     },
-    "watchlist": [
-      {
-        "ticker": "PPCB",
-        "source": "Gapped up 36% at the open",
-        "last": 3.87,
-        "or_high": 2.685,
-        "or_low": 2.43,
-        "vwap": 4.24,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "LAES",
-        "source": "Gapped up 4% at the open",
-        "last": 4.4326,
-        "or_high": 4.49,
-        "or_low": 4.07,
-        "vwap": 4.39,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "AUUD",
-        "source": "Gapped up 131% at the open",
-        "last": 1.805,
-        "or_high": 3.4699,
-        "or_low": 2.77,
-        "vwap": 2.72,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "ATPC",
-        "source": "Gapped up 37% at the open",
-        "last": 1.63,
-        "or_high": 1.73,
-        "or_low": 1.45,
-        "vwap": 1.53,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "SPWH",
-        "source": "Gapped up 103% at the open",
-        "last": 2.715,
-        "or_high": 2.855,
-        "or_low": 2.795,
-        "vwap": 2.75,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "PLAY",
-        "source": "Gapped up 16% at the open",
-        "last": 6.17,
-        "or_high": 5.93,
-        "or_low": 5.12,
-        "vwap": 5.98,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "KODK",
-        "source": "Gapped up 5% at the open",
-        "last": 8.94,
-        "or_high": 9.75,
-        "or_low": 8.76,
-        "vwap": 8.93,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "OCUL",
-        "source": "Gapped up 4% at the open",
-        "last": 5.84,
-        "or_high": 5.82,
-        "or_low": 5.46,
-        "vwap": 5.69,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "SMHI",
-        "source": "Gapped up 14% at the open",
-        "last": 9.275,
-        "or_high": 9.32,
-        "or_low": 9.21,
-        "vwap": 9.27,
-        "note": "Past 2:30 PM, no new entries"
-      },
-      {
-        "ticker": "RZLV",
-        "source": "Gapped up 6% at the open",
-        "last": 1.2199,
-        "or_high": 1.37,
-        "or_low": 1.23,
-        "vwap": 1.29,
-        "note": "Past 2:30 PM, no new entries"
-      }
-    ]
+    "watchlist": []
   },
   "zerodte": {
-    "notes": {
-      "SPY": "Trades only 10:00 AM to 1:30 PM",
-      "QQQ": "Trades only 10:00 AM to 1:30 PM"
-    }
+    "notes": {}
   },
   "stats": {
     "trades": 1,
@@ -2596,9 +2502,25 @@
       "equity": 499.17,
       "realized": -12.21,
       "open_pnl": 11.38
+    },
+    {
+      "date": "2026-12-16",
+      "equity": 497.67,
+      "realized": -12.21,
+      "open_pnl": 9.88
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T13:30:37+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
+    {
+      "at": "2026-12-16T13:30:36+00:00",
+      "agent": "Scanner",
+      "text": "Momentum watchlist: 0 name(s) from yesterday's strong closes; gappers join at the open"
+    },
     {
       "at": "2026-12-15T21:30:37+00:00",
       "agent": "Telegram",
@@ -2713,16 +2635,6 @@
       "at": "2026-12-14T21:30:33+00:00",
       "agent": "Telegram",
       "text": "After-close review sent"
-    },
-    {
-      "at": "2026-12-14T21:30:32+00:00",
-      "agent": "Main agent",
-      "text": "No ticket passed every check today"
-    },
-    {
-      "at": "2026-12-14T21:30:32+00:00",
-      "agent": "Scanner",
-      "text": "Scanned 22 option tickers (2 credit-ready, 4 blocked) and swept 4922 stocks for volume spikes (1 found)"
     }
   ]
 }
