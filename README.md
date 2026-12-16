@@ -130,3 +130,5 @@ Analysis only, not financial advice.
 - **0DTE (paper):** SPY/QQQ $1-wide debit spreads expiring today, 10:00 AM-1:30 PM, after an opening-range break with VWAP and the daily trend. 10% risk, 1 slot, +50%/-50% of the debit, flat by 3:30 PM.
 
 - **Extended hours (stocks only):** from 7:00 to 9:24 AM and 4:00 to 7:55 PM the bot checks open momentum stocks. If one reaches its target or falls through its stop, it pulls the resting stop and sells with a limit order sent to that session (extended sessions take limit orders only, and stop orders don't fire outside 9:30 to 4:00). An unfilled order expires at the end of the session and the resting stop goes back in.
+
+- **Paper fills on live prices:** the sandbox fills orders against its own 15-minute-old prices, so its fill prices are ignored. An entry fills when the live market reaches the limit (at the market if the far side crosses it, at the limit after two minutes if only the mid does) and an exit fills at the live bid or ask when it's sent. Orders still go to the sandbox as a mirror. Trades filled the old way are left out of the scorecard.

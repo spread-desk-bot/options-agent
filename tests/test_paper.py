@@ -61,51 +61,79 @@ def test_rounding():
     assert P.round_debit(0.0, 0.05) == 0.05
 
 
-def test_full_paper_round_trip(j):
-    b = FakeBroker()
-    pp = P.Paper(b, j, "sandbox")
-    msg = pp.enter(ticket())
-    assert "PAPER ORDER" in msg
+class FakeLive:
+    """Live quotes: a chain per (ticker, expiration) and stock quotes, set by each test."""
+    def __init__(self):
+        self.chains, self.stocks = {}, {}
+
+    def chain(self, ticker, expiration):
+        return self.chains.get(ticker, [])
+
+    def quotes(self, syms):
+        return {s: self.stocks[s] for s in syms if s in self.stocks}
+
+
+def put_chain(exp, short_bid, short_ask, long_bid, long_ask):
+    return [OptionQuote("QQQ270115P00545000", "put", 545, exp, short_bid, short_ask, 100, 10, -.2, -.01, .1, 0, .3),
+            OptionQuote("QQQ270115P00544000", "put", 544, exp, long_bid, long_ask, 100, 10, -.15, -.01, .1, 0, .3)]
+
+
+def test_full_paper_round_trip_on_live_prices(j):
+    b, live = FakeBroker(), FakeLive()
+    pp = P.Paper(b, j, "sandbox", live=live)
+    assert "PAPER ORDER" in pp.enter(ticket())
     order = b.placed[0]
     assert order["kind"] == "credit" and order["price"] == 0.31
-    sides = [leg[:2] for leg in order["legs"]]
-    assert ("QQQ270115P00545000", "sell_to_open") in sides
-    assert ("QQQ270115P00544000", "buy_to_open") in sides
     p = j.open_positions()[0]
-    assert p.status == "pending" and p.mode == "paper"
-    assert len(j.open_positions()) == 1  # a working order uses a slot
-
-    b.fill(101, -0.32)  # Tradier can report credits as negative
+    assert p.status == "pending" and p.fill_model == "live"
+    # Market too thin: natural credit 0.25, mid 0.29, below our 0.31 limit -> no fill
+    live.chains["QQQ"] = put_chain(p.expiration, 0.40, 0.44, 0.15, 0.19)
+    assert pp.sync() == [] and j.open_positions()[0].status == "pending"
+    # The sandbox "fills" on stale prices: ignored
+    b.fill(101, -0.45)
+    assert pp.sync() == []
+    # Live natural credit reaches the limit (0.48 bid - 0.15 ask = 0.33): fills at the market, 0.33
+    live.chains["QQQ"] = put_chain(p.expiration, 0.48, 0.50, 0.13, 0.15)
     notes = pp.sync()
     p = j.open_positions()[0]
-    assert p.status == "open" and p.credit == 0.32 and p.max_loss == 68.0 and "FILL" in notes[0]
-
-    exp = p.expiration
-    chain = [OptionQuote("s", "put", 545, exp, 0.15, 0.17, 100, 1, -.1, -.01, .1, 0, .3),
-             OptionQuote("l", "put", 544, exp, 0.0, 0.02, 100, 1, -.08, -.01, .1, 0, .3)]
-    c = risk.check_position(p, 600, chain, "none")
-    assert any(k == "target" for k, _ in c.alerts)
-    assert "PAPER CLOSE" in pp.exit(c, "target")
-    close = b.placed[1]
-    assert close["kind"] == "debit" and ("QQQ270115P00545000", "buy_to_close") in [x[:2] for x in close["legs"]]
-    assert j.open_positions()[0].status == "closing"
-
-    b.fill(102, 0.16)
-    notes = pp.sync()
-    assert "Realized $+16.00" in notes[0]
-    assert j.open_positions() == []
-    assert j.book_equity() == 516.0
-    assert j.stats()["win_rate"] == 100.0
+    assert p.status == "open" and p.credit == 0.33 and "live prices" in notes[0]
+    # Exit: buying it back costs the short's ask minus the long's bid
+    live.chains["QQQ"] = put_chain(p.expiration, 0.14, 0.16, 0.01, 0.02)
+    c = risk.check_position(p, 600, live.chains["QQQ"], "none")
+    msg = pp.exit(c, "target")
+    assert "PAPER CLOSED" in msg and "$0.15" in msg
+    assert j.open_positions() == [] and j.closed_positions()[0].realized == 18.0
+    assert j.stats()["win_rate"] == 100.0 and j.stats()["excluded"] == 0
 
 
-def test_cancelled_entry_frees_slot(j):
-    b = FakeBroker()
-    pp = P.Paper(b, j, "sandbox")
+def test_mid_limit_fills_only_after_working_two_minutes():
+    px = {"open_pay": -0.27, "close_get": -0.35, "mid": -0.31}
+    assert P.entry_fill("credit", 0.31, px, 30) is None
+    assert P.entry_fill("credit", 0.31, px, 150) == 0.31
+    stock = {"bid": 2.98, "ask": 3.02, "mid": 3.00}
+    assert P.entry_fill("stock", 3.00, stock, 30) is None
+    assert P.entry_fill("stock", 3.03, stock, 0) == 3.02
+    debit = {"open_pay": 0.48, "close_get": 0.40, "mid": 0.44}
+    assert P.entry_fill("debit", 0.43, debit, 600) is None   # the SPY case: mid above the limit
+    assert P.entry_fill("debit", 0.48, debit, 0) == 0.48
+
+
+def test_unfilled_entry_expires_next_day(j):
+    b, live = FakeBroker(), FakeLive()
+    pp = P.Paper(b, j, "sandbox", live=live)
     pp.enter(ticket())
-    b.orders["101"]["status"] = "expired"
+    pid = j.open_positions()[0].id
+    j.update_position(pid, opened_at=(dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).isoformat())
     notes = pp.sync()
-    assert "expired" in notes[0]
-    assert j.open_positions() == []
+    assert "expired" in notes[0] and j.open_positions() == []
+
+
+def test_sandbox_fills_dont_count_in_the_scorecard(j):
+    pid = j.add_position(ticker="IWM", structure="bear_call", direction="bearish", sector="index",
+                         expiration="2027-01-22", credit=0.18, qty=1, max_loss=82, mode="paper")
+    j.close_generic(pid, 9.0, 0.09, "target")
+    st = j.stats()
+    assert st["trades"] == 0 and st["excluded"] == 1
 
 
 def test_reanchor_keeps_stop_distance_after_a_lower_fill():
@@ -150,59 +178,34 @@ def stock_ticket():
             "expiration": EXP, "hold_until": EXP, "max_loss": 1.5}
 
 
-def test_stock_fill_places_resting_stop_and_exit_cancels_it(j):
-    b = StockBroker()
-    pp = P.Paper(b, j, "sandbox")
-    pp.enter(stock_ticket())
-    pos = j.open_positions()[0]
-    b.fill(pos.open_order_id, 3.00)
-    notes = pp.sync()
-    assert b.stops == [2.85] and any("Resting stop" in n for n in notes)
-    pos = j.open_positions()[0]
-    assert pos.stop_order_id
-    check = risk.check_position(pos, 3.31, [], "none")
-    pp.exit(check, "target")
-    assert pos.stop_order_id in b.cancelled and b.sells == [10]
-
-
-def test_resting_stop_fill_closes_the_position(j):
-    b = StockBroker()
-    pp = P.Paper(b, j, "sandbox")
-    pp.enter(stock_ticket())
-    pos = j.open_positions()[0]
-    b.fill(pos.open_order_id, 3.00)
-    pp.sync()
-    pos = j.open_positions()[0]
-    b.fill(pos.stop_order_id, 2.84)
-    notes = pp.sync()
-    assert not j.open_positions() and any("STOPPED OUT" in n for n in notes)
-    assert round(j.closed_positions()[0].realized, 2) == -1.6
-
-
-def test_extended_hours_exit_uses_a_limit_in_the_session_and_reopens_if_it_expires(j):
+def test_stock_fills_at_the_live_ask_and_exits_at_the_live_bid(j):
     import types
-
-    class ExtBroker(StockBroker):
-        def place_equity(self, account, symbol, side, qty, price, tag=None, duration="day"):
-            if side == "sell":
-                self.sells.append((qty, price, duration))
-            return self._new(side=side)
-
-    b = ExtBroker()
-    pp = P.Paper(b, j, "sandbox")
+    b, live = StockBroker(), FakeLive()
+    pp = P.Paper(b, j, "sandbox", live=live)
     pp.enter(stock_ticket())
+    live.stocks["ABCD"] = {"bid": 2.98, "ask": 2.99}
+    notes = pp.sync()
     pos = j.open_positions()[0]
-    b.fill(pos.open_order_id, 3.00)
+    assert pos.status == "open" and pos.credit == 2.99 and b.stops == []  # no sandbox resting stop
+    live.stocks["ABCD"] = {"bid": 3.31, "ask": 3.33}
+    msg = pp.exit(types.SimpleNamespace(position=pos, debit=None), "target")
+    assert "sold at the bid $3.31" in msg and round(j.closed_positions()[0].realized, 2) == 3.2
+
+
+def test_extended_hours_exit_needs_the_bid_at_the_limit(j):
+    import types
+    b, live = StockBroker(), FakeLive()
+    pp = P.Paper(b, j, "sandbox", live=live)
+    pp.enter(stock_ticket())
+    live.stocks["ABCD"] = {"bid": 2.99, "ask": 3.00}
     pp.sync()
     pos = j.open_positions()[0]
-    msg = pp.exit(types.SimpleNamespace(position=pos, debit=None), "target", session="post", limit=3.31)
-    assert b.sells == [(10, 3.31, "post")] and "after-hours" in msg
-    assert pos.stop_order_id in b.cancelled
-    closing = j.positions_with_status("closing")[0]
-    b.orders[str(closing.close_order_id)]["status"] = "expired"
-    pp.sync()
-    reopened = j.open_positions()[0]
-    assert reopened.status == "open" and reopened.stop_order_id  # resting stop put back
+    live.stocks["ABCD"] = {"bid": 3.29, "ask": 3.35}
+    assert "wouldn't fill" in pp.exit(types.SimpleNamespace(position=pos, debit=None), "target",
+                                      session="post", limit=3.31)
+    live.stocks["ABCD"] = {"bid": 3.32, "ask": 3.35}
+    msg = pp.exit(types.SimpleNamespace(position=pos, debit=None), "target", session="post", limit=3.32)
+    assert "after hours" in msg and j.open_positions() == []
 
 
 def test_extended_session_windows():

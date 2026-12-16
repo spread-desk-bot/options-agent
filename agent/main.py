@@ -134,7 +134,8 @@ class Desk:
         self.mode = os.environ.get("TRADING_MODE", "alerts").strip().lower() or "alerts"
         if self.mode == "live":
             raise RuntimeError("Live auto trading is not enabled in this version.")
-        self.paper = Paper(self.broker, self.j, self.sec.tradier_env) if (self.mode == "paper" and self.broker) else None
+        self.paper = Paper(self.broker, self.j, self.sec.tradier_env, live=self.md) \
+            if (self.mode == "paper" and self.broker) else None
         self.last_scan = {}
 
     # ---------- helpers ----------

@@ -4,10 +4,16 @@ The bot places, tracks and closes its own orders against Tradier's virtual accou
 Positions are sized as if the account were the real one (starting capital plus
 deposits plus realized P&L), not the sandbox's $100,000.
 
+Fills: the sandbox fills orders against its own 15-minute-delayed prices, so its fill prices
+are not used. Every entry and exit is priced off live quotes instead (see LiveFills): an entry
+fills when the live market reaches the limit, an exit fills at the live bid or ask when it's sent.
+The sandbox still gets every order, as a mirror you can see in Tradier.
+
 Safety: this module refuses to run unless TRADIER_ENV is "sandbox".
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import math
 
@@ -88,12 +94,69 @@ def order_legs_of(t: dict) -> list[dict]:
     return out
 
 
+MIN_WORKING_S = 120   # a limit at the mid counts as filled only after it has worked 2 minutes
+RESTING_STOPS = False  # the sandbox would fill them on delayed prices; the 1-minute live check is the stop
+
+
+class LiveFills:
+    """Prices for a position from live quotes: what it costs to open it and what closing it pays."""
+
+    def __init__(self, live):
+        self.live = live
+
+    def stock(self, ticker: str) -> dict | None:
+        q = (self.live.quotes([ticker]) or {}).get(ticker) or {}
+        bid, ask = float(q.get("bid") or 0), float(q.get("ask") or 0)
+        if bid <= 0 or ask <= 0:
+            return None
+        return {"bid": bid, "ask": ask, "mid": (bid + ask) / 2}
+
+    def legs(self, ticker: str, expiration: str, legs: list[dict]) -> dict | None:
+        """Per-unit prices for a set of option legs (long +, short -):
+        open_pay  = what buying the position costs at the market (negative = a credit received),
+        close_get = what selling it back pays at the market (negative = a debit paid), and the mid."""
+        chain = self.live.chain(ticker, expiration)
+        by_sym = {o.symbol: o for o in chain}
+        by_strike = {(o.option_type, round(o.strike, 2)): o for o in chain}
+        open_pay = close_get = mid = 0.0
+        for leg in legs:
+            o = by_sym.get(leg.get("occ")) or by_strike.get((leg["type"], round(float(leg["strike"]), 2)))
+            if o is None or o.bid is None or o.ask is None or o.ask <= 0:
+                return None
+            r = leg.get("ratio", 1)
+            if leg["side"] == "long":
+                open_pay += r * o.ask; close_get += r * o.bid; mid += r * o.mid
+            else:
+                open_pay -= r * o.bid; close_get -= r * o.ask; mid -= r * o.mid
+        return {"open_pay": round(open_pay, 4), "close_get": round(close_get, 4), "mid": round(mid, 4)}
+
+
+def entry_fill(kind: str, limit: float, px: dict, age_s: float) -> float | None:
+    """Live-quote fill for a working entry order, or None if it wouldn't have filled yet.
+    Marketable (the far side reached the limit): fills at the market. At the mid: fills at the
+    limit after it has worked a couple of minutes, as limit orders at the mid usually do."""
+    if kind == "stock":
+        if px["ask"] <= limit:
+            return round(px["ask"], 2)
+        return round(limit, 2) if px["mid"] <= limit and age_s >= MIN_WORKING_S else None
+    if kind == "credit":
+        recv_nat, recv_mid = -px["open_pay"], -px["mid"]
+        if recv_nat >= limit:
+            return round(recv_nat, 2)
+        return round(limit, 2) if recv_mid >= limit and age_s >= MIN_WORKING_S else None
+    pay_nat = px["open_pay"]
+    if pay_nat <= limit:
+        return round(max(pay_nat, 0.01), 2)
+    return round(limit, 2) if px["mid"] <= limit and age_s >= MIN_WORKING_S else None
+
+
 class Paper:
-    def __init__(self, md, journal, env: str):
+    def __init__(self, md, journal, env: str, live=None):
         if env != "sandbox":
             raise RuntimeError("Paper mode only runs against the Tradier sandbox (TRADIER_ENV=sandbox).")
-        self.md = md
+        self.md = md          # the sandbox: where the mirror orders go
         self.j = journal
+        self.px = LiveFills(live or md)   # where fill prices come from
 
     def account(self) -> str:
         # Looked up once per run and kept in memory only: the account number never goes in the
@@ -124,7 +187,7 @@ class Paper:
                                       max_loss=lv["max_loss"], open_order_id=oid, limit_price=price, kind="stock",
                                       entry_net=-price, stop_price=t["stop_price"], target_price=t["target_price"],
                                       hold_until=t["hold_until"], stop_at=lv["stop_at"], target_at=lv["target_at"],
-                                      legs_json="[]")
+                                      legs_json="[]", fill_model="live")
             label = self._label(pid, t["ticker"])
             self.j.event("Main agent", f"Paper buy placed: {label} at ${price:.2f}")
             return (f"PAPER BUY #{pid}: {label} at ${price:.2f} limit. Stop {t['stop_price']:.2f}, "
@@ -153,7 +216,7 @@ class Paper:
                                   limit_price=price, kind=kind, legs_json=json.dumps(legs),
                                   occ=json.dumps(t.get("occ") or {}), entry_net=lv["entry_net"],
                                   stop_at=lv["stop_at"], target_at=lv["target_at"], exit_dte=lv["exit_dte"],
-                                  width=width, **(strikes or {}))
+                                  width=width, fill_model="live", **(strikes or {}))
         label = self._label(pid, t["ticker"])
         self.j.event("Main agent", f"Paper order placed: {label} at ${price:.2f} {kind}")
         return (f"PAPER ORDER #{pid}: {label}, exp {t['expiration']}, x{qty}, limit ${price:.2f} {kind} "
@@ -183,97 +246,167 @@ class Paper:
             raise RuntimeError(f"Tradier did not return an order id: {order}")
         return oid
 
+    # The live price feed started 2026-12-15 at 1:21 PM ET. Trades opened after that were priced
+    # off live quotes, so the limit the bot sent is a fair entry; the sandbox's fill isn't.
+    LIVE_FEED_SINCE = "2026-12-15T18:21:00+00:00"
+
+    def _reprice_legacy(self) -> None:
+        if self.j.get("repriced_v1"):
+            return
+        for p in self.j.open_positions():
+            if p.fill_model or not p.limit_price or p.opened_at < self.LIVE_FEED_SINCE or p.mode != "paper":
+                continue
+            fill = p.limit_price
+            extra = {}
+            if p.structure == "stock":
+                stop, target = reanchor(fill, fill, p.stop_price, p.target_price)
+                extra = dict(stop_price=stop, target_price=target)
+                lv = levels("stock", fill, shares=p.shares or p.qty, stop_price=stop, target_price=target)
+            else:
+                lv = levels(p.structure, fill, qty=p.qty, width=p.width or 0, sleeve=p.sleeve)
+            self.j.update_position(p.id, credit=fill, max_loss=lv["max_loss"], max_profit=lv["max_profit"],
+                                   entry_net=lv["entry_net"], stop_at=lv["stop_at"], target_at=lv["target_at"],
+                                   fill_model="repriced", **extra)
+            self.j.event("Risk and journal", f"Re-priced {p.label()} to its live-price entry ${fill:.2f} "
+                                             f"(the sandbox had filled it on delayed prices)")
+        self.j.set("repriced_v1", "1")
+
     # ---------- exits ----------
+    def _close_price(self, p, session: str | None, limit: float | None) -> tuple[float, float] | None:
+        """(price per unit as quoted, realized $) for closing now at live prices, or None without a quote."""
+        if p.structure == "stock":
+            q = self.px.stock(p.ticker)
+            if not q:
+                return None
+            fill = q["bid"]
+            if session and limit and fill < limit:
+                return (None, None)  # the bid is under the extended-hours limit: it wouldn't fill
+            entry = abs(p.entry_net) if p.entry_net is not None else p.credit
+            return round(fill, 4), round((fill - entry) * (p.shares or p.qty), 2)
+        px = self.px.legs(p.ticker, p.expiration, p.order_legs)
+        if not px:
+            return None
+        entry_net = p.entry_net if p.entry_net is not None else p.credit
+        realized = (entry_net + px["close_get"]) * 100 * p.qty
+        return round(abs(px["close_get"]), 4), round(realized, 2)
+
     def exit(self, check, reason: str, session: str | None = None, limit: float | None = None) -> str | None:
-        """session "pre"/"post" (stocks only): sell with a limit order in the extended session."""
+        """Close at live prices (the bid or ask you'd actually get right now). The same close also goes
+        to the sandbox as a mirror. session "pre"/"post" (stocks only) sends the mirror as an
+        extended-hours limit order."""
         p = check.position
         if p.status != "open" or p.mode != "paper":
             return None
+        priced = self._close_price(p, session, limit)
+        if priced is None:
+            return f"Wanted to close {p.label()} ({reason}) but had no live quote. Will retry next check."
+        if priced == (None, None):
+            return f"{p.label()}: the bid is under the ${limit:.2f} limit, so the sell wouldn't fill yet. Checking again soon."
+        fill, realized = priced
         acct = self.account()
         tick = tick_for(p.ticker)
-        if p.structure == "stock":
-            if p.stop_order_id:
-                # Pull the resting stop first so the shares can't be sold twice.
-                try:
-                    o = self.md.get_order(acct, p.stop_order_id)
-                    if str(o.get("status", "")).lower() == "filled":
-                        return None  # the stop already sold it; sync() records the close
-                except Exception:
-                    pass
-                self._cancel_quiet(acct, p.stop_order_id)
-                self.j.update_position(p.id, stop_order_id=None)
-            if session and limit:
-                order = self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, round(limit, 2),
-                                             tag=f"desk-close-{p.id}", duration=session)
-                price_txt = f"${limit:.2f} limit ({'pre-market' if session == 'pre' else 'after-hours'})"
-            else:
-                order = self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, None,
-                                             tag=f"desk-close-{p.id}")
-                price_txt = "market"
-        else:
-            legs = p.order_legs
-            if not legs or not all(x.get("occ") for x in legs):
-                return None
-            if check.debit is None:
-                return f"Wanted to close {p.label()} ({reason}) but had no live quote. Will retry next check."
-            if len(legs) == 1:
-                price = round_credit(check.debit, tick)
-                order = self.md.place_option(acct, p.ticker, legs[0]["occ"], "sell_to_close", p.qty, price,
-                                             tag=f"desk-close-{p.id}")
-                price_txt = f"${price:.2f} credit"
-            else:
-                closing_kind = "debit" if (p.kind or "credit") == "credit" else "credit"
-                price = (round_debit(check.debit, tick) if closing_kind == "debit"
-                         else round_credit(check.debit, tick))
-                order = self.md.place_spread(acct, p.ticker,
-                                             [(x["occ"], _close_side(x), p.qty * x.get("ratio", 1)) for x in legs],
-                                             p.qty, price, closing_kind, tag=f"desk-close-{p.id}")
-                price_txt = f"${price:.2f} {closing_kind}"
-        oid = str(order.get("id") or "")
-        if not oid:
-            return f"Close order for {p.label()} was not accepted: {order}"
-        self.j.update_position(p.id, status="closing", close_order_id=oid, exit_reason=reason)
-        self.j.event("Risk and journal", f"Paper close sent for {p.label()} ({reason}) at {price_txt}")
-        return f"PAPER CLOSE #{p.id}: {p.label()} ({reason}), {price_txt}."
+        try:  # mirror in the sandbox; its own fill price is not used
+            if p.structure == "stock":
+                if p.stop_order_id:
+                    self._cancel_quiet(acct, p.stop_order_id)
+                if session and limit:
+                    self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, round(limit, 2),
+                                         tag=f"desk-close-{p.id}", duration=session)
+                else:
+                    self.md.place_equity(acct, p.ticker, "sell", p.shares or p.qty, None, tag=f"desk-close-{p.id}")
+            elif p.order_legs and all(x.get("occ") for x in p.order_legs):
+                legs = p.order_legs
+                if len(legs) == 1:
+                    self.md.place_option(acct, p.ticker, legs[0]["occ"], "sell_to_close", p.qty,
+                                         round_credit(fill, tick), tag=f"desk-close-{p.id}")
+                else:
+                    closing_kind = "debit" if (p.kind or "credit") == "credit" else "credit"
+                    price = round_debit(fill, tick) if closing_kind == "debit" else round_credit(fill, tick)
+                    self.md.place_spread(acct, p.ticker,
+                                         [(x["occ"], _close_side(x), p.qty * x.get("ratio", 1)) for x in legs],
+                                         p.qty, price, closing_kind, tag=f"desk-close-{p.id}")
+        except Exception as e:
+            print(f"Sandbox mirror close for #{p.id} not accepted: {e}")
+        self.j.update_position(p.id, stop_order_id=None)
+        realized = self.j.close_generic(p.id, realized, fill, reason)
+        what = ("sold at the bid" if p.structure == "stock" else
+                "bought back at the ask" if (p.kind or "credit") == "credit" else "sold at the bid")
+        self.j.event("Risk and journal", f"Paper close ({reason}): {p.label()} {what} ${fill:.2f}, {realized:+.0f}")
+        when = {"pre": " pre-market", "post": " after hours"}.get(session or "", "")
+        return (f"PAPER CLOSED #{p.id}: {p.label()} ({reason}){when}, {what} ${fill:.2f} on live prices. "
+                f"Realized ${realized:+.2f}.")
 
     # ---------- order status ----------
     def sync(self) -> list[str]:
+        """Working entries fill when the LIVE market reaches them (see entry_fill); the sandbox's own
+        fills are ignored. Day orders still working at the close are cancelled."""
         notes = []
         acct = self.account()
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        now = dt.datetime.now(dt.timezone.utc)
+        et_today = now.astimezone(et).date()
+        late = now.astimezone(et).time() >= dt.time(15, 59)
+        self._reprice_legacy()
         for p in self.j.positions_with_status("pending"):
-            if p.mode != "paper" or not p.open_order_id:
+            if p.mode != "paper":
                 continue
-            o = self.md.get_order(acct, p.open_order_id)
-            st = str(o.get("status", "")).lower()
-            if st == "filled":
-                fill = abs(float(o.get("avg_fill_price") or p.limit_price or p.credit))
-                extra = {}
-                if p.structure == "stock":
-                    stop, target = reanchor(p.limit_price or p.credit, fill, p.stop_price, p.target_price)
-                    extra = dict(stop_price=stop, target_price=target)
-                    lv = levels("stock", fill, shares=p.shares or p.qty, stop_price=stop, target_price=target)
-                else:
-                    width = p.width
-                    if not width and p.structure in ("bull_put", "bear_call", "iron_condor"):
-                        width = width_of({k: v for k, v in (("short_put", p.short_put), ("long_put", p.long_put),
-                                                             ("short_call", p.short_call),
-                                                             ("long_call", p.long_call)) if v is not None})
-                    lv = levels(p.structure, fill, qty=p.qty, width=width or 0, sleeve=p.sleeve)
-                self.j.update_position(p.id, status="open", credit=fill, max_loss=lv["max_loss"],
-                                       max_profit=lv["max_profit"], entry_net=lv["entry_net"],
-                                       stop_at=lv["stop_at"], target_at=lv["target_at"], **extra)
-                self.j.event("Risk and journal", f"Paper fill: {p.label()} at ${fill:.2f}")
-                stop_note = ""
-                if p.structure == "stock" and extra.get("stop_price"):
-                    stop_note = " " + self._rest_stop(acct, p.id, p.ticker, p.shares or p.qty, extra["stop_price"])
-                notes.append(f"PAPER FILL #{p.id}: {p.label()} at ${fill:.2f} x{p.qty}. "
-                             f"Max loss ${lv['max_loss']:.0f}. Watching it now.{stop_note}")
-            elif st in DONE_BAD:
-                self.j.update_position(p.id, status="cancelled", exit_reason=f"entry {st}")
-                self.j.event("Main agent", f"Paper order for {p.label()} {st}, slot freed")
-                notes.append(f"Paper order #{p.id} for {p.label()} was {st}. Slot is free again.")
+            opened = dt.datetime.fromisoformat(p.opened_at)
+            # A rejected mirror order means the order itself was bad (symbol, size): drop it.
+            st = ""
+            if p.open_order_id:
+                try:
+                    st = str(self.md.get_order(acct, p.open_order_id).get("status", "")).lower()
+                except Exception:
+                    st = ""
+            if st in ("rejected", "error") or opened.astimezone(et).date() < et_today or late:
+                why = f"entry {st}" if st in ("rejected", "error") else "entry expired unfilled"
+                if p.open_order_id and st not in DONE_BAD:
+                    self._cancel_quiet(acct, p.open_order_id)
+                self.j.update_position(p.id, status="cancelled", exit_reason=why)
+                self.j.event("Main agent", f"Paper order for {p.label()} {why.replace('entry ', '')}, slot freed")
+                notes.append(f"Paper order #{p.id} for {p.label()}: {why.replace('entry ', '')}. Slot is free again.")
+                continue
+            kind = p.kind or "credit"
+            try:
+                px = self.px.stock(p.ticker) if p.structure == "stock" else \
+                    self.px.legs(p.ticker, p.expiration, p.order_legs)
+            except Exception as e:
+                print(f"No live quote for #{p.id}: {e}")
+                px = None
+            if not px:
+                continue
+            fill = entry_fill("stock" if p.structure == "stock" else kind, p.limit_price or p.credit, px,
+                              (now - opened).total_seconds())
+            if fill is None:
+                continue
+            extra = {}
+            if p.structure == "stock":
+                stop, target = reanchor(p.limit_price or p.credit, fill, p.stop_price, p.target_price)
+                extra = dict(stop_price=stop, target_price=target)
+                lv = levels("stock", fill, shares=p.shares or p.qty, stop_price=stop, target_price=target)
+            else:
+                width = p.width
+                if not width and p.structure in ("bull_put", "bear_call", "iron_condor"):
+                    width = width_of({k: v for k, v in (("short_put", p.short_put), ("long_put", p.long_put),
+                                                         ("short_call", p.short_call),
+                                                         ("long_call", p.long_call)) if v is not None})
+                lv = levels(p.structure, fill, qty=p.qty, width=width or 0, sleeve=p.sleeve)
+            self.j.update_position(p.id, status="open", credit=fill, max_loss=lv["max_loss"],
+                                   max_profit=lv["max_profit"], entry_net=lv["entry_net"],
+                                   stop_at=lv["stop_at"], target_at=lv["target_at"], fill_model="live", **extra)
+            how = "at the market" if fill != round(p.limit_price or 0, 2) else "at the limit"
+            self.j.event("Risk and journal", f"Paper fill (live prices): {p.label()} at ${fill:.2f} {how}")
+            notes.append(f"PAPER FILL #{p.id}: {p.label()} at ${fill:.2f} x{p.qty} ({how}, on live prices). "
+                         f"Max loss ${lv['max_loss']:.0f}. Watching it every minute.")
         for p in self.j.open_positions():
-            if p.mode != "paper" or p.structure != "stock" or p.status != "open" or not p.stop_price:
+            if p.mode != "paper" or p.structure != "stock" or p.status != "open":
+                continue
+            if p.stop_order_id and not RESTING_STOPS:
+                # Resting sandbox stops would fire on delayed prices; the live 1-minute check is the stop.
+                self._cancel_quiet(acct, p.stop_order_id)
+                self.j.update_position(p.id, stop_order_id=None)
+            if not p.stop_price:
                 continue
             entry = abs(p.entry_net) if p.entry_net is not None else p.credit
             if entry and (entry - p.stop_price) / entry < MIN_STOP_PCT - 1e-9:
@@ -282,52 +415,25 @@ class Paper:
                 self.j.update_position(p.id, stop_price=stop, target_price=target, max_loss=lv["max_loss"],
                                        stop_at=lv["stop_at"], target_at=lv["target_at"])
                 self.j.event("Risk and journal", f"Reset {p.label()} stop to {stop:.2f} (was too close to the fill)")
-                if p.stop_order_id:
-                    self._cancel_quiet(acct, p.stop_order_id)
-                    self.j.update_position(p.id, stop_order_id=None)
-                self._rest_stop(acct, p.id, p.ticker, p.shares or p.qty, stop)
-        # Resting stops: record the ones that filled, put back any that are missing.
-        for p in self.j.open_positions():
-            if p.mode != "paper" or p.structure != "stock" or p.status != "open" or not p.stop_price:
-                continue
-            if not p.stop_order_id:
-                self._rest_stop(acct, p.id, p.ticker, p.shares or p.qty, p.stop_price)
-                continue
-            try:
-                o = self.md.get_order(acct, p.stop_order_id)
-            except Exception:
-                continue
-            st = str(o.get("status", "")).lower()
-            if st == "filled":
-                fill = abs(float(o.get("avg_fill_price") or p.stop_price))
-                entry = abs(p.entry_net) if p.entry_net is not None else p.credit
-                realized = self.j.close_generic(p.id, (fill - entry) * (p.shares or p.qty), fill, "stop")
-                self.j.event("Risk and journal", f"Resting stop filled: {p.label()} for {realized:+.0f}")
-                notes.append(f"STOPPED OUT #{p.id}: {p.label()} at ${fill:.2f} by the resting stop. "
-                             f"Realized ${realized:+.2f}.")
-            elif st in DONE_BAD:
-                self.j.update_position(p.id, stop_order_id=None)
+        # Closes sent before live-price fills: settle them at the price the bot asked for.
         for p in self.j.positions_with_status("closing"):
             if p.mode != "paper" or not p.close_order_id:
                 continue
-            o = self.md.get_order(acct, p.close_order_id)
-            st = str(o.get("status", "")).lower()
-            if st == "filled":
-                fill = abs(float(o.get("avg_fill_price") or 0))
-                if p.structure == "stock":
-                    entry = abs(p.entry_net) if p.entry_net is not None else p.credit
-                    realized = (fill - entry) * (p.shares or p.qty)
-                else:
-                    entry_net = p.entry_net if p.entry_net is not None else p.credit
-                    close_net = -fill if (p.kind or "credit") == "credit" else fill
-                    realized = (entry_net + close_net) * 100 * p.qty
-                realized = self.j.close_generic(p.id, realized, fill, p.exit_reason or "auto")
-                self.j.event("Risk and journal", f"Paper close filled: {p.label()} for {realized:+.0f}")
-                notes.append(f"PAPER CLOSED #{p.id}: {p.label()} at ${fill:.2f}. Realized ${realized:+.2f}.")
-            elif st in DONE_BAD:
-                self.j.update_position(p.id, status="open", close_order_id=None)
-                extra = ""
-                if p.structure == "stock" and p.stop_price and not p.stop_order_id:
-                    extra = " " + self._rest_stop(acct, p.id, p.ticker, p.shares or p.qty, p.stop_price)
-                notes.append(f"Close order for {p.label()} was {st}. I'll try again at the next check.{extra}")
+            try:
+                o = self.md.get_order(acct, p.close_order_id)
+            except Exception:
+                continue
+            fill = abs(float(o.get("price") or 0)) or abs(float(o.get("avg_fill_price") or 0))
+            if not fill:
+                continue
+            if p.structure == "stock":
+                entry = abs(p.entry_net) if p.entry_net is not None else p.credit
+                realized = (fill - entry) * (p.shares or p.qty)
+            else:
+                entry_net = p.entry_net if p.entry_net is not None else p.credit
+                close_net = -fill if (p.kind or "credit") == "credit" else fill
+                realized = (entry_net + close_net) * 100 * p.qty
+            realized = self.j.close_generic(p.id, realized, fill, p.exit_reason or "auto")
+            self.j.event("Risk and journal", f"Paper close settled: {p.label()} at ${fill:.2f}, {realized:+.0f}")
+            notes.append(f"PAPER CLOSED #{p.id}: {p.label()} at ${fill:.2f}. Realized ${realized:+.2f}.")
         return notes

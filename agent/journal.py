@@ -52,7 +52,7 @@ MIGRATIONS = {
                   ("legs_json", "TEXT"), ("entry_net", "REAL"), ("max_profit", "REAL"), ("stop_at", "REAL"),
                   ("target_at", "REAL"), ("exit_dte", "INTEGER"), ("shares", "INTEGER"), ("stop_price", "REAL"),
                   ("target_price", "REAL"), ("hold_until", "TEXT"), ("width", "REAL"),
-                  ("stop_order_id", "TEXT")],
+                  ("stop_order_id", "TEXT"), ("fill_model", "TEXT")],
     "tickets": [("occ", "TEXT"), ("sleeve", "TEXT DEFAULT 'credit'"), ("data", "TEXT")],
 }
 ACTIVE = ("pending", "open", "closing")
@@ -103,6 +103,7 @@ class Position:
     hold_until: str | None = None
     width: float | None = None
     stop_order_id: str | None = None
+    fill_model: str | None = None   # "live": fills priced off live quotes; None/"sandbox": the sandbox's own fill
 
     @property
     def order_legs(self) -> list[dict]:
@@ -322,7 +323,11 @@ class Journal:
 
     # stats
     def stats(self, sleeve: str | None = None) -> dict:
-        closed = [p for p in self.closed_positions() if sleeve is None or (p.sleeve or "credit") == sleeve]
+        # Only trades priced off live quotes count. Earlier ones used the sandbox's own fills, which
+        # come from 15-minute-old prices and made breakouts look better (and credits worse) than real.
+        mine = [p for p in self.closed_positions() if sleeve is None or (p.sleeve or "credit") == sleeve]
+        closed = [p for p in mine if p.mode != "paper" or p.fill_model in ("live", "repriced")]
+        excluded = len(mine) - len(closed)
         wins = [p.realized for p in closed if (p.realized or 0) > 0]
         losses = [p.realized for p in closed if (p.realized or 0) <= 0]
         n = len(closed)
@@ -343,6 +348,7 @@ class Journal:
             "profit_factor": round(sum(wins) / gross_loss, 2) if wins and gross_loss else None,
             "total": round(sum(p.realized or 0 for p in closed), 2),
             "slippage_avg": slip["avg"], "slippage_total": slip["total"], "fills": slip["fills"],
+            "excluded": excluded,
         }
 
     def slippage(self, sleeve: str | None = None) -> dict:
@@ -354,7 +360,7 @@ class Journal:
             p = Position(**dict(r))
             if sleeve is not None and (p.sleeve or "credit") != sleeve:
                 continue
-            if p.credit is None or p.limit_price is None:
+            if p.credit is None or p.limit_price is None or (p.mode == "paper" and p.fill_model not in ("live", "repriced")):
                 continue
             per = p.limit_price - p.credit if (p.kind or "credit") == "credit" else p.credit - p.limit_price
             units = (p.shares or p.qty) if p.structure == "stock" else 100 * p.qty
