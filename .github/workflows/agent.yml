@@ -110,7 +110,7 @@ jobs:
         run: |
           if [ -z "$SITE_TOKEN" ]; then echo "No SITE_DEPLOY_TOKEN yet, skipping the website."; exit 0; fi
           if [ ! -f docs/state.json ]; then echo "No state yet."; exit 0; fi
-          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/zafarmalook806-sketch/options-desk-site.git" site-out
+          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/${{ github.repository_owner }}/options-desk-site.git" site-out
           cp site/index.html site-out/index.html
           cp docs/state.json site-out/state.json
           touch site-out/.nojekyll
