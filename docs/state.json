@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T10:36-05:00",
+  "updated": "2026-12-16T10:37-05:00",
   "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 476.87,
-  "open_pnl": -11.59,
-  "equity": 465.28,
+  "open_pnl": 1.16,
+  "equity": 478.03,
   "at_risk": 100.22,
   "positions": [
     {
@@ -37,7 +37,7 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 2.5,
+      "pnl": 3.0,
       "distance_pct": 7.1
     },
     {
@@ -59,7 +59,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 3.38,
-      "pnl": -1.23,
+      "pnl": -1.84,
       "distance_pct": null
     },
     {
@@ -67,21 +67,21 @@
       "ticker": "FLNC",
       "label": "FLNC x20 shares",
       "structure": "stock",
-      "status": "pending",
+      "status": "open",
       "sleeve": "momentum",
       "kind": "stock",
       "mode": "paper",
       "expiration": "2026-12-23",
       "dte": null,
-      "credit": 5.94,
+      "credit": 5.9,
       "qty": 20,
       "shares": 20,
       "max_loss": 9.2,
       "stop": -9.2,
-      "target": 18.4,
-      "stop_price": 5.48,
-      "target_price": 6.86,
-      "pnl": null,
+      "target": 18.2,
+      "stop_price": 5.44,
+      "target_price": 6.81,
+      "pnl": 0.0,
       "distance_pct": null
     }
   ],
@@ -92,7 +92,7 @@
       "cap": 95.37,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 2.5,
+      "open_pnl": 3.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -161,7 +161,7 @@
       "cap": 23.84,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": -1.23,
+      "open_pnl": -1.84,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -171,9 +171,9 @@
         "breakeven_win_rate": null,
         "profit_factor": null,
         "total": -12.92,
-        "slippage_avg": 0.0,
-        "slippage_total": 0.0,
-        "fills": 2,
+        "slippage_avg": -0.27,
+        "slippage_total": -0.8,
+        "fills": 3,
         "excluded": 1
       },
       "realized": -25.13
@@ -2555,7 +2555,7 @@
       {
         "ticker": "LIDR",
         "source": "Gapped up 100% at the open",
-        "last": 1.18,
+        "last": 1.215,
         "or_high": 1.24,
         "or_low": 1.0,
         "vwap": 1.13,
@@ -2564,7 +2564,7 @@
       {
         "ticker": "EXK",
         "source": "Gapped up 16% at the open",
-        "last": 7.625,
+        "last": 7.615,
         "or_high": 7.88,
         "or_low": 7.4,
         "vwap": 7.58,
@@ -2573,7 +2573,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.41,
+        "last": 9.385,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.57,
@@ -2582,7 +2582,7 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 4% at the open",
-        "last": 8.675,
+        "last": 8.68,
         "or_high": 9.23,
         "or_low": 8.61,
         "vwap": 8.87,
@@ -2591,7 +2591,7 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 4% at the open",
-        "last": 6.87,
+        "last": 6.8995,
         "or_high": 7.155,
         "or_low": 6.285,
         "vwap": 6.56,
@@ -2609,7 +2609,7 @@
       {
         "ticker": "GDHG",
         "source": "Gapped up 18% at the open",
-        "last": 1.24,
+        "last": 1.2303,
         "or_high": 1.51,
         "or_low": 1.36,
         "vwap": 1.33,
@@ -2618,7 +2618,7 @@
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 2.66,
+        "last": 2.65,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.81,
@@ -2627,19 +2627,19 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.615,
+        "last": 6.62,
         "or_high": 7.07,
         "or_low": 6.7182,
-        "vwap": 6.84,
+        "vwap": 6.83,
         "note": "Waiting for a break above 7.07"
       },
       {
         "ticker": "FLNC",
         "source": "Gapped up 6% at the open",
-        "last": 5.915,
+        "last": 5.9,
         "or_high": 5.86,
         "or_low": 5.48,
-        "vwap": 5.86,
+        "vwap": 5.87,
         "note": "Breakout, ticket built"
       }
     ],
@@ -3014,6 +3014,10 @@
       [
         "10:36",
         465.28
+      ],
+      [
+        "10:37",
+        478.03
       ]
     ]
   },
@@ -3380,6 +3384,10 @@
         [
           "10:36",
           2.5
+        ],
+        [
+          "10:37",
+          3.0
         ]
       ],
       "4": [
@@ -3742,6 +3750,16 @@
         [
           "10:36",
           -1.23
+        ],
+        [
+          "10:37",
+          -1.84
+        ]
+      ],
+      "6": [
+        [
+          "10:37",
+          0.0
         ]
       ]
     }
@@ -3755,9 +3773,9 @@
     "breakeven_win_rate": 86.6,
     "profit_factor": 0.15,
     "total": -10.92,
-    "slippage_avg": 0.0,
-    "slippage_total": 0.0,
-    "fills": 3,
+    "slippage_avg": -0.2,
+    "slippage_total": -0.8,
+    "fills": 4,
     "excluded": 1
   },
   "closed": [
@@ -3819,6 +3837,11 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T15:37:18+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): FLNC x20 shares at $5.90 at the market"
+    },
     {
       "at": "2026-12-16T15:36:18+00:00",
       "agent": "Main agent",
@@ -3938,11 +3961,6 @@
       "at": "2026-12-15T18:45:48+00:00",
       "agent": "Scanner",
       "text": "Live scan: 1 new setup(s)"
-    },
-    {
-      "at": "2026-12-15T18:45:48+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: POWW stock (momentum stocks)"
     }
   ]
 }
