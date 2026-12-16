@@ -1,0 +1,121 @@
+name: Options agent
+
+on:
+  schedule:
+    # GitHub schedules run in UTC. Each slot has two times to cover both
+    # Eastern Standard and Daylight time; the code runs only inside the real
+    # Eastern-time window and only once per slot per day.
+    - cron: "40 12 * * 1-5"   # pre-market (8:45 AM ET)
+    - cron: "40 13 * * 1-5"   # pre-market
+    - cron: "10 16 * * 1-5"   # lunch (12:15 PM ET)
+    - cron: "10 17 * * 1-5"   # lunch
+    - cron: "25 20 * * 1-5"   # after close (4:30 PM ET)
+    - cron: "25 21 * * 1-5"   # after close
+    # cron-job.org is the main trigger (GitHub's own scheduler runs late or not
+    # at all). These slot times stay as a backup.
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [auto, close, premarket, lunch, messages, paper-check]
+        default: close
+      force:
+        description: "Run even outside the scheduled time window"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: options-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Start from the newest journal, not the commit the run was queued on:
+      # runs wait their turn, and the one before may have saved since.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Pick the task
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_TASK: ${{ inputs.task }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          # Every scheduled trigger runs "auto": it runs whichever slot is due
+          # (and hasn't run today), otherwise the 30-minute check. So a late
+          # or skipped GitHub trigger is picked up by the next one.
+          if [ -n "$SCHEDULE" ]; then task=auto; else task="$INPUT_TASK"; fi
+          force=""
+          if [ "$INPUT_FORCE" = "true" ]; then force="--force"; fi
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+          echo "force=$force" >> "$GITHUB_OUTPUT"
+
+      - name: Run the desk
+        env:
+          TRADIER_TOKEN: ${{ secrets.TRADIER_TOKEN }}
+          TRADIER_ENV: ${{ vars.TRADIER_ENV || 'sandbox' }}
+          TRADIER_DATA_TOKEN: ${{ secrets.TRADIER_DATA_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          RISK_PER_TRADE_PCT: ${{ vars.RISK_PER_TRADE_PCT || '0.20' }}
+          TRADING_MODE: ${{ vars.TRADING_MODE || 'paper' }}
+          TASK: ${{ steps.pick.outputs.task }}
+          FORCE: ${{ steps.pick.outputs.force }}
+        run: |
+          if [ "$TASK" = "messages" ] || [ "$TASK" = "paper-check" ] || [ "$TASK" = "auto" ]; then
+            python -m agent "$TASK"
+          else
+            python -m agent run "$TASK" $FORCE
+          fi
+
+      - name: Save the journal
+        if: always()
+        run: |
+          git config user.name "options-agent bot"
+          git config user.email "options-agent-bot@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then
+            echo "Nothing to save."
+          else
+            git commit -m "Journal update ($TASK)"
+            # Runs never overlap, so if anything changed meanwhile this run's journal is the newest.
+            git pull --rebase -X theirs || { git rebase --abort; exit 1; }
+            git push
+          fi
+        env:
+          TASK: ${{ steps.pick.outputs.task }}
+
+      - name: Publish the website
+        if: always()
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SITE_TOKEN" ]; then echo "No SITE_DEPLOY_TOKEN yet, skipping the website."; exit 0; fi
+          if [ ! -f docs/state.json ]; then echo "No state yet."; exit 0; fi
+          git clone --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/zafarmalook806-sketch/options-desk-site.git" site-out
+          cp site/index.html site-out/index.html
+          cp docs/state.json site-out/state.json
+          touch site-out/.nojekyll
+          cd site-out
+          git config user.name "options-agent bot"
+          git config user.email "options-agent-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Website already up to date."; else git commit -m "Update dashboard" && git push; fi

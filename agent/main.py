@@ -1,0 +1,768 @@
+"""Main agent: runs the schedule, calls the subagents, applies the gate and reports.
+
+Usage:
+  python -m agent run premarket|lunch|close   (scheduled runs; add --force to ignore the time window)
+  python -m agent messages                     (handle Telegram replies only)
+  python -m agent chat-id                      (print chat ids that messaged the bot, for setup)
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+from zoneinfo import ZoneInfo
+
+from . import analyst, momentum, risk, scanner, strats, writer
+from .levels import credit_stop
+from .config import ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
+from .journal import Journal
+from .paper import Paper
+from .telegram import HELP, Telegram, parse
+from .tradier import Tradier
+
+ET = ZoneInfo("America/New_York")
+SLEEVE_ORDER = ["credit", "debit", "options", "momentum", "zerodte"]
+STATUS_ORDER = {"proposed": 0, "queued": 1, "blocked": 2}
+
+
+def _clean(x):
+    """Replace NaN and infinity with None so the website can always read the file."""
+    import math
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_clean(v) for v in x]
+    return x
+
+
+def ticket_score(t: dict) -> float:
+    sleeve = t.get("sleeve", "credit")
+    if sleeve == "credit":
+        return t["price"] / t["width"] if t.get("width") else 0
+    if sleeve == "debit":
+        return (t.get("max_profit") or 0) / max(t["max_loss"], 1)
+    return t.get("rel_volume") or 0
+SLOTS = {"premarket": (8, 45), "lunch": (12, 15), "close": (16, 30)}
+# Live scans run on every trigger in market hours, skipping the first and last
+# 15 minutes when spreads are widest.
+LIVE_START, LIVE_END = (9, 45), (15, 45)
+WINDOW_BEFORE_MIN, WINDOW_AFTER_MIN = 20, 90  # GitHub's scheduler can run late
+
+
+def now_et() -> dt.datetime:
+    return dt.datetime.now(ET)
+
+
+# GitHub's scheduler often runs late (sometimes hours) or skips a time, so a
+# slot stays due from 20 minutes before its time until the next slot starts.
+# Every scheduled run checks for a due slot, so any late run catches up.
+SLOT_ENDS = {"premarket": (12, 15), "lunch": (16, 0), "close": (23, 59)}
+
+
+def _at(now: dt.datetime, hm) -> dt.datetime:
+    return now.replace(hour=hm[0], minute=hm[1], second=0, microsecond=0)
+
+
+def in_window(slot: str, now: dt.datetime) -> bool:
+    start = _at(now, SLOTS[slot]) - dt.timedelta(minutes=WINDOW_BEFORE_MIN)
+    return start <= now < _at(now, SLOT_ENDS[slot])
+
+
+def in_live_window(now: dt.datetime) -> bool:
+    return _at(now, LIVE_START) <= now < _at(now, LIVE_END)
+
+
+def ticket_key(t: dict) -> str:
+    legs = "|".join(str(l.get("occ") or l.get("strike")) for l in (t.get("order_legs") or []))
+    return f"{t['ticker']}:{t['structure']}:{t.get('expiration') or ''}:{legs}"
+
+
+def due_slot(now: dt.datetime):
+    """The slot whose window we're in right now, if any (later slots win)."""
+    for slot in reversed(list(SLOTS)):
+        if in_window(slot, now):
+            return slot
+    return None
+
+
+class Desk:
+    def __init__(self):
+        self.sec = secrets()
+        self.j = Journal()
+        self.tg = Telegram(self.sec.telegram_bot_token, self.sec.telegram_chat_id)
+        # broker: the account orders go to (the sandbox in paper mode).
+        # md: where prices come from. With a live-data token that's the real-time brokerage feed,
+        # opened data-only so it can never touch an account.
+        self.broker = Tradier(self.sec.tradier_token, self.sec.tradier_env) if self.sec.tradier_token else None
+        self.md = self.broker
+        self.data_problem = ""
+        if self.sec.tradier_data_token:
+            live = Tradier(self.sec.tradier_data_token, "production", data_only=True)
+            try:
+                live._get("/markets/quotes", symbols="SPY")  # check Tradier accepts the token for data
+                self.md = live
+            except Exception as e:
+                # Fall back to the delayed sandbox feed so a bad live token never stops the scans.
+                self.data_problem = f"Live price token was rejected, using delayed prices: {str(e)[:160]}"
+                print(self.data_problem)
+        if self.md and self.sec.finnhub_key:
+            from .earnings import Earnings
+            self.md.earnings_source = Earnings(self.sec.finnhub_key)
+        # alerts: recommend only. paper: the bot trades the Tradier sandbox itself.
+        self.mode = os.environ.get("TRADING_MODE", "alerts").strip().lower() or "alerts"
+        if self.mode == "live":
+            raise RuntimeError("Live auto trading is not enabled in this version.")
+        self.paper = Paper(self.broker, self.j, self.sec.tradier_env) if (self.mode == "paper" and self.broker) else None
+        self.last_scan = {}
+
+    # ---------- helpers ----------
+    def trading_day(self, day: dt.date) -> bool:
+        if self.md:
+            try:
+                return self.md.is_trading_day(day)
+            except Exception:
+                pass
+        return day.weekday() < 5
+
+    def price(self, ticker: str) -> float | None:
+        try:
+            q = self.md.quotes([ticker]).get(ticker) or {}
+            return float(q.get("last") or q.get("close") or 0) or None
+        except Exception:
+            return None
+
+    def earnings(self, ticker: str) -> str | None:
+        if ticker in ETFS:
+            return "none"
+        try:
+            d = self.md.next_earnings(ticker)
+            return d.isoformat() if d else None
+        except Exception:
+            return None
+
+    # ---------- risk and journal subagent ----------
+    def monitor(self, act: bool = False) -> tuple[list, list[str], float]:
+        """Check every open spread. With act=True in paper mode, exits are placed automatically."""
+        checks, alerts, open_pnl = [], [], 0.0
+        for p in self.j.open_positions():
+            if p.status == "pending":
+                continue
+            chain = []
+            if self.md and p.structure != "stock":
+                try:
+                    chain = self.md.chain(p.ticker, p.expiration)
+                except Exception:
+                    chain = []
+            c = risk.check_position(p, self.price(p.ticker) if self.md else None, chain,
+                                    self.earnings(p.ticker) if self.md else None)
+            checks.append(c)
+            open_pnl += c.pnl or 0
+            for kind, text in c.alerts:
+                if self.j.alert_once(f"{p.id}:{kind}:{dt.date.today().isoformat()}"):
+                    alerts.append(text)
+                    self.j.event("Risk and journal", text)
+            exit_kinds = [k for k, _ in c.alerts if k in ("stop", "target", "dte", "breach", "earnings", "time")]
+            if act and self.paper and exit_kinds and p.status == "open":
+                try:
+                    note = self.paper.exit(c, exit_kinds[0])
+                    if note:
+                        alerts.append(note)
+                except Exception as e:
+                    alerts.append(f"Couldn't send the paper close for {p.label()}: {e}")
+        equity = self.j.book_equity() + open_pnl
+        if equity < RULES.drawdown_alert_level and self.j.alert_once(f"drawdown:{dt.date.today().isoformat()}"):
+            alerts.append(f"Account is at ${equity:.0f}, under the ${RULES.drawdown_alert_level:.0f} line. "
+                          "Trading continues at normal size, per your rule.")
+        return checks, alerts, round(open_pnl, 2)
+
+    def positions_text(self, checks) -> str:
+        lines = []
+        for c in checks:
+            p = c.position
+            pnl = "n/a" if c.pnl is None else ("+" if c.pnl >= 0 else "-") + f"${abs(c.pnl):.0f}"
+            dist = "n/a" if c.distance_pct is None else f"{c.distance_pct}%"
+            tag = "" if p.status == "open" else f" [{p.status}]"
+            lines.append(f"#{p.id} {p.label()}{tag} · exp {p.expiration} ({p.dte} DTE) · P&L {pnl} · "
+                         f"{dist} to short strike")
+        for p in self.j.positions_with_status("pending"):
+            lines.append(f"#{p.id} {p.label()} [entry order working at ${p.limit_price or p.credit:.2f}]")
+        return "\n".join(lines) if lines else "No open positions."
+
+    # ---------- scanner + analyst + gate ----------
+    def build_tickets(self, candidates, extra: list | None = None,
+                      record: bool = True) -> list[tuple[dict, list, str]]:
+        """Every strategy looks at every candidate; the gate then decides."""
+        equity = self.j.book_equity()
+        opens = self.j.open_positions()
+        built = []
+        for c in candidates:
+            c.sleeve_notes = {}
+            if c.status == "blocked":
+                continue
+            if c.status == "ready":
+                t, why = analyst.build_ticket(c, risk.trade_cap(equity, "credit"))
+                if t:
+                    built.append(t)
+                else:
+                    c.status, c.note = "watch", why
+                c.sleeve_notes["credit"] = "Ticket built" if t else why
+            else:
+                c.sleeve_notes["credit"] = c.note
+            for key, sleeve, fn in (("debit", "debit", strats.build_debit),
+                                    ("butterfly", "debit", strats.build_butterfly),
+                                    ("options", "options", strats.build_long_option)):
+                t, why = fn(c, risk.trade_cap(equity, sleeve))
+                c.sleeve_notes[key] = "Ticket built" if t else why
+                if t:
+                    built.append(t)
+        built += extra or []
+        out = []
+        for t in built:
+            checks = risk.gate(t, opens, equity)
+            status = ("proposed" if risk.gate_passed(checks) else
+                      "queued" if risk.only_slot_failed(checks) else "blocked")
+            t["score"] = round(ticket_score(t), 3)
+            if record:
+                t["id"] = self.j.add_ticket(t, status, checks)
+            out.append((t, checks, status))
+        out.sort(key=lambda x: (SLEEVE_ORDER.index(x[0].get("sleeve", "credit")), STATUS_ORDER[x[2]], -x[0]["score"]))
+        return out
+
+    # ---------- paper trading ----------
+    def paper_sync(self) -> list[str]:
+        if not self.paper:
+            return []
+        try:
+            return self.paper.sync()
+        except Exception as e:
+            return [f"Couldn't check paper orders: {e}"]
+
+    def _rebuild(self, old: dict, equity: float) -> tuple[dict | None, str]:
+        """Re-price a ticket with fresh data using the same strategy that built it."""
+        sleeve, st = old.get("sleeve", "credit"), old["structure"]
+        if sleeve == "momentum":
+            return momentum.revalidate(self.md, old, equity)
+        c = scanner.scan_ticker(self.md, self.j, old["ticker"])
+        if c.status == "blocked":
+            return None, c.note
+        cap = risk.trade_cap(equity, sleeve)
+        if sleeve == "credit":
+            t, why = analyst.build_ticket(c, cap)
+        elif st in ("bull_call", "bear_put"):
+            t, why = strats.build_debit(c, cap)
+        elif st == "butterfly":
+            t, why = strats.build_butterfly(c, cap)
+        else:
+            t, why = strats.build_long_option(c, cap)
+        if t and t["structure"] != st:
+            return None, f"Setup changed to {t['structure'].replace('_', ' ')}"
+        return t, why
+
+    def paper_entries(self) -> list[str]:
+        """Re-price last night's proposed tickets with fresh data and place the ones that still pass."""
+        if not self.paper:
+            return []
+        notes = []
+        olds = self.j.recent_tickets(hours=24, statuses=("proposed",))
+        olds.sort(key=lambda t: (SLEEVE_ORDER.index(t.get("sleeve", "credit")), -(t.get("score") or 0)))
+        for old in olds:
+            sleeve = old.get("sleeve", "credit")
+            opens = self.j.open_positions()
+            used = sum(1 for p in opens if (p.sleeve or "credit") == sleeve)
+            if used >= SLEEVES[sleeve]["max_positions"]:
+                self.j.set_ticket_status(old["id"], "skipped")
+                continue
+            try:
+                equity = self.j.book_equity()
+                t, why = self._rebuild(old, equity)
+                if not t:
+                    self.j.set_ticket_status(old["id"], "expired")
+                    notes.append(f"{old['ticker']} ({SLEEVES[sleeve]['label'].lower()}): no longer qualifies ({why}).")
+                    continue
+                checks = risk.gate(t, opens, equity)
+                if not risk.gate_passed(checks):
+                    failed = "; ".join(g["detail"] for g in checks if not g["passed"])
+                    self.j.set_ticket_status(old["id"], "blocked")
+                    notes.append(f"{old['ticker']}: blocked at entry ({failed}).")
+                    continue
+                notes.append(self.paper.enter(t))
+                self.j.set_ticket_status(old["id"], "placed")
+            except Exception as e:
+                notes.append(f"{old['ticker']}: couldn't place the paper order ({e}).")
+        return notes
+
+    def intraday(self) -> None:
+        """Runs with each reply check: fills, stops and targets act within about 30 minutes."""
+        if not (self.md and self.md.market_open()):
+            return
+        notes = self.paper_sync()
+        checks, alerts, open_pnl = self.monitor(act=True)
+        out = notes + alerts
+        if out:
+            self.tg.send("\n".join(out))
+        self.j.snapshot_equity(open_pnl)
+        self.write_state(checks, [], [], slot="check")
+
+    # ---------- Telegram replies ----------
+    def handle_messages(self) -> None:
+        if not self.tg.enabled:
+            return
+        offset = self.j.get("tg_offset")
+        texts, nxt = self.tg.my_messages(int(offset) if offset else None)
+        if nxt is not None:
+            self.j.set("tg_offset", str(nxt))
+        for text in texts:
+            try:
+                self.tg.send(self.respond(parse(text)))
+            except Exception as e:
+                self.tg.send(f"Couldn't handle \"{text}\": {e}")
+
+    def respond(self, cmd: dict) -> str:
+        k = cmd["cmd"]
+        if k == "help":
+            return HELP
+        if k == "status":
+            checks, _, open_pnl = self.monitor()
+            eq = self.j.book_equity()
+            at_risk = sum(p.max_loss for p in self.j.open_positions())
+            return (f"Equity ${eq + open_pnl:.0f} (realized base ${eq:.0f}, open {open_pnl:+.0f})\n"
+                    f"At risk ${at_risk:.0f} ({100 * at_risk / max(eq, 1):.0f}% of account)\n\n"
+                    + self.positions_text(checks))
+        if k == "fill":
+            exp = cmd["expiration"]
+            if not exp:
+                t = self.j.latest_ticket(cmd["ticker"])
+                if t and all(abs(t["legs"].get(key, -1) - v) < 1e-6 for key, v in cmd["legs"].items()):
+                    exp = t["expiration"]
+            if not exp:
+                return ("I couldn't match that to a ticket. Resend with the expiration at the end, "
+                        "for example: filled IWM 213/212 put 0.32 2027-01-08")
+            width = cmd["width"]
+            max_loss = round((width - cmd["credit"]) * 100 * cmd["qty"], 2)
+            sector = WATCHLIST.get(cmd["ticker"], "other")
+            pid = self.j.add_position(ticker=cmd["ticker"], structure=cmd["structure"], direction=cmd["direction"],
+                                      sector=sector, expiration=exp, credit=cmd["credit"], qty=cmd["qty"],
+                                      max_loss=max_loss, stop_at=credit_stop(cmd["credit"], max_loss, cmd["qty"]),
+                                      **cmd["legs"])
+            stop = -credit_stop(cmd["credit"], max_loss, cmd["qty"])
+            target = RULES.profit_target_pct_of_credit * cmd["credit"] * 100 * cmd["qty"]
+            return (f"Logged #{pid}: {cmd['ticker']} {cmd['structure'].replace('_', ' ')} exp {exp}, "
+                    f"credit ${cmd['credit']:.2f} x{cmd['qty']}, max loss ${max_loss:.0f}.\n"
+                    f"Stop at -${stop:.0f}, target +${target:.0f}. I'll watch it from here.")
+        if k == "close":
+            opens = self.j.open_positions()
+            match = [p for p in opens if (cmd["id"] and p.id == cmd["id"]) or
+                     (cmd["ticker"] and p.ticker == cmd["ticker"])]
+            if not match:
+                return "No open position matches that. Send status to see the ids."
+            if len(match) > 1:
+                return "More than one match. Use the id instead, for example: closed 3 0.16"
+            realized = self.j.close_position(match[0].id, cmd["debit"])
+            return f"Closed {match[0].label()} at ${cmd['debit']:.2f}. Realized ${realized:+.2f}."
+        if k == "deposit":
+            self.j.add_cashflow(cmd["amount"], "deposit")
+            return f"Added ${cmd['amount']:.0f}. Book equity is now ${self.j.book_equity():.0f}."
+        if k == "ticker":
+            if not self.md:
+                return "Market data isn't connected yet (waiting on the Tradier token)."
+            c = scanner.scan_ticker(self.md, self.j, cmd["ticker"])
+            msg = (f"{c.ticker} ${c.price:.2f} · {c.bias} · IV rank "
+                   f"{'n/a' if c.iv_rank is None else f'{c.iv_rank:.0f}'} ({c.iv_rank_source}) · "
+                   f"exp move {'n/a' if c.em_pct is None else f'±{c.em_pct}%'}\n"
+                   f"Support {c.support or 'n/a'} · resistance {c.resistance or 'n/a'}\n"
+                   f"Scanner: {c.status}, {c.note}")
+            if c.status == "ready":
+                t, why = analyst.build_ticket(c, risk.trade_cap(self.j.book_equity()))
+                msg += "\n\n" + (analyst.ticket_text(t) if t else f"No ticket: {why}")
+            return msg
+        return "I didn't understand that. Send help for the list of commands."
+
+    # ---------- scheduled runs ----------
+    def auto(self) -> None:
+        """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
+        now = now_et()
+        slot = due_slot(now)
+        if slot and self.trading_day(now.date()) and not self.j.get(f"ran:{slot}:{now.date().isoformat()}"):
+            print(f"{slot} is due at {now:%H:%M} ET, running it.")
+            self.run(slot)
+            return
+        if self.md and in_live_window(now) and self.md.market_open():
+            self.live_scan()
+            return
+        self.handle_messages()
+        self.intraday()
+
+    @property
+    def delayed_data(self) -> bool:
+        return bool(self.md) and getattr(self.md, "env", "sandbox") == "sandbox"
+
+    def zerodte_tickets(self, candidates, now) -> list[dict]:
+        """Same-day SPY/QQQ debit spreads after an opening-range break (see strats.build_zerodte)."""
+        out, notes = [], {}
+        if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
+            self.j.set("zdte_notes", json.dumps({"date": now.date().isoformat(),
+                                                 "notes": {tk: "Trades only 10:00 AM to 1:30 PM"
+                                                           for tk in strats.ZDTE_TICKERS}}))
+            return out
+        day = now.date().isoformat()
+        cap = risk.trade_cap(self.j.book_equity(), "zerodte")
+        for tk in strats.ZDTE_TICKERS:
+            try:
+                if day not in (self.md.expirations(tk) or []):
+                    notes[tk] = "No contract expiring today"
+                    continue
+                bars = self.md.timesales(tk, f"{day} 09:30", f"{day} {now:%H:%M}")
+                price = self.price(tk)
+                bias = next((c.bias for c in candidates if c.ticker == tk), None)
+                chain = self.md.chain(tk, day)
+                t, why = strats.build_zerodte(tk, price, bars, bias, chain, day, cap, now)
+                notes[tk] = "Ticket built" if t else why
+                if t:
+                    out.append(t)
+            except Exception as e:
+                notes[tk] = f"Data error: {str(e)[:80]}"
+        self.j.set("zdte_notes", json.dumps({"date": day, "notes": notes}))
+        return out
+
+    def live_scan(self) -> None:
+        """Full scan during market hours. Only new setups reach Telegram, and in paper
+        mode a setup that passes every check is placed right away."""
+        now = now_et()
+        self.handle_messages()
+        out = self.paper_sync()
+        checks, alerts, open_pnl = self.monitor(act=True)
+        out += alerts
+        self.j.snapshot_equity(open_pnl)
+        candidates = scanner.scan(self.md, self.j, limit=0)
+        mrows, mtix = None, []
+        try:
+            mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(), self.earnings,
+                                        mode="live", now=now)
+        except Exception as e:
+            print(f"Momentum sweep skipped: {e}")
+        ztix = self.zerodte_tickets(candidates, now)
+        tickets = self.build_tickets(candidates, extra=mtix + ztix, record=False)
+        today = now.date().isoformat()
+        acted = 0
+        for t, gate, status in tickets:
+            if status != "proposed":
+                continue
+            # Momentum stocks move too fast for 15-minute-delayed sandbox quotes: by the time
+            # a spike shows up here it's often already over. They stay on the site, and the
+            # after-close sweep (full daily bars) is still how momentum trades get picked.
+            if t.get("sleeve") in ("momentum", "zerodte") and self.delayed_data:
+                continue
+            key = f"live:{today}:{ticket_key(t)}"
+            if self.j.get(key):
+                continue
+            label = f"{t['ticker']} {t['structure'].replace('_', ' ')} ({SLEEVES[t.get('sleeve', 'credit')]['label'].lower()})"
+            if self.paper:
+                # Re-check against what's open now, since an earlier entry in this loop may have used the slot.
+                equity = self.j.book_equity()
+                gate = risk.gate(t, self.j.open_positions(), equity)
+                if not risk.gate_passed(gate):
+                    continue
+                tid = self.j.add_ticket(t, "proposed", gate)
+                try:
+                    out.append(self.paper.enter(t))
+                    self.j.set_ticket_status(tid, "placed")
+                    self.j.event("Main agent", f"Live scan placed a paper order: {label}")
+                except Exception as e:
+                    out.append(f"{t['ticker']}: couldn't place the paper order ({e}).")
+            else:
+                self.j.add_ticket(t, "proposed", gate)
+                out.append("NEW SETUP\n" + analyst.ticket_text(t))
+                self.j.event("Main agent", f"Live scan found a new setup: {label}")
+            self.j.set(key, now.isoformat())
+            acted += 1
+        if out:
+            self.tg.send(f"Live scan · {now:%I:%M %p}\n\n" + "\n\n".join(out))
+        counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
+        print(f"Live scan: {len(candidates)} tickers, {counts['ready']} credit-ready, {len(tickets)} tickets, "
+              f"{acted} new")
+        if acted or not self.j.get(f"live_logged:{today}"):
+            self.j.event("Scanner", "Live scanning every 5 minutes" if not acted
+                         else f"Live scan: {acted} new setup(s)")
+            self.j.set(f"live_logged:{today}", "1")
+        self.write_state(checks, candidates, tickets, slot="scan", momentum_rows=mrows)
+
+    def run(self, slot: str, force: bool = False) -> None:
+        now = now_et()
+        if not force:
+            if not in_window(slot, now):
+                print(f"Outside the {slot} window at {now:%H:%M} ET, skipping.")
+                return
+            if not self.trading_day(now.date()):
+                print("Market closed today, skipping.")
+                return
+            key = f"ran:{slot}:{now.date().isoformat()}"
+            if self.j.get(key):
+                print(f"{slot} already ran today.")
+                return
+            self.j.set(key, now.isoformat())
+
+        self.handle_messages()
+        notes = self.paper_sync()
+        market_open = bool(self.md and self.md.market_open())
+        checks, alerts, open_pnl = self.monitor(act=market_open)
+        alerts = notes + alerts
+        self.j.snapshot_equity(open_pnl)
+
+        if slot == "lunch":
+            if market_open:
+                alerts += self.paper_entries()
+            if alerts:
+                self.tg.send("Lunch check\n\n" + "\n".join(alerts))
+            else:
+                print("Lunch check: nothing hit, no alert sent.")
+            self.j.event("Risk and journal", "Lunch check: " + (f"{len(alerts)} update(s) sent" if alerts
+                                                                  else "no stops or targets hit"))
+            checks, _, _ = self.monitor()
+            self.write_state(checks, [], [], slot=slot)
+            return
+
+        parts = []
+        if not self.md:
+            parts.append("Market data isn't connected yet. Add the Tradier token to start scanning.")
+        if alerts:
+            parts.append("ALERTS\n" + "\n".join(alerts))
+        parts.append("POSITIONS\n" + self.positions_text(checks))
+
+        candidates, tickets, mrows = [], [], None
+        if slot == "close" and self.md:
+            candidates = scanner.scan(self.md, self.j, limit=0)
+            mtix = []
+            try:
+                mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(), self.earnings)
+            except Exception as e:
+                mrows = []
+                parts.append(f"Momentum sweep skipped: {str(e)[:120]}")
+            tickets = self.build_tickets(candidates, extra=mtix)
+            counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
+            swept = json.loads(self.j.get("momentum_swept") or "{}")
+            self.j.event("Scanner", f"Scanned {len(candidates)} option tickers ({counts['ready']} credit-ready, "
+                         f"{counts['blocked']} blocked) and swept {swept.get('quoted', 0)} stocks for volume spikes "
+                         f"({swept.get('spikes', 0)} found)")
+            proposed = [x for x in tickets if x[2] == "proposed"]
+            for sleeve in SLEEVE_ORDER:
+                top = next((t for t, _, st in tickets if t.get("sleeve") == sleeve and st == "proposed"), None)
+                if top:
+                    who = "Scanner" if sleeve == "momentum" else "Greeks analyst"
+                    self.j.event(who, f"{SLEEVES[sleeve]['label']}: {top['ticker']} "
+                                      f"{top['structure'].replace('_', ' ')}, max loss ${top['max_loss']:.0f}")
+            self.j.event("Main agent", f"{len(proposed)} ticket(s) passed every check across all strategies"
+                         if proposed else "No ticket passed every check today")
+            parts.append(f"SCANNER\n{len(candidates)} option tickers · {counts['ready']} credit-ready · "
+                         f"{counts['blocked']} blocked\nMomentum sweep: {swept.get('quoted', 0)} stocks, "
+                         f"{swept.get('spikes', 0)} volume spikes")
+            for sleeve in SLEEVE_ORDER:
+                mine = [x for x in tickets if x[0].get("sleeve") == sleeve]
+                best = [x for x in mine if x[2] == "proposed"][:2]
+                head = SLEEVES[sleeve]["label"].upper()
+                if best:
+                    parts.append(f"{head} · READY\n\n" + "\n\n".join(
+                        f"{i + 1}) {analyst.ticket_text(t)}" for i, (t, _, _) in enumerate(best)))
+                elif mine:
+                    t, gc, _ = mine[0]
+                    parts.append(f"{head}\n{len(mine)} ticket(s), none passed every check. "
+                                 f"Closest: {t['ticker']} ({'; '.join(g['detail'] for g in gc if not g['passed'])})")
+                else:
+                    parts.append(f"{head}\nNo setups today.")
+            s = self.j.stats()
+            if s["trades"]:
+                aw = "n/a" if s["avg_win"] is None else f"${s['avg_win']:.2f}"
+                al = "n/a" if s["avg_loss"] is None else f"${s['avg_loss']:.2f}"
+                parts.append(f"JOURNAL\n{s['trades']} trades · win rate {s['win_rate']}% · avg win {aw} · avg loss {al}")
+
+        if slot == "close" and self.paper and tickets:
+            parts.append("PAPER MODE\nAt the 12:15 PM run tomorrow I'll re-check every READY ticket with fresh "
+                         "prices and place the ones that still pass in your Tradier paper account.")
+
+        if slot == "premarket":
+            names = momentum.build_watchlist(self.j, now.date())
+            self.j.event("Scanner", f"Momentum watchlist: {len(names)} name(s) from yesterday's strong closes; "
+                                    "gappers join at the open")
+            parts.append("MOMENTUM WATCHLIST\n" + ("\n".join(f"{n['ticker']}: {n['source']}" for n in names)
+                                                   if names else "No strong closers from yesterday. Gappers join "
+                                                                 "at the open.") +
+                         "\nBuys only on a break above the 9:30 to 10:00 range high, above VWAP, after 10:00.")
+
+        if slot == "premarket" and self.md:
+            recent = self.j.db.execute(
+                "SELECT ticker, status FROM tickets WHERE created_at >= ? AND status IN ('proposed','queued')",
+                ((dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=20)).isoformat(),)).fetchall()
+            if recent:
+                parts.append("FROM LAST NIGHT\n" + "\n".join(f"{r['ticker']}: {r['status']}" for r in recent) +
+                             "\nCheck the live price on Robinhood before placing. Reply 'filled ...' after a fill.")
+
+        equity = self.j.book_equity() + open_pnl
+        header = (f"{'Pre-market brief' if slot == 'premarket' else 'After-close review'} · "
+                  f"{now:%a %b %d} · equity ${equity:.0f}")
+        report = header + "\n\n" + "\n\n".join(parts)
+        note = writer.summarize(report, self.sec.anthropic_api_key, self.sec.anthropic_model)
+        footer = ("Paper mode: the bot trades your Tradier sandbox. Real money stays manual."
+                  if self.paper else "Analysis only, not financial advice. You place every order.")
+        self.tg.send((note + "\n\n" if note else "") + report + "\n\n" + footer)
+        self.j.event("Telegram", f"{'Pre-market brief' if slot == 'premarket' else 'After-close review'} sent")
+        self.write_state(checks, candidates, tickets, slot=slot, momentum_rows=mrows)
+
+    def write_state(self, checks, candidates, tickets, slot: str = "", momentum_rows=None) -> None:
+        """Snapshot for the website. Runs that don't scan keep the last scan's results."""
+        os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+        prev = {}
+        try:
+            with open(STATE_PATH) as f:
+                prev = json.load(f)
+        except Exception:
+            prev = {}
+        eq = self.j.book_equity()
+        open_pnl = round(sum(c.pnl or 0 for c in checks), 2)
+        by_id = {c.position.id: c for c in checks}
+        positions = []
+        for p in self.j.open_positions():
+            c = by_id.get(p.id)
+            stop = p.stop_at if p.stop_at is not None else credit_stop(p.credit, p.max_loss, p.qty)
+            target = (p.target_at if p.target_at is not None
+                      else round(RULES.profit_target_pct_of_credit * p.credit * 100 * p.qty, 2))
+            positions.append({
+                "id": p.id, "ticker": p.ticker, "label": p.label(), "structure": p.structure, "status": p.status,
+                "sleeve": p.sleeve or "credit", "kind": p.kind or "credit", "mode": p.mode,
+                "expiration": p.expiration, "dte": p.dte if p.structure != "stock" else None,
+                "credit": p.credit, "qty": p.qty, "shares": p.shares, "max_loss": p.max_loss,
+                "stop": stop, "target": target, "stop_price": p.stop_price, "target_price": p.target_price,
+                "pnl": c.pnl if c else None, "distance_pct": c.distance_pct if c else None})
+        curve = self.j.equity_curve()
+        if candidates:
+            cands = [{"ticker": c.ticker, "status": c.status, "bias": c.bias, "iv_rank": c.iv_rank,
+                      "iv_source": c.iv_rank_source, "em_pct": c.em_pct, "note": c.note,
+                      "rel_volume": c.rel_volume, "avg_volume": c.avg_volume,
+                      "notes": getattr(c, "sleeve_notes", {}),
+                      "ta": {k: (c.ta or {}).get(k) for k in ("bias", "bull", "bear", "range", "range_max", "rsi",
+                                                             "adx", "rs_vs_spy", "candle", "sweep", "factors",
+                                                             "range_checks")}} for c in candidates]
+            tix = [{**{k: v for k, v in t.items() if k not in ("occ", "order_legs")}, "status": s, "gate": g}
+                   for t, g, s in tickets]
+            scanned_at = now_et().isoformat(timespec="minutes")
+        else:
+            cands, tix, scanned_at = prev.get("candidates", []), prev.get("tickets", []), prev.get("scanned_at")
+        mom = {"rows": momentum_rows, "swept": json.loads(self.j.get("momentum_swept") or "{}")} \
+            if momentum_rows is not None else dict(prev.get("momentum", {"rows": [], "swept": {}}))
+        today_iso = now_et().date().isoformat()
+        wr = json.loads(self.j.get("mom_watch_rows") or "{}")
+        if wr.get("date") == today_iso:
+            mom["watchlist"] = wr.get("rows", [])
+        else:
+            names = json.loads(self.j.get(f"mom_watch:{today_iso}") or "[]")
+            mom["watchlist"] = [{"ticker": n["ticker"], "source": n["source"], "note": "Waiting for the open"}
+                                for n in names]
+        zn = json.loads(self.j.get("zdte_notes") or "{}")
+        zerodte = {"notes": zn.get("notes", {}) if zn.get("date") == today_iso else {}}
+        closed = self.j.closed_positions()
+        sleeves = {}
+        for key, cfg in SLEEVES.items():
+            mine = [p for p in positions if p["sleeve"] == key]
+            sleeves[key] = {
+                "label": cfg["label"], "risk_pct": cfg["risk_pct"], "cap": risk.trade_cap(eq, key),
+                "max_positions": cfg["max_positions"], "at_risk": round(sum(p["max_loss"] for p in mine), 2),
+                "open_pnl": round(sum(p["pnl"] or 0 for p in mine), 2), "stats": self.j.stats(key),
+                "realized": round(sum(p.realized or 0 for p in closed if (p.sleeve or "credit") == key), 2)}
+        state = {
+            "updated": now_et().isoformat(timespec="minutes"),
+            "slot": slot,
+            "mode": self.mode,
+            "data_feed": "delayed" if self.delayed_data else "live",
+            "settings": {"starting_capital": RULES.starting_capital, "goal": 1000, "goal_days": 182,
+                         "risk_pct": RULES.risk_per_trade_pct, "cap": risk.trade_cap(eq),
+                         "max_positions": sum(c["max_positions"] for c in SLEEVES.values()),
+                         "total_risk_pct": TOTAL_RISK_PCT,
+                         "start_date": curve[0]["date"] if curve else dt.date.today().isoformat()},
+            "book_equity": eq,
+            "open_pnl": open_pnl,
+            "equity": round(eq + open_pnl, 2),
+            "at_risk": round(sum(p["max_loss"] for p in positions), 2),
+            "positions": positions,
+            "sleeves": sleeves,
+            "scanned_at": scanned_at,
+            "candidates": cands,
+            "tickets": tix,
+            "momentum": mom,
+            "zerodte": zerodte,
+            "stats": self.j.stats(),
+            "closed": [{"label": p.label(), "closed_at": p.closed_at, "realized": p.realized,
+                        "exit_reason": p.exit_reason, "credit": p.credit, "debit": p.close_debit, "mode": p.mode,
+                        "sleeve": p.sleeve or "credit"} for p in closed[:40]],
+            "equity_curve": curve,
+            "events": self.j.events(25),
+        }
+        with open(STATE_PATH, "w") as f:
+            json.dump(_clean(state), f, indent=2, default=str, allow_nan=False)
+
+
+def paper_check(desk) -> int:
+    """Confirm the sandbox account accepts spread orders, using preview (nothing is submitted)."""
+    if not desk.broker:
+        print("No TRADIER_TOKEN set.")
+        return 1
+    from .paper import Paper, entry_legs
+    pp = Paper(desk.broker, desk.j, desk.sec.tradier_env)
+    acct = pp.account()
+    print(f"Sandbox account found: ...{acct[-4:]}")
+    exp, dte = scanner.pick_expiration(desk.md.expirations("SPY"))
+    chain = desk.md.chain("SPY", exp)
+    price = desk.price("SPY") or 0
+    puts = sorted([o for o in chain if o.option_type == "put" and o.strike < price * 0.95], key=lambda o: -o.strike)
+    short, long_ = puts[0], next(o for o in puts if o.strike < puts[0].strike)
+    legs = entry_legs({"short_put": short.symbol, "long_put": long_.symbol})
+    res = desk.broker.place_spread(acct, "SPY", legs, 1, 0.10, "credit", preview=True)
+    print(f"Preview of SPY {short.strike:g}/{long_.strike:g} put spread exp {exp}: {res}")
+    msg = (f"Paper check passed. Your Tradier sandbox account (ending {acct[-4:]}) accepts spread orders. "
+           "This was a preview only, nothing was placed." if res.get("status") == "ok" else
+           f"Paper check: Tradier answered {res}")
+    desk.tg.send(msg)
+    desk.j.event("Main agent", "Paper account connected and checked")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="agent")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("slot", choices=list(SLOTS))
+    r.add_argument("--force", action="store_true")
+    sub.add_parser("messages")
+    sub.add_parser("auto")
+    sub.add_parser("chat-id")
+    sub.add_parser("paper-check")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "chat-id":
+        sec = secrets()
+        tg = Telegram(sec.telegram_bot_token, "")
+        seen = {}
+        for u in tg.updates(None):
+            chat = (u.get("message") or {}).get("chat") or {}
+            if chat.get("id"):
+                seen[chat["id"]] = chat.get("first_name") or chat.get("username") or ""
+        print("\n".join(f"chat id {k} ({v})" for k, v in seen.items()) or
+              "No messages yet. Send your bot any message in Telegram, then run this again.")
+        return 0
+
+    desk = Desk()
+    if a.cmd == "paper-check":
+        return paper_check(desk)
+    if a.cmd == "messages":
+        desk.handle_messages()
+        desk.intraday()
+    elif a.cmd == "auto":
+        desk.auto()
+    else:
+        desk.run(a.slot, force=a.force)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

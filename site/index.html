@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Spread Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0E14;--panel:#111823;--line:#1E2836;--ink:#E6EDF3;--mute:#94A3B3;--blue:#5CC8FF;--orange:#FFA14A;--scan:#5CC8FF;--greeks:#F5C451;--risk:#FF8FC2;--main:#B69CFF;--tg:#9AE6B4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+a{color:var(--blue)}
+.wrap{max-width:1312px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:18px}
+.mono{font-family:'JetBrains Mono',monospace}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 12px;font:600 18px 'Space Grotesk',sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.grow2{flex:999 1 560px;min-width:0}.grow1{flex:1 1 300px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px}
+.kpi{display:flex;flex-direction:column;gap:4px}.kpi .v{font:600 26px 'JetBrains Mono',monospace}.kpi .l{font-size:12px;color:var(--mute)}.kpi .s{font-size:12px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 11px 'JetBrains Mono',monospace;padding:4px 10px;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:0 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px 11px 0;border-bottom:1px solid #161F2B;vertical-align:middle}
+.tbl{overflow-x:auto}
+.chip{font:600 11px 'JetBrains Mono',monospace;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.empty{color:var(--mute);font-size:13px;padding:8px 0}
+/* scene */
+.scene{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 50% 60% at 50% 45%,#13243A 0%,#0B111A 60%,#080C12 100%);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-10px;height:260px;background-image:linear-gradient(rgba(92,200,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(92,200,255,.16) 1px,transparent 1px);background-size:46px 46px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
+.holo{position:relative;background-color:rgba(14,21,31,.82);background-image:repeating-linear-gradient(0deg,rgba(92,200,255,.035) 0 1px,transparent 1px 4px);border:1px solid rgba(92,200,255,.22);border-radius:16px;padding:14px;backdrop-filter:blur(6px);transition:border-color .4s}
+.tl{transform:perspective(900px) rotateY(12deg)}.tr{transform:perspective(900px) rotateY(-12deg)}
+.holo .ttl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.bubble{position:relative;z-index:2;max-width:380px;text-align:center;background:rgba(230,237,243,.96);color:#0A0E14;border-radius:18px;padding:10px 16px;font:600 14px Inter,sans-serif;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.term{position:relative;background:rgba(5,8,13,.85);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:500 12.5px 'JetBrains Mono',monospace;display:flex;flex-direction:column;gap:3px}
+.term div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes shadow{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(.78);opacity:.3}}
+@keyframes flame{0%,100%{transform:scaleY(1);opacity:.95}50%{transform:scaleY(.72);opacity:.6}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes ring{from{transform:scale(.55);opacity:.9}to{transform:scale(1.25);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes eye{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes draw{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spin{animation:spin 2.6s linear infinite;transform-box:fill-box;transform-origin:center}
+.hov{animation:hover 3s ease-in-out infinite}
+.shd{animation:shadow 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.flame{animation:flame .16s ease-in-out infinite;transform-box:fill-box;transform-origin:top}
+.flow{stroke-dasharray:4 10;animation:flow .7s linear infinite}
+.ringp{animation:ring 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}.ringp2{animation-delay:1.2s}
+.pop{animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+.type{animation:type .9s steps(36) both}
+.eyes{animation:eye 3.8s infinite;transform-box:fill-box;transform-origin:center}
+.dot{animation:blink 1.2s infinite}.dot:nth-child(2n){animation-delay:.2s}.dot:nth-child(3n){animation-delay:.4s}
+.float{animation:float 5s ease-in-out infinite}
+.draw{stroke-dasharray:1600;animation:draw 2.4s ease-out both}
+.paused *{animation-play-state:paused!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:#C3CEDA;font:500 13px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected="true"]{background:var(--ink);color:#0A0E14;border-color:var(--ink)}
+.tab .sw{width:8px;height:8px;border-radius:50%}
+.rules{font-size:13px;color:#C3CEDA;line-height:1.55}
+.rules b{color:var(--ink)}
+@media (max-width:900px){.tl,.tr{transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="mono" id="updated" style="font-size:11px;letter-spacing:.1em;color:var(--mute)">LOADING…</span>
+      <span class="pill" id="modePill" style="background:rgba(245,196,81,.14);color:var(--greeks)">PAPER MODE</span>
+    </div>
+    <h1 style="margin:0;font:700 38px 'Space Grotesk',sans-serif;letter-spacing:-.02em;line-height:1.05">Credit Spread Desk</h1>
+    <p style="margin:0;color:var(--mute)">Four agents do the homework. Every number here comes from the bot's latest run.</p>
+  </div>
+  <button id="pauseBtn" type="button" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2A3646;background:var(--panel);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer">Pause animation</button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Strategies" id="tabs"></nav>
+
+<div id="tab-sleeve" hidden style="display:flex;flex-direction:column;gap:18px"></div>
+
+<div id="tab-overview" style="display:flex;flex-direction:column;gap:18px">
+<section class="card kpis" aria-label="Account summary" id="kpis"></section>
+
+<section class="scene" aria-label="Agent scene">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="row" style="position:relative;align-items:stretch;gap:18px">
+    <div class="grow1" style="max-width:340px;display:flex;flex-direction:column;gap:16px;justify-content:center">
+      <div class="holo tl float" id="scanPanel">
+        <div class="ttl"><span style="color:var(--scan)">● SCANNER FEED</span><span id="scanAt" style="color:var(--mute);font-weight:500;font-size:10.5px"></span></div>
+        <div id="scanRows" class="mono" style="display:flex;flex-direction:column;gap:4px;font-size:12px"></div>
+      </div>
+      <div class="holo tl float" id="riskPanel" style="animation-delay:-2.5s">
+        <div class="ttl"><span style="color:var(--risk)">● RISK MONITOR</span><span id="riskChip" style="color:var(--mute);font-weight:500;font-size:10.5px"></span></div>
+        <div id="riskBody"></div>
+      </div>
+    </div>
+
+    <div style="flex:2 1 420px;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center">
+      <div id="bubbleWrap"></div>
+      <div aria-hidden="true" style="width:12px;height:12px;background:rgba(230,237,243,.96);transform:rotate(45deg);margin-top:-7px;position:relative;z-index:1"></div>
+      <svg viewBox="0 0 600 470" style="width:100%;max-width:640px;height:auto;display:block;margin-top:-6px" role="img" aria-label="The main agent robot hovering while three helper drones feed it work">
+        <defs>
+          <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F8FC"/><stop offset="1" stop-color="#AFC0D2"/></linearGradient>
+          <radialGradient id="aura" cx="50%" cy="50%" r="50%"><stop offset="0" class="auraStop" stop-color="#5CC8FF" stop-opacity=".35"/><stop offset="1" class="auraStop" stop-color="#5CC8FF" stop-opacity="0"/></radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        </defs>
+        <ellipse cx="300" cy="438" rx="190" ry="26" fill="none" stroke="#5CC8FF" stroke-opacity=".35" stroke-width="1.5"/>
+        <ellipse class="ringp core-stroke" cx="300" cy="438" rx="190" ry="26" fill="none" stroke="#5CC8FF" stroke-width="2"/>
+        <ellipse class="ringp ringp2 core-stroke" cx="300" cy="438" rx="190" ry="26" fill="none" stroke="#5CC8FF" stroke-width="2"/>
+        <ellipse cx="300" cy="438" rx="110" ry="14" fill="#5CC8FF" fill-opacity=".08" stroke="#5CC8FF" stroke-opacity=".5"/>
+        <ellipse class="shd" cx="300" cy="438" rx="70" ry="10" fill="#000" fill-opacity=".55" filter="url(#soft)"/>
+        <g transform="translate(300 250) scale(1 .26)"><ellipse rx="235" ry="235" fill="none" stroke="#5CC8FF" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 14"/><g class="spin" style="animation-duration:9s"><circle cx="235" cy="0" r="6" fill="#5CC8FF"/><circle cx="-235" cy="0" r="6" fill="#B69CFF"/><circle cx="0" cy="235" r="6" fill="#F5C451"/><circle cx="0" cy="-235" r="6" fill="#FF8FC2"/></g></g>
+        <path id="beamScan" class="flow" d="M118 112 Q205 150 288 290" fill="none" stroke="#5CC8FF" stroke-width="3" stroke-linecap="round" opacity=".12" style="transition:opacity .4s"/>
+        <path id="beamGreeks" class="flow" d="M482 112 Q395 150 312 290" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" opacity=".12" style="transition:opacity .4s"/>
+        <path id="beamRisk" class="flow" d="M112 352 Q200 330 282 304" fill="none" stroke="#FF8FC2" stroke-width="3" stroke-linecap="round" opacity=".12" style="transition:opacity .4s"/>
+        <path id="beamTg" class="flow" d="M318 304 Q460 330 600 360" fill="none" stroke="#9AE6B4" stroke-width="3" stroke-linecap="round" opacity=".1" style="transition:opacity .4s"/>
+        <g transform="translate(92 100)"><g class="hov" style="animation-duration:2.2s"><circle id="glowScan" r="36" fill="#5CC8FF" opacity="0" filter="url(#soft)" style="transition:opacity .4s"/><ellipse class="flame" cy="-30" rx="22" ry="4" fill="#5CC8FF" fill-opacity=".45"/><line y1="-30" y2="-22" stroke="#5CC8FF" stroke-width="2"/><circle r="22" fill="#1A2433" stroke="#5CC8FF" stroke-width="2.5"/><circle r="8" fill="#5CC8FF" filter="url(#glow)"/><circle cx="-3" cy="-3" r="2.5" fill="#fff"/></g><text y="44" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="600" font-size="14" fill="#E6EDF3">Scanner</text></g>
+        <g transform="translate(508 100)"><g class="hov" style="animation-duration:2.6s;animation-delay:-.8s"><circle id="glowGreeks" r="36" fill="#F5C451" opacity="0" filter="url(#soft)" style="transition:opacity .4s"/><ellipse class="flame" cy="-30" rx="22" ry="4" fill="#F5C451" fill-opacity=".45"/><line y1="-30" y2="-22" stroke="#F5C451" stroke-width="2"/><circle r="22" fill="#1A2433" stroke="#F5C451" stroke-width="2.5"/><text y="7" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="20" fill="#F5C451">Δ</text></g><text y="44" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="600" font-size="14" fill="#E6EDF3">Greeks analyst</text></g>
+        <g transform="translate(86 362)"><g class="hov" style="animation-duration:2.4s;animation-delay:-1.4s"><circle id="glowRisk" r="36" fill="#FF8FC2" opacity="0" filter="url(#soft)" style="transition:opacity .4s"/><ellipse class="flame" cy="-30" rx="22" ry="4" fill="#FF8FC2" fill-opacity=".45"/><line y1="-30" y2="-22" stroke="#FF8FC2" stroke-width="2"/><circle r="22" fill="#1A2433" stroke="#FF8FC2" stroke-width="2.5"/><path d="M-12 1h5l3-7 5 13 3-6h8" fill="none" stroke="#FF8FC2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><text y="44" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="600" font-size="14" fill="#E6EDF3">Risk</text></g>
+        <g transform="translate(300 28)"><g class="hov">
+          <circle cy="190" r="150" fill="url(#aura)"/>
+          <ellipse class="flame core-fill" cy="282" rx="16" ry="34" fill="#5CC8FF" fill-opacity=".55" filter="url(#soft)"/>
+          <ellipse class="flame" cy="276" rx="7" ry="18" fill="#fff" fill-opacity=".8"/>
+          <line y1="62" y2="38" stroke="#AFC0D2" stroke-width="4" stroke-linecap="round"/>
+          <circle class="pulse core-fill" cy="32" r="8" fill="#5CC8FF" filter="url(#glow)"/>
+          <circle class="spin core-stroke" cy="32" r="16" fill="none" stroke="#5CC8FF" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 6"/>
+          <circle cx="-86" cy="120" r="15" fill="#9FB2C6"/><circle class="core-stroke" cx="-86" cy="120" r="8" fill="none" stroke="#5CC8FF" stroke-width="2.5"/>
+          <circle cx="86" cy="120" r="15" fill="#9FB2C6"/><circle class="core-stroke" cx="86" cy="120" r="8" fill="none" stroke="#5CC8FF" stroke-width="2.5"/>
+          <rect x="-80" y="60" width="160" height="118" rx="50" fill="url(#shell)"/>
+          <rect x="-62" y="80" width="124" height="76" rx="34" fill="#05080D"/>
+          <path d="M-50 92 Q-30 84 -6 86" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+          <g id="eyeShift" style="transition:transform .45s cubic-bezier(.3,1.4,.5,1)">
+            <g id="eyesOpen" class="eyes"><rect x="-36" y="103" width="18" height="30" rx="9" fill="#8BE9FF" filter="url(#glow)"/><rect x="18" y="103" width="18" height="30" rx="9" fill="#8BE9FF" filter="url(#glow)"/></g>
+            <g id="eyesHappy" opacity="0"><path d="M-38 124 Q-27 108 -16 124" fill="none" stroke="#8BE9FF" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/><path d="M16 124 Q27 108 38 124" fill="none" stroke="#8BE9FF" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/></g>
+          </g>
+          <path d="M-9 142 Q0 149 9 142" fill="none" stroke="#8BE9FF" stroke-width="3" stroke-linecap="round" stroke-opacity=".85"/>
+          <circle cx="-46" cy="141" r="6" fill="#FF8FC2" fill-opacity=".35"/><circle cx="46" cy="141" r="6" fill="#FF8FC2" fill-opacity=".35"/>
+          <rect x="-50" y="186" width="100" height="70" rx="30" fill="url(#shell)"/>
+          <circle class="core-fill" cy="220" r="15" fill="#5CC8FF" filter="url(#glow)"/>
+          <circle class="spin core-stroke" cy="220" r="22" fill="none" stroke="#5CC8FF" stroke-width="2" stroke-dasharray="8 6"/>
+          <g class="hov" style="animation-duration:1.3s"><circle cx="-84" cy="226" r="15" fill="url(#shell)"/></g>
+          <g class="hov" style="animation-duration:1.3s;animation-delay:-.65s"><circle cx="84" cy="226" r="15" fill="url(#shell)"/></g>
+          <polygon class="core-fill core-stroke" points="-112,300 112,300 92,330 -92,330" fill="#5CC8FF" fill-opacity=".12" stroke="#5CC8FF" stroke-opacity=".6" stroke-width="1.5"/>
+          <g class="core-fill" fill="#5CC8FF"><rect class="dot" x="-70" y="308" width="14" height="5" rx="2"/><rect class="dot" x="-40" y="308" width="14" height="5" rx="2"/><rect class="dot" x="-10" y="308" width="14" height="5" rx="2"/><rect class="dot" x="20" y="308" width="14" height="5" rx="2"/><rect class="dot" x="50" y="308" width="14" height="5" rx="2"/><rect class="dot" x="-55" y="318" width="14" height="5" rx="2"/><rect class="dot" x="-25" y="318" width="40" height="5" rx="2"/><rect class="dot" x="35" y="318" width="14" height="5" rx="2"/></g>
+        </g></g>
+      </svg>
+    </div>
+
+    <div class="grow1" style="max-width:340px;display:flex;flex-direction:column;gap:16px;justify-content:center">
+      <div class="holo tr float" id="ticketPanel" style="animation-delay:-1.2s">
+        <div class="ttl"><span style="color:var(--greeks)">● BEST TICKET</span><span id="ticketStatus" style="font-weight:500;font-size:10.5px"></span></div>
+        <div id="ticketBody"></div>
+      </div>
+      <div class="holo tr float" id="tgPanel" style="animation-delay:-3s;display:flex;gap:12px;align-items:center">
+        <div style="width:84px;height:136px;flex:none;border-radius:18px;border:2px solid #2A3646;background:#070B10;padding:9px 7px;display:flex;flex-direction:column;gap:6px">
+          <div style="width:30px;height:4px;border-radius:2px;background:#1E2836;align-self:center"></div>
+          <div id="phoneMsg" style="background:#1F4A3A;border-radius:8px 8px 8px 2px;padding:5px 6px;font-size:9.5px;line-height:1.3">…</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+          <span class="mono" style="font-weight:600;font-size:12px;letter-spacing:.08em;color:var(--tg)">● TELEGRAM</span>
+          <span id="tgLine" style="font-size:13px"></span>
+          <span id="tgTime" class="mono" style="font-size:10.5px;color:var(--mute)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="term" aria-label="Live log"><div style="color:#6E7F92">desk-core ~ latest activity</div><div id="termNow"></div><div id="termPrev1" style="color:#8796A8"></div><div id="termPrev2" style="color:#8796A8"></div></div>
+</section>
+
+<div class="row">
+  <section class="card grow2" aria-label="Equity vs pace">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Equity vs pace to $1,000</h2><span id="paceNote" class="mono" style="font-size:12px;color:var(--mute)"></span></div>
+    <div id="chart"></div>
+  </section>
+  <section class="card grow1" aria-label="Risk">
+    <h2>Risk on the line</h2>
+    <div id="riskBig"></div>
+  </section>
+</div>
+
+<section class="card" aria-label="Open positions"><h2>Open positions</h2><div id="positions" class="tbl"></div></section>
+
+<div class="row">
+  <section class="card grow2" aria-label="Scanner"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Scanner results</h2><span style="font-size:12px;color:var(--mute)">B = bullish points, S = bearish points, R = range checks (hover for the full checklist)</span><span id="scanAt2" class="mono" style="font-size:12px;color:var(--mute)"></span></div><div id="scanner" class="tbl"></div></section>
+  <section class="card grow1" aria-label="Agent activity"><h2>Agent activity</h2><div id="feed" style="display:flex;flex-direction:column;gap:12px"></div></section>
+</div>
+
+<section class="card" aria-label="Tickets"><h2>Tickets from the last scan</h2><div id="tickets"></div></section>
+
+<section class="card" aria-label="Strategy scorecard" id="scorecard"></section>
+
+<section class="card" aria-label="Trade journal" id="journal">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px"><h2 style="margin:0">Trade journal</h2><div id="stats" style="display:flex;gap:22px;flex-wrap:wrap"></div></div>
+  <div id="closed" class="tbl" style="margin-top:12px"></div>
+</section>
+
+</div>
+
+<footer style="font-size:12px;color:var(--mute);text-align:center">Paper trading in a Tradier sandbox. Real-money trades are placed manually. Analysis only, not financial advice.</footer>
+</div>
+
+<script>
+const AG = {"Scanner":"#5CC8FF","Greeks analyst":"#F5C451","Risk and journal":"#FF8FC2","Main agent":"#B69CFF","Telegram":"#9AE6B4"};
+const EYES = {"Scanner":[-7,-5],"Greeks analyst":[7,-5],"Risk and journal":[-7,4],"Main agent":[0,6],"Telegram":[7,2]};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (x, d = 0) => x == null ? "n/a" : (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(d);
+const signed = (x, d = 0) => x == null ? "n/a" : (x >= 0 ? "+$" : "-$") + Math.abs(x).toFixed(d);
+const time = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit", timeZone:"America/New_York"}); };
+let S = null, step = 0, paused = false;
+const SLV = {
+  credit: {label: "Credit spreads", color: "#5CC8FF", rules: "<b>Sells premium when IV is high.</b> Bull puts in uptrends, bear calls in downtrends, iron condors when it's flat and IV rank is 50+. Short strike at 0.20 to 0.30 delta, beyond the nearest weekly support or resistance and at least 0.6x the expected move away. Credit at least 25% of the width. Exits: take profit at 50% of the credit; stop when down 1x the credit (the spread costs twice what we collected) or 50% of max loss, whichever comes first; out by 21 DTE. That needs about a 67% win rate to break even."},
+  debit: {label: "Debit spreads and butterflies", color: "#F5C451", rules: "<b>Buys defined-risk premium when IV is cheap.</b> Bull call or bear put debit spreads when a trend has 1.5x+ normal volume and IV rank is under 50; the debit can be at most half the width. Call butterflies when it's sideways with IV rank 30+, debit at most 30% of the wing. Exits: stop at -50% of the debit; target 50% of max profit (spreads) or +50% (butterflies); out by 21 or 7 DTE. Risk 15% per trade, up to 2 at once."},
+  options: {label: "Calls and puts", color: "#FF8FC2", rules: "<b>Cheap directional bets with a hard cap.</b> Calls in uptrends, puts in downtrends, only with 1.5x+ normal volume and IV rank under 50. Strike at 0.30 to 0.45 delta. The option price is capped by the 10% risk limit (about $0.50 at a $500 account). Exits: stop at half the premium, target a double, out by 14 DTE."},
+  momentum: {label: "Momentum stocks", color: "#9AE6B4", rules: "<b>Catch the move early, not after it.</b> At 8:30 the bot builds a watchlist: yesterday's strongest closers plus today's pre-market gappers ($1 to $10, real volume, tight bid/ask, no earnings). From 9:30 to 10:00 it marks each name's opening range. After 10:00 it buys only a clean break above that range high, above VWAP, with volume running hot and the price no more than 3% past the break. Stop under the opening range low (4% to 10% risk), a resting stop order at the broker, a 2R target and a one-week limit. Risk 5% per trade, position capped at 25% of the account."},
+  zerodte: {label: "0DTE", color: "#C3A6FF", rules: "<b>Same-day SPY and QQQ debit spreads, small and defined.</b> Only from 10:00 AM to 1:30 PM, only after SPY or QQQ breaks its 30-minute opening range in the direction of VWAP and the daily trend. Buys a $1-wide debit spread near the money expiring today, paying at most 60% of the width. Risk 10% of the account (one $1-wide spread at about $500), one trade at a time. Exits: +50% of the debit, -50% of the debit, or flat by 3:30 PM no matter what. Paper only until the scorecard shows an edge."},
+};
+const NAMES = {bull_put: "bull put", bear_call: "bear call", iron_condor: "iron condor", bull_call: "bull call debit", bear_put: "bear put debit", butterfly: "call butterfly", long_call: "call", long_put: "put", stock: "momentum stock"};
+const pxOf = (t) => t.price ?? t.credit_mid;
+const pop = (t) => t.pop == null ? "n/a" : Math.round(t.pop * 100) + "%";
+
+function scoreCells(st) {
+  st = st || {};
+  const exp = st.expectancy == null ? "n/a" : signed(st.expectancy, 2);
+  const wr = st.win_rate == null ? "n/a" : st.win_rate + "%";
+  const need = st.breakeven_win_rate == null ? "n/a" : st.breakeven_win_rate + "%";
+  const pf = st.profit_factor == null ? "n/a" : st.profit_factor.toFixed(2);
+  const slip = st.slippage_avg == null ? "n/a" : (st.slippage_avg > 0 ? "-" : "+") + money(Math.abs(st.slippage_avg), 2);
+  let verdict = "Not enough trades yet", col = "var(--mute)";
+  if ((st.trades || 0) >= 10) {
+    if (st.expectancy > 0) { verdict = "Making money so far"; col = "var(--green, #3ecf8e)"; }
+    else { verdict = "Losing money so far"; col = "var(--red, #ff6b6b)"; }
+  } else if (st.trades) verdict = `${st.trades} of 10 trades needed`;
+  return {exp, wr, need, pf, slip, verdict, col, trades: st.trades || 0};
+}
+
+function scorecard(s) {
+  const el = $("scorecard"); if (!el) return;
+  const rows = Object.keys(SLV).map((k) => [k, scoreCells(((s.sleeves || {})[k] || {}).stats)]);
+  el.innerHTML = `<h2>Strategy scorecard</h2><p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Which strategies actually earn. A strategy has an edge when its win rate beats the win rate it needs and the per-trade average is positive. Slippage is what fills cost versus the planned price.</p><div class="tbl"><table><thead><tr><th>Strategy</th><th>Trades</th><th>Win rate</th><th>Needs</th><th>Per trade</th><th>Profit factor</th><th>Avg slippage</th><th>Verdict</th></tr></thead><tbody>${rows.map(([k, c]) => `<tr><td><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SLV[k].color};margin-right:6px"></span>${esc(SLV[k].label)}</td><td class="mono">${c.trades}</td><td class="mono">${esc(c.wr)}</td><td class="mono">${esc(c.need)}</td><td class="mono">${esc(c.exp)}</td><td class="mono">${esc(c.pf)}</td><td class="mono">${esc(c.slip)}</td><td style="font-size:12px;color:${c.col}">${esc(c.verdict)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function kpis(s) {
+  const st = s.settings || {}, start = st.starting_capital || 500;
+  const days = Math.max(0, Math.floor((Date.now() - new Date((st.start_date || "") + "T00:00:00")) / 864e5)) || 0;
+  const pace = start * Math.pow(2, Math.min(days, st.goal_days || 182) / (st.goal_days || 182));
+  const ahead = s.equity - pace;
+  const wr = s.stats && s.stats.win_rate != null ? s.stats.win_rate + "%" : "n/a";
+  const items = [
+    ["Account equity", money(s.equity), `${((s.equity / start - 1) * 100).toFixed(1)}% since $${start} start`],
+    ["Realized P&L", signed(s.book_equity - start), `${(s.stats && s.stats.trades) || 0} closed trades`],
+    ["Open P&L", signed(s.open_pnl), `${s.positions.length} open or working`],
+    ["Pace to $1,000", signed(ahead), `${ahead >= 0 ? "ahead" : "behind"} · day ${Math.round(days)} of ${st.goal_days || 182}`],
+    ["Win rate", wr, s.stats && s.stats.avg_win != null ? `avg win ${money(s.stats.avg_win, 2)} · avg loss ${money(s.stats.avg_loss, 2)}` : "no closed trades yet"],
+  ];
+  $("kpis").innerHTML = items.map(([l, v, sub]) => `<div class="kpi"><span class="l">${l}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join("");
+  $("paceNote").textContent = `pace today ${money(pace)}`;
+}
+
+function chart(s) {
+  const pts = (s.equity_curve || []).map((r) => ({d: new Date(r.date), v: r.equity}));
+  const st = s.settings || {}, start = st.starting_capital || 500;
+  if (pts.length < 2) { $("chart").innerHTML = `<div class="empty">The curve starts drawing after a couple of trading days of snapshots.</div>`; return; }
+  const t0 = new Date(st.start_date || pts[0].d), span = Math.max(14, (pts.at(-1).d - t0) / 864e5 + 3);
+  const paceAt = (days) => start * Math.pow(2, days / (st.goal_days || 182));
+  const vals = pts.map((p) => p.v).concat([paceAt(span), start]);
+  const lo = Math.min(...vals) * 0.98, hi = Math.max(...vals) * 1.02;
+  const X = (days) => 50 + days / span * 520, Y = (v) => 190 - (v - lo) / (hi - lo) * 170;
+  const line = pts.map((p) => `${X((p.d - t0) / 864e5).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+  const pace = Array.from({length: 11}, (_, i) => `${X(span * i / 10).toFixed(1)},${Y(paceAt(span * i / 10)).toFixed(1)}`).join(" ");
+  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<line x1="50" x2="570" y1="${Y(v)}" y2="${Y(v)}" stroke="#1E2836"/><text x="0" y="${Y(v) + 3}" fill="#94A3B3" font-family="JetBrains Mono" font-size="10">$${v.toFixed(0)}</text>`).join("");
+  const last = pts.at(-1);
+  $("chart").innerHTML = `<svg viewBox="0 0 600 215" style="width:100%;height:auto" role="img" aria-label="Account equity compared with the pace line">${ticks}
+    <polyline points="${pace}" fill="none" stroke="#94A3B3" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <polyline class="draw" points="${line}" fill="none" stroke="#5CC8FF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X((last.d - t0) / 864e5)}" cy="${Y(last.v)}" r="4.5" fill="#5CC8FF"/>
+    <text x="${X((last.d - t0) / 864e5) + 8}" y="${Y(last.v) - 6}" fill="#E6EDF3" font-family="JetBrains Mono" font-size="12" font-weight="600">$${last.v.toFixed(0)}</text></svg>
+    <div class="mono" style="display:flex;gap:16px;font-size:11px;color:var(--mute)"><span><span style="color:var(--blue)">━</span> account</span><span>┅ pace to double in 6 months</span></div>`;
+}
+
+function risk(s) {
+  const pct = s.equity > 0 ? s.at_risk / s.equity * 100 : 0, ceil = (s.settings.total_risk_pct || (s.settings.max_positions || 2) * s.settings.risk_pct) * 100;
+  $("riskBig").innerHTML = `<div style="display:flex;align-items:baseline;gap:8px"><span class="mono" style="font-size:42px;font-weight:600">${pct.toFixed(0)}%</span><span style="color:var(--mute)">${money(s.at_risk)} of ${money(s.equity)}</span></div>
+    <div style="height:14px;border-radius:7px;background:#1A2330;position:relative;overflow:hidden;margin:12px 0 6px"><div style="position:absolute;inset:0 ${100 - Math.min(pct, 100)}% 0 0;background:var(--blue)"></div><div style="position:absolute;left:${ceil}%;top:0;bottom:0;width:2px;background:var(--orange)"></div></div>
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--mute)"><span>0%</span><span style="color:var(--orange)">${ceil.toFixed(0)}% ceiling</span><span>100%</span></div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;color:var(--mute)"><span>Per-trade cap (${(s.settings.risk_pct * 100).toFixed(0)}%)</span><span class="mono">${money(s.settings.cap)}</span></div>
+      <div style="display:flex;justify-content:space-between;color:var(--mute)"><span>Position slots</span><span class="mono">${s.positions.length} of ${s.settings.max_positions} used</span></div></div>`;
+  $("riskChip").textContent = `${s.positions.length}/${s.settings.max_positions} slots`;
+  $("riskBody").innerHTML = s.positions.length ? s.positions.map((p) => posBar(p)).join("") :
+    `<div class="empty">No open positions. Watching for setups.</div>`;
+}
+
+function posBar(p) {
+  if (p.status === "pending") return `<div style="font-size:12px;margin-bottom:8px"><b class="mono">${esc(p.ticker)}</b> entry order working at ${money(p.credit, 2)}</div>`;
+  const pos = p.pnl == null ? 50 : Math.max(0, Math.min(100, (p.pnl - p.stop) / (p.target - p.stop) * 100));
+  const col = (p.pnl || 0) >= 0 ? "var(--blue)" : "var(--orange)";
+  return `<div style="margin-bottom:10px"><div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><b>${esc(p.ticker)}</b><span style="color:${col}">${signed(p.pnl)}</span></div>
+    <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#4A2E1A,#1A2330 60%,#173447);position:relative;margin-top:6px"><div style="position:absolute;left:calc(${pos}% - 5px);top:-4px;width:10px;height:14px;border-radius:3px;background:${col}"></div></div>
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:3px"><span>stop ${signed(p.stop)}</span><span>target ${signed(p.target)}</span></div></div>`;
+}
+
+function positions(s) {
+  if (!s.positions.length) { $("positions").innerHTML = `<div class="empty">No open positions. Tickets that pass every check get placed at the 12:15 PM run.</div>`; return; }
+  $("positions").innerHTML = posTable(s.positions);
+}
+
+function posTable(list) {
+  return `<table><thead><tr><th>Position</th><th>Strategy</th><th>Status</th><th>Entry</th><th>DTE</th><th>To short strike</th><th style="min-width:180px">P&L between stop and target</th></tr></thead><tbody>${list.map((p) =>
+    `<tr><td><div style="font-weight:600">${esc(p.label)}</div><div style="font-size:12px;color:var(--mute)">${p.structure === "stock" ? "out by " + esc(p.expiration) + " · stop " + money(p.stop_price, 2) : "exp " + esc(p.expiration) + " · x" + p.qty} · max loss ${money(p.max_loss)}</div></td>
+    <td><span style="color:${(SLV[p.sleeve || "credit"] || {}).color}">●</span> ${esc((SLV[p.sleeve || "credit"] || {}).label || "")}</td>
+    <td><span class="chip" style="background:${p.status === "open" ? "rgba(92,200,255,.14)" : "#1A2330"};color:${p.status === "open" ? "var(--blue)" : "#C3CEDA"}">${esc(p.status)}${p.mode === "paper" ? " · paper" : ""}</span></td>
+    <td class="mono">${money(p.credit, 2)}${p.structure === "stock" ? "" : p.kind === "debit" ? " db" : " cr"}</td><td class="mono">${p.dte == null ? "n/a" : p.dte}</td><td class="mono">${p.distance_pct == null ? "n/a" : p.distance_pct + "%"}</td><td>${posBar(p)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+const BIASC = {bullish: "var(--blue)", bearish: "var(--orange)", neutral: "#C3CEDA", mixed: "var(--mute)"};
+function taCell(r) {
+  const t = r.ta || {};
+  if (!t.bias) return esc(r.bias || "");
+  const tip = (t.factors || []).map((f) => `${f.factor}: ${f.saw} (${f.bull > 0 ? "+bull" : f.bear > 0 ? "+bear" : f.bull < 0 ? "-bull" : f.bear < 0 ? "-bear" : "neutral"})`).join("\n");
+  return `<span title="${esc(tip)}" style="color:${BIASC[t.bias]};font-weight:600">${esc(t.bias)}</span> <span class="mono" style="font-size:11px;color:var(--mute)">B${t.bull} / S${t.bear} / R${t.range}${t.rsi != null ? " · RSI " + Math.round(t.rsi) : ""}${t.adx != null ? " · ADX " + Math.round(t.adx) : ""}</span>`;
+}
+
+const statusChip = (st) => {
+  const m = {ready:["rgba(92,200,255,.14)","var(--blue)"], proposed:["rgba(92,200,255,.14)","var(--blue)"], placed:["rgba(154,230,180,.14)","var(--tg)"], blocked:["rgba(255,161,74,.14)","var(--orange)"], queued:["rgba(255,161,74,.14)","var(--orange)"]}[st] || ["#1A2330","#C3CEDA"];
+  return `<span class="chip" style="background:${m[0]};color:${m[1]}">${esc(st)}</span>`;
+};
+
+function scanner(s) {
+  const c = s.candidates || [];
+  $("scanAt").textContent = s.scanned_at ? time(s.scanned_at) : "";
+  $("scanAt2").textContent = s.scanned_at ? "last scan " + time(s.scanned_at) + " ET" : "no scan yet";
+  $("scanRows").innerHTML = c.length ? c.slice(0, 7).map((r) => `<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;height:24px;padding:0 4px"><b>${esc(r.ticker)}</b><span style="color:var(--mute)">IVR ${r.iv_rank == null ? "--" : Math.round(r.iv_rank)}</span><span style="color:${r.status === "ready" ? "var(--blue)" : r.status === "blocked" ? "var(--orange)" : "#C3CEDA"}">${esc(r.status)}</span></div>`).join("") : `<div class="empty">Waiting for the first scan.</div>`;
+  $("scanner").innerHTML = c.length ? `<table><thead><tr><th>Ticker</th><th>Technicals</th><th>IV rank</th><th>Exp. move</th><th>Status</th><th>Why</th></tr></thead><tbody>${c.map((r) =>
+    `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td>${taCell(r)}</td><td class="mono">${r.iv_rank == null ? "n/a" : Math.round(r.iv_rank)}${r.iv_source === "HV proxy" ? '<span style="color:var(--mute);font-size:10px"> HV</span>' : ""}</td><td class="mono">${r.em_pct == null ? "n/a" : "±" + r.em_pct + "%"}</td><td>${statusChip(r.status)}</td><td style="color:var(--mute);font-size:12px">${esc(r.note)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No scan yet.</div>`;
+}
+
+function tickets(s) {
+  const t = s.tickets || [];
+  const best = t.find((x) => x.status === "proposed" || x.status === "placed") || t[0];
+  $("ticketPanel").querySelector(".ttl span").textContent = best ? "● BEST TICKET · " + ((SLV[best.sleeve || "credit"] || {}).label || "").toUpperCase() : "● BEST TICKET";
+  if (!best) {
+    $("ticketStatus").innerHTML = `<span style="color:var(--mute)">none</span>`;
+    $("ticketBody").innerHTML = `<div style="font-size:13px">Nothing passed the rules on the last scan. No trade is a fine outcome.</div><div class="mono" style="margin-top:10px;font-size:10px;letter-spacing:.06em;color:var(--main)">MAIN AGENT GATE</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:5px">${[1,2,3,4,5,6,7].map((n) => `<div class="mono" style="height:24px;border-radius:6px;background:#1A2330;color:#8796A8;font-size:11px;display:flex;align-items:center;justify-content:center">${n}</div>`).join("")}</div>`;
+    $("tickets").innerHTML = `<div class="empty">No tickets on the last scan.</div>`; return;
+  }
+  const gate = (best.gate || []).map((g, i) => `<div class="mono" title="${esc(g.check + ": " + g.detail)}" style="height:24px;border-radius:6px;background:${g.passed ? "rgba(182,156,255,.24)" : "rgba(255,161,74,.22)"};color:${g.passed ? "var(--main)" : "var(--orange)"};font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">${g.passed ? "✓" : "!"}</div>`).join("");
+  $("ticketStatus").innerHTML = statusChip(best.status);
+  const f = [[(best.kind || "credit").toUpperCase(), money(pxOf(best), 2)], ["MAX LOSS", money(best.max_loss)], ["DTE", best.dte], ["POP", pop(best)]];
+  $("ticketBody").innerHTML = `<div class="mono" style="font-weight:600;font-size:13px;margin-bottom:8px">${esc(best.ticker)} ${esc(NAMES[best.structure] || best.structure)}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${f.map(([k, v]) => `<div style="background:rgba(245,196,81,.12);border-radius:8px;padding:6px 8px"><div class="mono" style="font-size:9.5px;color:var(--mute)">${k}</div><div class="mono" style="font-weight:600">${esc(v)}</div></div>`).join("")}</div>
+    <div class="mono" style="margin-top:10px;font-size:10px;letter-spacing:.06em;color:var(--main)">MAIN AGENT GATE</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:5px">${gate}</div>`;
+  const more = t.length > 8 ? `<div class="empty">+${t.length - 8} more on the last scan</div>` : "";
+  $("tickets").innerHTML = ticketList(t.slice(0, 8)) + more;
+}
+
+function ticketList(list) {
+  if (!list.length) return `<div class="empty">No tickets on the last scan.</div>`;
+  return list.map((x) => {
+    const failed = (x.gate || []).filter((g) => !g.passed).map((g) => g.detail).join("; ");
+    const liq = (x.technicals ? `<div style="font-size:12px;color:#C3CEDA;margin-top:2px"><b style="color:var(--main)">Technicals</b> ${esc(x.technicals)}</div>` : "") +
+      (x.liquidity ? `<div class="mono" style="font-size:11px;color:#6E7F92">${esc(x.liquidity)}</div>` : "");
+    const meta = x.structure === "stock"
+      ? `${x.shares} shares at ${money(x.price, 2)} · stop ${money(x.stop_price, 2)} · target ${money(x.target_price, 2)} · max loss ${money(x.max_loss)}`
+      : `exp ${esc(x.expiration)} · ${esc(x.kind || "credit")} ${money(pxOf(x), 2)} · x${x.qty} · max loss ${money(x.max_loss)} · POP ${pop(x)}`;
+    return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #161F2B"><div style="min-width:0;flex:1"><b>${esc(x.ticker)} ${esc(NAMES[x.structure] || x.structure)}</b> <span class="mono" style="color:var(--mute);font-size:12px">${meta}</span><div style="font-size:12px;color:var(--mute)">${esc(failed || x.reason)}</div>${liq}</div>${statusChip(x.status)}</div>`;
+  }).join("");
+}
+
+function closedTable(c) {
+  return c.length ? `<table><thead><tr><th>Closed</th><th>Trade</th><th>Exit</th><th>P&L</th></tr></thead><tbody>${c.map((p) => `<tr><td class="mono">${esc(time(p.closed_at))}</td><td>${esc(p.label)}${p.mode === "paper" ? ' <span style="color:var(--mute);font-size:11px">paper</span>' : ""}</td><td>${esc(p.exit_reason || "")}</td><td class="mono" style="font-weight:600;color:${p.realized >= 0 ? "var(--blue)" : "var(--orange)"}">${signed(p.realized, 2)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No closed trades yet.</div>`;
+}
+
+function renderTabs() {
+  const cur = (location.hash || "#overview").slice(1);
+  const items = [["overview", "Overview", "#E6EDF3"]].concat(Object.entries(SLV).map(([k, v]) => [k, v.label, v.color]));
+  $("tabs").innerHTML = items.map(([k, l, c]) => `<button class="tab" role="tab" type="button" aria-selected="${cur === k}" data-k="${k}"><span class="sw" style="background:${c}"></span>${esc(l)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.k; }));
+  const isOv = !SLV[cur];
+  $("tab-overview").hidden = !isOv; $("tab-overview").style.display = isOv ? "flex" : "none";
+  $("tab-sleeve").hidden = isOv; $("tab-sleeve").style.display = isOv ? "none" : "flex";
+  if (!isOv && S) renderSleeve(cur);
+}
+
+function watchCard(s) {
+  const w = (s.momentum || {}).watchlist || [];
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Today's watchlist</h2><span class="mono" style="font-size:12px;color:var(--mute)">built 8:30 AM · opening range 9:30 to 10:00</span></div><div class="tbl">${w.length ? `<table><thead><tr><th>Ticker</th><th>Why it's on the list</th><th>Last</th><th>Range high</th><th>Range low</th><th>VWAP</th><th>Status</th></tr></thead><tbody>${w.map((r) => `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td style="font-size:12px">${esc(r.source)}</td><td class="mono">${r.last == null ? "n/a" : money(r.last, 2)}</td><td class="mono">${r.or_high == null ? "n/a" : money(r.or_high, 2)}</td><td class="mono">${r.or_low == null ? "n/a" : money(r.or_low, 2)}</td><td class="mono">${r.vwap == null ? "n/a" : money(r.vwap, 2)}</td><td style="font-size:12px;color:var(--mute)">${esc(r.note || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">The watchlist is built at 8:30 AM on market days.</div>`}</div></section>`;
+}
+
+function renderSleeve(k) {
+  const s = S, meta = SLV[k], sl = (s.sleeves || {})[k] || {stats: {}, cap: 0, max_positions: 0, at_risk: 0, open_pnl: 0, realized: 0};
+  const mine = (s.positions || []).filter((p) => (p.sleeve || "credit") === k);
+  const tix = (s.tickets || []).filter((t) => (t.sleeve || "credit") === k);
+  const closed = (s.closed || []).filter((p) => (p.sleeve || "credit") === k);
+  const st = sl.stats || {};
+  const kp = [["Realized P&L", signed(sl.realized || 0), `${st.trades || 0} closed trades`],
+    ["Open P&L", signed(sl.open_pnl || 0), `${mine.length} of ${sl.max_positions} slots used`],
+    ["Win rate", st.win_rate == null ? "n/a" : st.win_rate + "%", st.avg_win == null ? "no closed trades yet" : `avg win ${money(st.avg_win, 2)} · avg loss ${st.avg_loss == null ? "n/a" : money(st.avg_loss, 2)}`],
+    ["Risk per trade", money(sl.cap), `${Math.round((sl.risk_pct || 0) * 100)}% of the account · ${money(sl.at_risk)} at risk now`]];
+  let why = "";
+  if (k === "zerodte") {
+    const zn = (s.zerodte || {}).notes || {};
+    const ks = Object.keys(zn);
+    why = `<section class="card"><h2>What SPY and QQQ looked like</h2><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked every 5 minutes from 10:00 AM to 1:30 PM on market days.</div>`}</div></section>`;
+  } else if (k === "momentum") {
+    const m = s.momentum || {rows: [], swept: {}}, sw = m.swept || {};
+    why = `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Volume sweep</h2><span class="mono" style="font-size:12px;color:var(--mute)">${sw.quoted || 0} stocks swept · ${sw.spikes || 0} volume spikes</span></div><div class="tbl">${(m.rows || []).length ? `<table><thead><tr><th>Ticker</th><th>Last</th><th>Day</th><th>Volume vs normal</th><th>$ traded</th><th>Bid/ask</th><th>Status</th><th>Why</th></tr></thead><tbody>${m.rows.map((r) => `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td class="mono">${money(r.last, 2)}</td><td class="mono" style="color:var(--blue)">+${(r.change_pct || 0).toFixed(1)}%</td><td class="mono">${r.rel_volume}x</td><td class="mono">$${((r.dollar_volume || 0) / 1e6).toFixed(1)}M</td><td class="mono">${r.spread_pct == null ? "n/a" : r.spread_pct + "%"}</td><td>${statusChip(r.status)}</td><td style="font-size:12px;color:var(--mute)">${esc(r.note)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No stock passed the volume screen on the last sweep.</div>`}</div></section>`;
+  } else {
+    const keys = k === "debit" ? [["debit", "Debit spread"], ["butterfly", "Butterfly"]] : [[k, meta.label]];
+    const rows = (s.candidates || []).filter((c) => c.notes && keys.some(([kk]) => c.notes[kk]));
+    why = `<section class="card"><h2>What each ticker looked like</h2><div class="tbl">${rows.length ? `<table><thead><tr><th>Ticker</th><th>Technicals</th><th>IV rank</th><th>Volume vs normal</th>${keys.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map((c) => `<tr><td class="mono" style="font-weight:600">${esc(c.ticker)}</td><td>${taCell(c)}</td><td class="mono">${c.iv_rank == null ? "n/a" : Math.round(c.iv_rank)}</td><td class="mono">${c.rel_volume == null ? "n/a" : c.rel_volume + "x"}</td>${keys.map(([kk]) => `<td style="font-size:12px;color:${c.notes[kk] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(c.notes[kk] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<div class="empty">Shows after the next after-close scan.</div>`}</div></section>`;
+  }
+  $("tab-sleeve").innerHTML = `
+    <section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:12px;height:12px;border-radius:50%;background:${meta.color}"></span><h2 style="margin:0">${esc(meta.label)}</h2></div><div class="rules">${meta.rules}</div></section>
+    <section class="card kpis">${kp.map(([l, v, sub]) => `<div class="kpi"><span class="l">${l}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join("")}</section>
+    ${(() => { const c = scoreCells(st); return `<section class="card kpis">${[["Per trade", c.exp, c.verdict], ["Win rate vs needed", `${c.wr} / ${c.need}`, "needs the first number above the second"], ["Profit factor", c.pf, "wins ÷ losses, above 1 is good"], ["Avg slippage", c.slip, "fill vs planned price"]].map(([l, v, sub]) => `<div class="kpi"><span class="l">${l}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join("")}</section>`; })()}
+    ${k === "momentum" ? watchCard(s) : ""}
+    <section class="card"><h2>Open positions</h2><div class="tbl">${mine.length ? posTable(mine) : `<div class="empty">Nothing open in this strategy.</div>`}</div></section>
+    <section class="card"><h2>Tickets from the last scan</h2>${ticketList(tix)}</section>
+    ${why}
+    <section class="card"><h2>Closed trades</h2><div class="tbl">${closedTable(closed)}</div></section>`;
+}
+
+function journal(s) {
+  const st = s.stats || {};
+  const it = [["Trades", st.trades || 0], ["Win rate", st.win_rate == null ? "n/a" : st.win_rate + "%"], ["Avg win", st.avg_win == null ? "n/a" : signed(st.avg_win, 2)], ["Avg loss", st.avg_loss == null ? "n/a" : signed(st.avg_loss, 2)], ["Per trade", st.expectancy == null ? "n/a" : signed(st.expectancy, 2)]];
+  $("stats").innerHTML = it.map(([k, v]) => `<div style="display:flex;flex-direction:column"><span style="font-size:11px;color:var(--mute)">${k}</span><span class="mono" style="font-size:17px;font-weight:600">${esc(v)}</span></div>`).join("");
+  $("closed").innerHTML = closedTable(s.closed || []);
+}
+
+function feed(s) {
+  const ev = s.events || [];
+  $("feed").innerHTML = ev.length ? ev.slice(0, 8).map((e) => `<div style="display:flex;gap:10px"><span style="width:8px;height:8px;margin-top:6px;border-radius:50%;background:${AG[e.agent] || "#94A3B3"};flex:none"></span><div><div style="font-size:13px">${esc(e.text)}</div><div class="mono" style="font-size:11px;color:var(--mute)">${esc(time(e.at))} · ${esc(e.agent)}</div></div></div>`).join("") : `<div class="empty">Activity appears after the next run.</div>`;
+  const tg = ev.find((e) => e.agent === "Telegram");
+  $("phoneMsg").textContent = tg ? tg.text : "Waiting for the next report";
+  $("tgLine").textContent = tg ? tg.text : "No report sent yet";
+  $("tgTime").textContent = tg ? time(tg.at) + " ET" : "";
+}
+
+function setCore(agent) {
+  const c = AG[agent] || "#5CC8FF";
+  document.querySelectorAll(".core-fill").forEach((n) => n.setAttribute("fill", c));
+  document.querySelectorAll(".core-stroke").forEach((n) => n.setAttribute("stroke", c));
+  document.querySelectorAll(".auraStop").forEach((n) => n.setAttribute("stop-color", c));
+  const [x, y] = EYES[agent] || [0, 0];
+  $("eyeShift").style.transform = `translate(${x}px, ${y}px)`;
+  const happy = agent === "Telegram";
+  $("eyesOpen").setAttribute("opacity", happy ? 0 : 1); $("eyesHappy").setAttribute("opacity", happy ? 1 : 0);
+  const on = {Scanner:["beamScan","glowScan","scanPanel"], "Greeks analyst":["beamGreeks","glowGreeks","ticketPanel"], "Risk and journal":["beamRisk","glowRisk","riskPanel"], Telegram:["beamTg",null,"tgPanel"]};
+  ["beamScan","beamGreeks","beamRisk","beamTg"].forEach((b) => $(b).setAttribute("opacity", b === "beamTg" ? .1 : .12));
+  ["glowScan","glowGreeks","glowRisk"].forEach((g) => $(g).setAttribute("opacity", 0));
+  ["scanPanel","ticketPanel","riskPanel","tgPanel"].forEach((p) => $(p).style.borderColor = "rgba(92,200,255,.22)");
+  const o = on[agent]; if (!o) return;
+  $(o[0]).setAttribute("opacity", 1); if (o[1]) $(o[1]).setAttribute("opacity", .6); $(o[2]).style.borderColor = c;
+}
+
+function tick() {
+  if (paused || !S) return;
+  const ev = (S.events || []).slice(0, 10).reverse();
+  if (!ev.length) { $("bubbleWrap").innerHTML = `<div class="bubble pop">Waiting for my first run. Check back after the market closes.</div>`; return; }
+  const e = ev[step % ev.length];
+  setCore(e.agent);
+  $("bubbleWrap").innerHTML = `<div class="bubble pop"><span style="color:${AG[e.agent] || "#0A0E14"};filter:brightness(.6)">${esc(e.agent)}:</span> ${esc(e.text)}</div>`;
+  const ln = (x) => x ? `${time(x.at)}  ${x.agent.toLowerCase().replace(/ /g, "_")} -> ${x.text}` : "";
+  $("termNow").innerHTML = `<span style="color:var(--tg)">&gt;</span> <span class="type">${esc(ln(e))}</span> <span class="dot" style="display:inline-block;width:8px;height:14px;background:var(--tg);vertical-align:middle"></span>`;
+  $("termPrev1").textContent = "> " + ln(ev[(step - 1 + ev.length) % ev.length]);
+  $("termPrev2").textContent = "> " + ln(ev[(step - 2 + 2 * ev.length) % ev.length]);
+  step++;
+}
+
+function render(s) {
+  S = s;
+  $("updated").textContent = `UPDATED ${time(s.updated).toUpperCase()} ET`;
+  $("modePill").textContent = s.mode === "paper" ? "PAPER MODE" : "ALERTS ONLY";
+  kpis(s); chart(s); risk(s); positions(s); scanner(s); tickets(s); journal(s); scorecard(s); feed(s); renderTabs();
+  if (step === 0) tick();
+}
+
+async function load() {
+  try {
+    const r = await fetch("state.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+  } catch (e) {
+    $("updated").textContent = "COULDN'T LOAD THE LATEST DATA. RETRYING…";
+  }
+}
+
+$("pauseBtn").addEventListener("click", () => {
+  paused = !paused;
+  $("root").classList.toggle("paused", paused);
+  $("pauseBtn").textContent = paused ? "Resume animation" : "Pause animation";
+});
+window.addEventListener("hashchange", renderTabs);
+renderTabs();
+load();
+setInterval(load, 60000);
+setInterval(tick, 3200);
+</script>
+</body>
+</html>
