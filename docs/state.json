@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T10:18-05:00",
+  "updated": "2026-12-16T10:19-05:00",
   "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
@@ -14,9 +14,9 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 487.79,
-  "open_pnl": 6.01,
-  "equity": 493.8,
-  "at_risk": 142.55,
+  "open_pnl": 26.01,
+  "equity": 513.8,
+  "at_risk": 123.55,
   "positions": [
     {
       "id": 1,
@@ -37,8 +37,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 3.0,
-      "distance_pct": 6.8
+      "pnl": 2.0,
+      "distance_pct": 6.9
     },
     {
       "id": 3,
@@ -89,21 +89,21 @@
       "ticker": "SPY",
       "label": "SPY 693/694 bull call",
       "structure": "bull_call",
-      "status": "pending",
+      "status": "closing",
       "sleeve": "zerodte",
       "kind": "debit",
       "mode": "paper",
       "expiration": "2026-12-16",
       "dte": 0,
-      "credit": 0.43,
+      "credit": 0.24,
       "qty": 1,
       "shares": null,
-      "max_loss": 43.0,
-      "stop": -21.5,
-      "target": 21.5,
+      "max_loss": 24.0,
+      "stop": -12.0,
+      "target": 12.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
+      "pnl": 21.0,
       "distance_pct": null
     }
   ],
@@ -114,7 +114,7 @@
       "cap": 97.56,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 3.0,
+      "open_pnl": 2.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -201,8 +201,8 @@
       "risk_pct": 0.1,
       "cap": 48.78,
       "max_positions": 1,
-      "at_risk": 43.0,
-      "open_pnl": 0,
+      "at_risk": 24.0,
+      "open_pnl": 21.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -212,9 +212,9 @@
         "breakeven_win_rate": null,
         "profit_factor": null,
         "total": 0,
-        "slippage_avg": null,
-        "slippage_total": null,
-        "fills": 0
+        "slippage_avg": -19.0,
+        "slippage_total": -19.0,
+        "fills": 1
       },
       "realized": 0
     }
@@ -2492,7 +2492,7 @@
       {
         "ticker": "LIDR",
         "source": "Gapped up 100% at the open",
-        "last": 1.1785,
+        "last": 1.1609,
         "or_high": 1.24,
         "or_low": 1.0,
         "vwap": 1.12,
@@ -2501,7 +2501,7 @@
       {
         "ticker": "EXK",
         "source": "Gapped up 16% at the open",
-        "last": 7.645,
+        "last": 7.65,
         "or_high": 7.88,
         "or_low": 7.4,
         "vwap": 7.57,
@@ -2510,7 +2510,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.58,
+        "last": 9.57,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.58,
@@ -2519,7 +2519,7 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 4% at the open",
-        "last": 8.805,
+        "last": 8.82,
         "or_high": 9.23,
         "or_low": 8.61,
         "vwap": 8.88,
@@ -2537,7 +2537,7 @@
       {
         "ticker": "NXL",
         "source": "Gapped up 25% at the open",
-        "last": 1.7,
+        "last": 1.705,
         "or_high": 2.2,
         "or_low": 1.65,
         "vwap": 1.94,
@@ -2546,7 +2546,7 @@
       {
         "ticker": "GDHG",
         "source": "Gapped up 18% at the open",
-        "last": 1.2059,
+        "last": 1.2,
         "or_high": 1.51,
         "or_low": 1.36,
         "vwap": 1.35,
@@ -2555,7 +2555,7 @@
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 2.76,
+        "last": 2.7098,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.82,
@@ -2564,7 +2564,7 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.8382,
+        "last": 6.845,
         "or_high": 7.07,
         "or_low": 6.7182,
         "vwap": 6.86,
@@ -2573,18 +2573,18 @@
       {
         "ticker": "FLNC",
         "source": "Gapped up 6% at the open",
-        "last": 6.07,
+        "last": 6.03,
         "or_high": 5.86,
         "or_low": 5.48,
         "vwap": 5.82,
-        "note": "Already 4% past the break, not chasing"
+        "note": "Technicals 2 bullish pts, needs 3"
       }
     ],
     "watch_date": "2026-12-16"
   },
   "zerodte": {
     "notes": {
-      "SPY": "Ticket built",
+      "SPY": "Inside the 688.33 to 692.39 opening range or against VWAP/trend",
       "QQQ": "Inside the 630.62 to 636.32 opening range or against VWAP/trend"
     },
     "date": "2026-12-16"
@@ -2879,6 +2879,10 @@
       [
         "10:18",
         493.8
+      ],
+      [
+        "10:19",
+        513.8
       ]
     ]
   },
@@ -3173,6 +3177,10 @@
         [
           "10:18",
           3.0
+        ],
+        [
+          "10:19",
+          2.0
         ]
       ],
       "3": [
@@ -3462,6 +3470,10 @@
         ],
         [
           "10:18",
+          0.76
+        ],
+        [
+          "10:19",
           0.76
         ]
       ],
@@ -3753,6 +3765,16 @@
         [
           "10:18",
           2.25
+        ],
+        [
+          "10:19",
+          2.25
+        ]
+      ],
+      "5": [
+        [
+          "10:19",
+          21.0
         ]
       ]
     }
@@ -3766,9 +3788,9 @@
     "breakeven_win_rate": null,
     "profit_factor": null,
     "total": -12.21,
-    "slippage_avg": -1.64,
-    "slippage_total": -6.57,
-    "fills": 4
+    "slippage_avg": -5.11,
+    "slippage_total": -25.57,
+    "fills": 5
   },
   "closed": [
     {
@@ -3809,6 +3831,21 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T15:19:16+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close sent for SPY 693/694 bull call (target) at $0.45 credit"
+    },
+    {
+      "at": "2026-12-16T15:19:16+00:00",
+      "agent": "Risk and journal",
+      "text": "TARGET HIT on SPY 693/694 bull call: +$21. Close to lock it in."
+    },
+    {
+      "at": "2026-12-16T15:19:14+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill: SPY 693/694 bull call at $0.24"
+    },
     {
       "at": "2026-12-16T15:18:19+00:00",
       "agent": "Main agent",
@@ -3918,21 +3955,6 @@
       "at": "2026-12-15T15:45:29+00:00",
       "agent": "Risk and journal",
       "text": "Paper fill: UCAR x37 shares at $3.33"
-    },
-    {
-      "at": "2026-12-15T15:40:35+00:00",
-      "agent": "Scanner",
-      "text": "Live scan: 1 new setup(s)"
-    },
-    {
-      "at": "2026-12-15T15:40:35+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: UCAR stock (momentum stocks)"
-    },
-    {
-      "at": "2026-12-15T15:40:35+00:00",
-      "agent": "Main agent",
-      "text": "Paper buy placed: UCAR x37 shares at $3.37"
     }
   ]
 }
