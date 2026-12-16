@@ -322,22 +322,44 @@ class Desk:
         checks, alerts, open_pnl = self.monitor(act=True)
         out = notes + alerts
         if out:
-            self.tg.send("\n".join(out))
+            self.notify("\n".join(out))
         self.write_state(checks, [], [], slot="check")
 
     # ---------- Telegram replies ----------
+    def notify(self, text: str) -> None:
+        """Send to Telegram. If Telegram can't be reached, keep the message and send it next run,
+        so an alert is late at worst, never lost, and a network blip never stops the bot."""
+        pending = json.loads(self.j.get("tg_outbox") or "[]")
+        if not getattr(self, "_outbox_tried", False) and pending:
+            self._outbox_tried = True
+            text = "\n\n".join(["(Delayed, Telegram was unreachable)"] + pending + [text])
+            pending = []
+        try:
+            self.tg.send(text)
+            self.j.set("tg_outbox", "[]")
+        except Exception as e:
+            print(f"Telegram unreachable, message kept for the next run: {e}")
+            self.j.set("tg_outbox", json.dumps((pending + [text])[-20:]))
+
     def handle_messages(self) -> None:
         if not self.tg.enabled:
             return
+        pending = json.loads(self.j.get("tg_outbox") or "[]")
+        if pending:
+            self.notify("Catching up.")
         offset = self.j.get("tg_offset")
-        texts, nxt = self.tg.my_messages(int(offset) if offset else None)
+        try:
+            texts, nxt = self.tg.my_messages(int(offset) if offset else None)
+        except Exception as e:
+            print(f"Couldn't read Telegram this run, will try again next minute: {e}")
+            return
         if nxt is not None:
             self.j.set("tg_offset", str(nxt))
         for text in texts:
             try:
-                self.tg.send(self.respond(parse(text)))
+                self.notify(self.respond(parse(text)))
             except Exception as e:
-                self.tg.send(f"Couldn't handle \"{text}\": {e}")
+                self.notify(f"Couldn't handle \"{text}\": {e}")
 
     def respond(self, cmd: dict) -> str:
         k = cmd["cmd"]
@@ -463,7 +485,7 @@ class Desk:
                 out.append(f"{label}: {p.label()} {word}, bid {bid:.2f}. To act now, sell with a limit order "
                            f"set to extended hours (stop orders don't fire outside 9:30 to 4:00).")
         if out:
-            self.tg.send("\n".join(out))
+            self.notify("\n".join(out))
         checks, _, open_pnl = self.monitor(act=False)
         self.j.snapshot_equity(open_pnl)
         self.write_state(checks, [], [], slot="check")
@@ -522,7 +544,7 @@ class Desk:
         acted, notes = self.act_on(tickets, now)
         out += notes
         if out:
-            self.tg.send(f"Live scan · {now:%I:%M %p}\n\n" + "\n\n".join(out))
+            self.notify(f"Live scan · {now:%I:%M %p}\n\n" + "\n\n".join(out))
         counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
         print(f"Live scan: {len(candidates)} tickers, {counts['ready']} credit-ready, {len(tickets)} tickets, "
               f"{acted} new")
@@ -553,7 +575,7 @@ class Desk:
         acted, notes = self.act_on(tickets, now)
         out += notes
         if out:
-            self.tg.send(f"Check · {now:%I:%M %p}\n\n" + "\n\n".join(out))
+            self.notify(f"Check · {now:%I:%M %p}\n\n" + "\n\n".join(out))
         print(f"Fast check: {len(checks)} positions, {len(mtix)} breakout(s), {len(ztix)} 0DTE, {acted} new")
         self.write_state(checks, [], [], slot="fast", open_pnl_now=open_pnl)
 
@@ -620,7 +642,7 @@ class Desk:
             if market_open:
                 alerts += self.paper_entries()
             if alerts:
-                self.tg.send("Lunch check\n\n" + "\n".join(alerts))
+                self.notify("Lunch check\n\n" + "\n".join(alerts))
             else:
                 print("Lunch check: nothing hit, no alert sent.")
             self.j.event("Risk and journal", "Lunch check: " + (f"{len(alerts)} update(s) sent" if alerts
@@ -710,7 +732,7 @@ class Desk:
         note = writer.summarize(report, self.sec.anthropic_api_key, self.sec.anthropic_model)
         footer = ("Paper mode: the bot trades your Tradier sandbox. Real money stays manual."
                   if self.paper else "Analysis only, not financial advice. You place every order.")
-        self.tg.send((note + "\n\n" if note else "") + report + "\n\n" + footer)
+        self.notify((note + "\n\n" if note else "") + report + "\n\n" + footer)
         self.j.event("Telegram", f"{'Pre-market brief' if slot == 'premarket' else 'After-close review'} sent")
         self.write_state(checks, candidates, tickets, slot=slot, momentum_rows=mrows)
 

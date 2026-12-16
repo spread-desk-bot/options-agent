@@ -5,6 +5,7 @@ Only messages from TELEGRAM_CHAT_ID are acted on. Anyone else is ignored.
 from __future__ import annotations
 
 import re
+import time
 
 import requests
 
@@ -21,9 +22,20 @@ class Telegram:
         return bool(self.token and self.chat_id)
 
     def _call(self, method: str, **data) -> dict:
-        r = requests.post(API.format(token=self.token, method=method), json=data, timeout=20)
-        r.raise_for_status()
-        return r.json()
+        """Retries dropped connections and Telegram hiccups (5xx, 429) a few times before giving up."""
+        for attempt in range(4):
+            try:
+                r = requests.post(API.format(token=self.token, method=method), json=data, timeout=20)
+                if r.status_code == 429 or r.status_code >= 500:
+                    raise requests.HTTPError(f"Telegram {r.status_code}", response=r)
+                r.raise_for_status()
+                return r.json()
+            except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as e:
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                if attempt == 3 or (code is not None and 400 <= code < 500 and code != 429):
+                    raise
+                time.sleep(2 * (attempt + 1))
+        return {}
 
     def send(self, text: str) -> None:
         if not self.enabled:

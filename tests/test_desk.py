@@ -317,3 +317,30 @@ def test_fast_check_is_quiet_and_builds_the_intraday_series(journal, monkeypatch
     st = json.load(open(tmp_path / "state.json"))
     assert sent == [] and st["equity_intraday"]["points"]
     assert not (tmp_path / ".commit").exists()  # nothing happened, so no journal commit
+
+
+def test_telegram_outage_never_stops_the_bot_and_messages_wait(journal):
+    import agent.main as m
+    sent, down = [], {"v": True}
+
+    class TG:
+        enabled = True
+        def send(self, text):
+            if down["v"]:
+                raise ConnectionError("Connection reset by peer")
+            sent.append(text)
+        def my_messages(self, offset):
+            if down["v"]:
+                raise ConnectionError("Connection reset by peer")
+            return [], offset
+
+    desk = object.__new__(m.Desk)
+    desk.j, desk.tg = journal, TG()
+    desk.notify("TARGET HIT on SPY")
+    desk.handle_messages()           # no exception
+    assert sent == []
+    down["v"] = False
+    desk2 = object.__new__(m.Desk)
+    desk2.j, desk2.tg = journal, TG()
+    desk2.handle_messages()
+    assert sent and "TARGET HIT on SPY" in sent[0] and "Delayed" in sent[0]
