@@ -27,6 +27,24 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid #161F2B;vertical-align:middl
 .tbl{overflow-x:auto}
 .chip{font:600 11px 'JetBrains Mono',monospace;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .empty{color:var(--mute);font-size:13px;padding:8px 0}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 12px}
+.seg{display:inline-flex;background:#0C121B;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;font:500 12px 'JetBrains Mono',monospace;color:var(--mute);padding:5px 11px;border-radius:7px}
+.seg button[aria-pressed="true"]{background:#1A2433;color:var(--ink)}
+.seg button:hover{color:var(--ink)}.seg button:focus-visible,.lnk:focus-visible,.chartWrap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lnk{all:unset;cursor:pointer;font:500 12px 'JetBrains Mono',monospace;color:var(--blue)}
+.chartWrap{position:relative;outline:none}
+.chartWrap svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#0C121B;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;min-width:140px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5}
+.tip .t{color:var(--mute);font:500 11px 'JetBrains Mono',monospace;margin-bottom:4px}
+.tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .r b{font:600 13px 'JetBrains Mono',monospace}.tip .r span{color:var(--mute)}
+.tip .k{display:inline-block;width:12px;height:2px;border-radius:1px;margin-right:6px;vertical-align:middle}
+.hero{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hero .v{font:600 30px 'JetBrains Mono',monospace}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:14px;height:2px;border-radius:1px;margin-right:6px;vertical-align:middle}
+.live{display:inline-flex;align-items:center;gap:6px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.55)}70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+.paused .live:before{animation:none}
 /* scene */
 .scene{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 50% 60% at 50% 45%,#13243A 0%,#0B111A 60%,#080C12 100%);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
 .floor{position:absolute;left:-20%;right:-20%;bottom:-10px;height:260px;background-image:linear-gradient(rgba(92,200,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(92,200,255,.16) 1px,transparent 1px);background-size:46px 46px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
@@ -183,9 +201,17 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid #161F2B;vertical-align:middl
 </section>
 
 <div class="row">
-  <section class="card grow2" aria-label="Equity vs pace">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Equity vs pace to $1,000</h2><span id="paceNote" class="mono" style="font-size:12px;color:var(--mute)"></span></div>
-    <div id="chart"></div>
+  <section class="card grow2" aria-label="Performance">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="margin-bottom:6px">Performance</h2><span id="paceNote" class="mono" style="font-size:12px;color:var(--mute)"></span></div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Time range" id="rangeSeg"><button data-r="today">Today</button><button data-r="1w">1W</button><button data-r="1m">1M</button><button data-r="all">All</button></div>
+      <div class="seg" role="group" aria-label="What to chart" id="viewSeg"><button data-v="account">Account</button><button data-v="strategy">By strategy</button></div>
+      <button class="lnk" id="tblBtn" aria-expanded="false">Show table</button>
+    </div>
+    <div id="perfHero" class="hero"></div>
+    <div id="chart" class="chartWrap" tabindex="0" aria-label="Chart. Use the left and right arrow keys to read values."></div>
+    <div id="chartLegend" class="legend"></div>
+    <div id="chartTable" class="tbl" hidden style="margin-top:10px;max-height:260px;overflow:auto"></div>
   </section>
   <section class="card grow1" aria-label="Risk">
     <h2>Risk on the line</h2>
@@ -224,11 +250,11 @@ const signed = (x, d = 0) => x == null ? "n/a" : (x >= 0 ? "+$" : "-$") + Math.a
 const time = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit", timeZone:"America/New_York"}); };
 let S = null, step = 0, paused = false;
 const SLV = {
-  credit: {label: "Credit spreads", color: "#5CC8FF", rules: "<b>Sells premium when IV is high.</b> Bull puts in uptrends, bear calls in downtrends, iron condors when it's flat and IV rank is 50+. Short strike at 0.20 to 0.30 delta, beyond the nearest weekly support or resistance and at least 0.6x the expected move away. Credit at least 25% of the width. Exits: take profit at 50% of the credit; stop when down 1x the credit (the spread costs twice what we collected) or 50% of max loss, whichever comes first; out by 21 DTE. That needs about a 67% win rate to break even."},
-  debit: {label: "Debit spreads and butterflies", color: "#F5C451", rules: "<b>Buys defined-risk premium when IV is cheap.</b> Bull call or bear put debit spreads when a trend has 1.5x+ normal volume and IV rank is under 50; the debit can be at most half the width. Call butterflies when it's sideways with IV rank 30+, debit at most 30% of the wing. Exits: stop at -50% of the debit; target 50% of max profit (spreads) or +50% (butterflies); out by 21 or 7 DTE. Risk 15% per trade, up to 2 at once."},
-  options: {label: "Calls and puts", color: "#FF8FC2", rules: "<b>Cheap directional bets with a hard cap.</b> Calls in uptrends, puts in downtrends, only with 1.5x+ normal volume and IV rank under 50. Strike at 0.30 to 0.45 delta. The option price is capped by the 10% risk limit (about $0.50 at a $500 account). Exits: stop at half the premium, target a double, out by 14 DTE."},
-  momentum: {label: "Momentum stocks", color: "#9AE6B4", rules: "<b>Catch the move early, not after it.</b> At 8:30 the bot builds a watchlist: yesterday's strongest closers plus today's pre-market gappers ($1 to $10, real volume, tight bid/ask, no earnings). From 9:30 to 10:00 it marks each name's opening range. After 10:00 it buys only a clean break above that range high, above VWAP, with volume running hot and the price no more than 3% past the break. Stop under the opening range low (4% to 10% risk), a resting stop order at the broker, a 2R target and a one-week limit. Risk 5% per trade, position capped at 25% of the account."},
-  zerodte: {label: "0DTE", color: "#C3A6FF", rules: "<b>Same-day SPY and QQQ debit spreads, small and defined.</b> Only from 10:00 AM to 1:30 PM, only after SPY or QQQ breaks its 30-minute opening range in the direction of VWAP and the daily trend. Buys a $1-wide debit spread near the money expiring today, paying at most 60% of the width. Risk 10% of the account (one $1-wide spread at about $500), one trade at a time. Exits: +50% of the debit, -50% of the debit, or flat by 3:30 PM no matter what. Paper only until the scorecard shows an edge."},
+  credit: {label: "Credit spreads", color: "#009fdc", rules: "<b>Sells premium when IV is high.</b> Bull puts in uptrends, bear calls in downtrends, iron condors when it's flat and IV rank is 50+. Short strike at 0.20 to 0.30 delta, beyond the nearest weekly support or resistance and at least 0.6x the expected move away. Credit at least 25% of the width. Exits: take profit at 50% of the credit; stop when down 1x the credit (the spread costs twice what we collected) or 50% of max loss, whichever comes first; out by 21 DTE. That needs about a 67% win rate to break even."},
+  debit: {label: "Debit spreads and butterflies", color: "#c48e00", rules: "<b>Buys defined-risk premium when IV is cheap.</b> Bull call or bear put debit spreads when a trend has 1.5x+ normal volume and IV rank is under 50; the debit can be at most half the width. Call butterflies when it's sideways with IV rank 30+, debit at most 30% of the wing. Exits: stop at -50% of the debit; target 50% of max profit (spreads) or +50% (butterflies); out by 21 or 7 DTE. Risk 15% per trade, up to 2 at once."},
+  options: {label: "Calls and puts", color: "#b7447e", rules: "<b>Cheap directional bets with a hard cap.</b> Calls in uptrends, puts in downtrends, only with 1.5x+ normal volume and IV rank under 50. Strike at 0.30 to 0.45 delta. The option price is capped by the 10% risk limit (about $0.50 at a $500 account). Exits: stop at half the premium, target a double, out by 14 DTE."},
+  momentum: {label: "Momentum stocks", color: "#5bb47d", rules: "<b>Catch the move early, not after it.</b> At 8:30 the bot builds a watchlist: yesterday's strongest closers plus today's pre-market gappers ($1 to $10, real volume, tight bid/ask, no earnings). From 9:30 to 10:00 it marks each name's opening range. After 10:00 it buys only a clean break above that range high, above VWAP, with volume running hot and the price no more than 3% past the break. Stop under the opening range low (4% to 10% risk), a resting stop order at the broker, a 2R target and a one-week limit. Risk 5% per trade, position capped at 25% of the account."},
+  zerodte: {label: "0DTE", color: "#8c69cb", rules: "<b>Same-day SPY and QQQ debit spreads, small and defined.</b> Only from 10:00 AM to 1:30 PM, only after SPY or QQQ breaks its 30-minute opening range in the direction of VWAP and the daily trend. Buys a $1-wide debit spread near the money expiring today, paying at most 60% of the width. Risk 10% of the account (one $1-wide spread at about $500), one trade at a time. Exits: +50% of the debit, -50% of the debit, or flat by 3:30 PM no matter what. Paper only until the scorecard shows an edge."},
 };
 const NAMES = {bull_put: "bull put", bear_call: "bear call", iron_condor: "iron condor", bull_call: "bull call debit", bear_put: "bear put debit", butterfly: "call butterfly", long_call: "call", long_put: "put", stock: "momentum stock"};
 const pxOf = (t) => t.price ?? t.credit_mid;
@@ -272,25 +298,160 @@ function kpis(s) {
   $("paceNote").textContent = `pace today ${money(pace)}`;
 }
 
+// ---------- Performance chart: ranges, account vs strategy, crosshair tooltip, keyboard, table ----------
+let RANGE = "today", VIEW = "account", SHOW_TABLE = false, HOVER = null;
+try { RANGE = localStorage.getItem("perfRange") || RANGE; VIEW = localStorage.getItem("perfView") || VIEW; } catch (e) {}
+const RANGE_DAYS = {"1w": 7, "1m": 31, "all": 100000};
+const etDate = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+const hm = (m) => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? "AM" : "PM"}`; };
+const dayLabel = (ms) => new Date(ms).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+
+function perfData(s) {
+  const st = s.settings || {}, start = st.starting_capital || 500, goal = st.goal_days || 182;
+  const t0 = Date.parse((st.start_date || etDate()) + "T00:00:00Z");
+  const paceAt = (ms) => start * Math.pow(2, Math.max(0, (ms - t0) / 864e5) / goal);
+  const intraday = (s.equity_intraday && s.equity_intraday.date === etDate()) ? s.equity_intraday.points : [];
+  const today = etDate(), todayMs = Date.parse(today + "T00:00:00Z");
+  if (VIEW === "account") {
+    if (RANGE === "today") {
+      const pts = intraday.map(([t, v]) => { const [h, m] = t.split(":").map(Number); const x = h * 60 + m; return {x, v, label: hm(x)}; });
+      return {kind: "time", xfmt: hm, series: [{name: "Account", color: "#5CC8FF", pts}],
+              ref: pts.length ? {v: pts[0].v, label: "start of day"} : null, fmt: (v) => money(v, 2)};
+    }
+    const from = todayMs - RANGE_DAYS[RANGE] * 864e5;
+    const rows = (s.equity_curve || []).filter((r) => r.date !== today).map((r) => ({x: Date.parse(r.date + "T00:00:00Z"), v: r.equity}));
+    rows.push({x: todayMs, v: s.equity});
+    const pts = rows.filter((p) => p.x >= from).map((p) => ({...p, label: dayLabel(p.x)}));
+    const pace = pts.map((p) => ({x: p.x, v: Math.round(paceAt(p.x) * 100) / 100, label: p.label}));
+    return {kind: "day", xfmt: dayLabel, series: [{name: "Account", color: "#5CC8FF", pts}, {name: "Pace to double in 6 months", color: "#94A3B3", dash: true, pts: pace}], fmt: (v) => money(v, 2)};
+  }
+  // By strategy: cumulative realized P&L per strategy over the range.
+  const off = (new Date().toLocaleString("en-US", {timeZone: "America/New_York", timeZoneName: "shortOffset"}).match(/GMT([+-]\d+)/) || [0, -5])[1];
+  const openMs = todayMs + (9.5 - Number(off)) * 36e5;  // 9:30 AM Eastern, in UTC milliseconds
+  const from = RANGE === "today" ? openMs : todayMs - RANGE_DAYS[RANGE] * 864e5;
+  const closed = (s.closed || []).filter((c) => c.realized != null && c.closed_at).map((c) => ({...c, ms: Date.parse(c.closed_at)}))
+    .filter((c) => c.ms >= from).sort((a, b) => a.ms - b.ms);
+  const keys = Object.keys(SLV).filter((k) => closed.some((c) => (c.sleeve || "credit") === k));
+  const xs = [from, ...closed.map((c) => c.ms), Math.max(Date.now(), closed.length ? closed.at(-1).ms : from)];
+  const lab = (ms) => RANGE === "today" ? new Date(ms).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/New_York"}) : new Date(ms).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"});
+  const series = keys.map((k) => {
+    let run = 0; const pts = [];
+    for (const x of xs) {
+      for (const c of closed) if (c.ms === x && (c.sleeve || "credit") === k) run += c.realized;
+      pts.push({x, v: Math.round(run * 100) / 100, label: lab(x)});
+    }
+    return {name: SLV[k].label, color: SLV[k].color, pts, step: true};
+  });
+  return {kind: "ms", xfmt: lab, series, ref: {v: 0, label: "break-even"}, fmt: (v) => signed(v, 2)};
+}
+
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= step0) || mag * 10;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Math.round(v * 100) / 100);
+  return out;
+}
+
 function chart(s) {
-  const pts = (s.equity_curve || []).map((r) => ({d: new Date(r.date), v: r.equity}));
-  const st = s.settings || {}, start = st.starting_capital || 500;
-  if (pts.length < 2) { $("chart").innerHTML = `<div class="empty">The curve starts drawing after a couple of trading days of snapshots.</div>`; return; }
-  const t0 = new Date(st.start_date || pts[0].d), span = Math.max(14, (pts.at(-1).d - t0) / 864e5 + 3);
-  const paceAt = (days) => start * Math.pow(2, days / (st.goal_days || 182));
-  const vals = pts.map((p) => p.v).concat([paceAt(span), start]);
-  const lo = Math.min(...vals) * 0.98, hi = Math.max(...vals) * 1.02;
-  const X = (days) => 50 + days / span * 520, Y = (v) => 190 - (v - lo) / (hi - lo) * 170;
-  const line = pts.map((p) => `${X((p.d - t0) / 864e5).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
-  const pace = Array.from({length: 11}, (_, i) => `${X(span * i / 10).toFixed(1)},${Y(paceAt(span * i / 10)).toFixed(1)}`).join(" ");
-  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<line x1="50" x2="570" y1="${Y(v)}" y2="${Y(v)}" stroke="#1E2836"/><text x="0" y="${Y(v) + 3}" fill="#94A3B3" font-family="JetBrains Mono" font-size="10">$${v.toFixed(0)}</text>`).join("");
-  const last = pts.at(-1);
-  $("chart").innerHTML = `<svg viewBox="0 0 600 215" style="width:100%;height:auto" role="img" aria-label="Account equity compared with the pace line">${ticks}
-    <polyline points="${pace}" fill="none" stroke="#94A3B3" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <polyline class="draw" points="${line}" fill="none" stroke="#5CC8FF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${X((last.d - t0) / 864e5)}" cy="${Y(last.v)}" r="4.5" fill="#5CC8FF"/>
-    <text x="${X((last.d - t0) / 864e5) + 8}" y="${Y(last.v) - 6}" fill="#E6EDF3" font-family="JetBrains Mono" font-size="12" font-weight="600">$${last.v.toFixed(0)}</text></svg>
-    <div class="mono" style="display:flex;gap:16px;font-size:11px;color:var(--mute)"><span><span style="color:var(--blue)">━</span> account</span><span>┅ pace to double in 6 months</span></div>`;
+  const d = perfData(s), el = $("chart");
+  document.querySelectorAll("#rangeSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === RANGE)));
+  document.querySelectorAll("#viewSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === VIEW)));
+  const live = d.series.filter((x) => x.pts.length);
+  // Hero number for the range
+  const main = live[0];
+  if (VIEW === "account" && main && main.pts.length) {
+    const first = main.pts[0].v, last = main.pts.at(-1).v, ch = last - first;
+    $("perfHero").innerHTML = `<span class="v">${money(last, 2)}</span><span class="mono" style="color:${ch >= 0 ? "#3ecf8e" : "var(--orange)"}">${signed(ch, 2)} (${first ? (ch / first * 100).toFixed(2) : "0.00"}%)</span><span style="color:var(--mute);font-size:12px">${RANGE === "today" ? "today" : "over this range"} · <span class="live">updates every minute</span></span>`;
+  } else if (VIEW === "strategy") {
+    const tot = live.reduce((a, x) => a + (x.pts.at(-1) || {v: 0}).v, 0);
+    $("perfHero").innerHTML = `<span class="v">${signed(tot, 2)}</span><span style="color:var(--mute);font-size:12px">realized ${RANGE === "today" ? "today" : "over this range"}, all strategies</span>`;
+  } else $("perfHero").innerHTML = "";
+  const npts = Math.max(0, ...live.map((x) => x.pts.length));
+  if (!live.length || npts < 2) {
+    el.innerHTML = `<div class="empty">${VIEW === "strategy" ? "No closed trades in this range yet. Lines appear as trades close." :
+      RANGE === "today" ? "Today's line starts with the first check of the day and adds a point every minute." :
+      "Not enough days in this range yet. Try All."}</div>`;
+    $("chartLegend").innerHTML = ""; $("chartTable").hidden = true; return;
+  }
+  const W = 640, H = 240, L = 58, R = VIEW === "strategy" ? 128 : 84, T = 12, B = 26;
+  const all = live.flatMap((x) => x.pts.map((p) => p.v)).concat(d.ref ? [d.ref.v] : []);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = Math.max((hi - lo) * 0.12, VIEW === "account" ? 1 : 2); lo -= pad; hi += pad;
+  const xs = [...new Set(live.flatMap((x) => x.pts.map((p) => p.x)))].sort((a, b) => a - b);
+  const x0 = xs[0], x1 = xs.at(-1) === x0 ? x0 + 1 : xs.at(-1);
+  const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = niceTicks(lo, hi).map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#1E2836"/><text x="${L - 8}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" fill="#94A3B3" font-family="JetBrains Mono" font-size="10.5">${esc(d.fmt(v).replace(/\.00$/, ""))}</text>`).join("");
+  const labOf = (x) => d.xfmt(x);
+  const nT = d.kind === "day" ? Math.min(4, xs.length) : 4;
+  const xl = Array.from({length: nT}, (_, i) => x0 + (x1 - x0) * i / Math.max(1, nT - 1));
+  const xt = xl.map((x, i) => `<text x="${X(x).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === xl.length - 1 ? "end" : "middle"}" fill="#94A3B3" font-family="JetBrains Mono" font-size="10.5">${esc(labOf(d.kind === "time" ? Math.round(x) : x))}</text>`).join("");
+  const ref = d.ref ? `<line x1="${L}" x2="${W - R}" y1="${Y(d.ref.v).toFixed(1)}" y2="${Y(d.ref.v).toFixed(1)}" stroke="#5B6B7E" stroke-dasharray="2 4"/><text x="${L + 6}" y="${(Y(d.ref.v) - 5).toFixed(1)}" fill="#94A3B3" font-family="Inter" font-size="10.5">${esc(d.ref.label)}</text>` : "";
+  const path = (sr) => sr.pts.map((p, i) => { const px = X(p.x).toFixed(1), py = Y(p.v).toFixed(1);
+    if (i === 0) return `M${px},${py}`; return sr.step ? `H${px}V${py}` : `L${px},${py}`; }).join("");
+  const area = VIEW === "account" && RANGE === "today" ? `<path d="${path(live[0])}V${H - B}H${X(live[0].pts[0].x).toFixed(1)}Z" fill="url(#eqFill)"/>` : "";
+  const lines = live.map((sr) => `<path d="${path(sr)}" fill="none" stroke="${sr.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${sr.dash ? ' stroke-dasharray="5 5" opacity=".8"' : ""}/>`).join("");
+  // Direct labels at line ends (spaced apart so they never collide)
+  const ends = live.filter((sr) => !sr.dash).map((sr) => ({sr, y: Y(sr.pts.at(-1).v)})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  const endLabels = ends.map(({sr, y}) => { const p = sr.pts.at(-1);
+    return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" fill="${sr.color}" stroke="#111823" stroke-width="2"/><text x="${W - R + 8}" y="${(y + 4).toFixed(1)}" fill="#E6EDF3" font-family="JetBrains Mono" font-size="11" font-weight="600">${esc(d.fmt(p.v))}${VIEW === "strategy" ? `<tspan fill="#94A3B3" font-weight="400" font-family="Inter"> ${esc(sr.name.split(" ")[0])}</tspan>` : ""}</text>`; }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(VIEW === "account" ? "Account value" : "Realized P&L by strategy")}">
+    <defs><linearGradient id="eqFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5CC8FF" stop-opacity=".22"/><stop offset="1" stop-color="#5CC8FF" stop-opacity="0"/></linearGradient></defs>
+    ${ticks}${xt}${ref}${area}${lines}${endLabels}
+    <g id="xh" style="display:none"><line id="xhl" y1="${T}" y2="${H - B}" stroke="#94A3B3" stroke-width="1"/>${live.map((sr, i) => `<circle id="xhd${i}" r="4.5" fill="${sr.color}" stroke="#111823" stroke-width="2"/>`).join("")}</g>
+    <rect id="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg><div id="chartTip" class="tip" hidden></div>`;
+  // Legend: only when there are 2+ series
+  $("chartLegend").innerHTML = live.length > 1 ? live.map((sr) => `<span><i style="background:${sr.color}${sr.dash ? ";background:repeating-linear-gradient(90deg," + sr.color + " 0 4px,transparent 4px 7px)" : ""}"></i>${esc(sr.name)}</span>`).join("") : "";
+  const svg = el.querySelector("svg"), tip = $("chartTip");
+  const valAt = (sr, x) => { let v = null; for (const p of sr.pts) { if (p.x <= x) v = p.v; else break; } return v; };
+  const show = (idx) => {
+    if (idx == null) { svg.querySelector("#xh").style.display = "none"; tip.hidden = true; HOVER = null; return; }
+    HOVER = idx; const x = xs[idx];
+    svg.querySelector("#xh").style.display = "";
+    const xl2 = svg.querySelector("#xhl"); xl2.setAttribute("x1", X(x)); xl2.setAttribute("x2", X(x));
+    live.forEach((sr, i) => { const v = valAt(sr, x), c = svg.querySelector("#xhd" + i);
+      if (v == null) c.style.display = "none"; else { c.style.display = ""; c.setAttribute("cx", X(x)); c.setAttribute("cy", Y(v)); } });
+    tip.textContent = "";
+    const t = document.createElement("div"); t.className = "t"; t.textContent = labOf(x); tip.appendChild(t);
+    live.forEach((sr) => { const v = valAt(sr, x); if (v == null) return;
+      const r = document.createElement("div"); r.className = "r";
+      const nm = document.createElement("span"); const k = document.createElement("i"); k.className = "k"; k.style.background = sr.color; nm.appendChild(k); nm.appendChild(document.createTextNode(sr.name));
+      const b = document.createElement("b"); b.textContent = d.fmt(v); r.appendChild(b); r.appendChild(nm); tip.appendChild(r); });
+    if (VIEW === "account" && live[0].pts.length) { const v = valAt(live[0], x), base = live[0].pts[0].v;
+      if (v != null) { const r = document.createElement("div"); r.className = "r"; const sp = document.createElement("span"); sp.textContent = "change in range";
+        const b = document.createElement("b"); b.textContent = signed(v - base, 2); b.style.color = v - base >= 0 ? "#3ecf8e" : "#FFA14A"; r.appendChild(b); r.appendChild(sp); tip.appendChild(r); } }
+    tip.hidden = false;
+    const box = svg.getBoundingClientRect(), sc = box.width / W, px = X(x) * sc;
+    tip.style.left = Math.min(Math.max(0, px + 14), box.width - tip.offsetWidth - 4) + "px";
+    tip.style.top = "8px";
+  };
+  const nearest = (clientX) => { const box = svg.getBoundingClientRect(), vx = (clientX - box.left) / box.width * W;
+    let best = 0, bd = Infinity; xs.forEach((x, i) => { const dd = Math.abs(X(x) - vx); if (dd < bd) { bd = dd; best = i; } }); return best; };
+  svg.addEventListener("pointermove", (e) => show(nearest(e.clientX)));
+  svg.addEventListener("pointerleave", () => show(null));
+  el.onkeydown = (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault();
+      const i = HOVER == null ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, HOVER + (e.key === "ArrowRight" ? 1 : -1))); show(i); }
+    if (e.key === "Escape") show(null); };
+  el.onblur = () => show(null);
+  // Table view (every value reachable without hovering)
+  const tb = $("chartTable"); tb.hidden = !SHOW_TABLE;
+  if (SHOW_TABLE) {
+    const rowsX = xs.slice(-120).reverse();
+    tb.innerHTML = `<table><thead><tr><th>${RANGE === "today" && VIEW === "account" ? "Time" : "When"}</th>${live.map((sr) => `<th>${esc(sr.name)}</th>`).join("")}</tr></thead><tbody>${rowsX.map((x) => `<tr><td class="mono">${esc(labOf(x))}</td>${live.map((sr) => `<td class="mono">${esc(valAt(sr, x) == null ? "" : d.fmt(valAt(sr, x)))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+}
+
+document.querySelectorAll("#rangeSeg button").forEach((b) => b.addEventListener("click", () => { RANGE = b.dataset.r; try { localStorage.setItem("perfRange", RANGE); } catch (e) {} if (S) chart(S); }));
+document.querySelectorAll("#viewSeg button").forEach((b) => b.addEventListener("click", () => { VIEW = b.dataset.v; try { localStorage.setItem("perfView", VIEW); } catch (e) {} if (S) chart(S); }));
+$("tblBtn").addEventListener("click", () => { SHOW_TABLE = !SHOW_TABLE; $("tblBtn").textContent = SHOW_TABLE ? "Hide table" : "Show table"; $("tblBtn").setAttribute("aria-expanded", String(SHOW_TABLE)); if (S) chart(S); });
+
+function spark(p) {
+  const arr = ((S && S.pnl_history && S.pnl_history.series) || {})[String(p.id)] || [];
+  if (arr.length < 2) return "";
+  const vs = arr.map((a) => a[1]), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), w = 120, h = 26;
+  const X = (i) => i / (arr.length - 1) * w, Y = (v) => h - 2 - (v - lo) / ((hi - lo) || 1) * (h - 4);
+  const col = vs.at(-1) >= 0 ? "#5CC8FF" : "#FFA14A";
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block;margin-top:4px" role="img" aria-label="${esc(p.ticker)} P&L today, from ${esc(signed(vs[0], 2))} to ${esc(signed(vs.at(-1), 2))}"><title>${esc(p.ticker)} today: ${esc(signed(Math.min(...vs), 2))} low, ${esc(signed(Math.max(...vs), 2))} high, now ${esc(signed(vs.at(-1), 2))}</title><line x1="0" x2="${w}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#2A3646" stroke-dasharray="2 3"/><polyline points="${arr.map((a, i) => `${X(i).toFixed(1)},${Y(a[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
 
 function risk(s) {
@@ -312,7 +473,7 @@ function posBar(p) {
   const col = (p.pnl || 0) >= 0 ? "var(--blue)" : "var(--orange)";
   return `<div style="margin-bottom:10px"><div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><b>${esc(p.ticker)}</b><span style="color:${col}">${signed(p.pnl)}</span></div>
     <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#4A2E1A,#1A2330 60%,#173447);position:relative;margin-top:6px"><div style="position:absolute;left:calc(${pos}% - 5px);top:-4px;width:10px;height:14px;border-radius:3px;background:${col}"></div></div>
-    <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:3px"><span>stop ${signed(p.stop)}</span><span>target ${signed(p.target)}</span></div></div>`;
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:3px"><span>stop ${signed(p.stop)}</span><span>target ${signed(p.target)}</span></div>${spark(p)}</div>`;
 }
 
 function positions(s) {
@@ -491,15 +652,35 @@ function render(s) {
   if (step === 0) tick();
 }
 
+// The bot publishes its newest state to the "live" branch every minute. Read it straight from
+// GitHub (the browser revalidates with ETags, and unchanged answers don't count toward GitHub's
+// hourly limit); if that's unavailable, fall back to the copy published with the page.
+const OWNER = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "spread-desk-bot";
+const REPO = (location.pathname.split("/").filter(Boolean)[0]) || "options-desk-site";
+let apiPausedUntil = 0;
+async function fetchState() {
+  if (Date.now() > apiPausedUntil) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/state.json?ref=live`,
+                            {headers: {Accept: "application/vnd.github.raw+json"}, cache: "no-cache"});
+      if (r.ok) return await r.json();
+      if (r.status === 403 || r.status === 429) apiPausedUntil = Date.now() + 10 * 60e3;
+    } catch (e) { /* fall through */ }
+  }
+  const r = await fetch("state.json?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
 async function load() {
+  if (document.visibilityState === "hidden") return;
   try {
-    const r = await fetch("state.json?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) throw new Error(r.status);
-    render(await r.json());
+    const st = await fetchState();
+    if (!S || st.updated !== S.updated || st.equity !== S.equity) render(st);
   } catch (e) {
     $("updated").textContent = "COULDN'T LOAD THE LATEST DATA. RETRYING…";
   }
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
 
 $("pauseBtn").addEventListener("click", () => {
   paused = !paused;
@@ -509,7 +690,7 @@ $("pauseBtn").addEventListener("click", () => {
 window.addEventListener("hashchange", renderTabs);
 renderTabs();
 load();
-setInterval(load, 60000);
+setInterval(load, 65000);
 setInterval(tick, 3200);
 </script>
 </body>
