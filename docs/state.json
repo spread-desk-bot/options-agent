@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T10:25-05:00",
-  "slot": "scan",
+  "updated": "2026-12-16T10:29-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,9 +14,9 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 489.79,
-  "open_pnl": -8.61,
-  "equity": 481.18,
-  "at_risk": 113.82,
+  "open_pnl": -9.11,
+  "equity": 480.68,
+  "at_risk": 103.18,
   "positions": [
     {
       "id": 1,
@@ -37,8 +37,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 2.5,
-      "distance_pct": 6.9
+      "pnl": 2.0,
+      "distance_pct": 6.8
     },
     {
       "id": 3,
@@ -54,11 +54,11 @@
       "credit": 1.6,
       "qty": 76,
       "shares": 76,
-      "max_loss": 22.8,
-      "stop": -22.8,
-      "target": 10.64,
-      "stop_price": 1.3,
-      "target_price": 1.74,
+      "max_loss": 12.16,
+      "stop": -12.16,
+      "target": 24.32,
+      "stop_price": 1.44,
+      "target_price": 1.92,
       "pnl": -9.88,
       "distance_pct": null
     },
@@ -92,7 +92,7 @@
       "cap": 97.96,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 2.5,
+      "open_pnl": 2.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -160,7 +160,7 @@
       "risk_pct": 0.05,
       "cap": 24.49,
       "max_positions": 2,
-      "at_risk": 31.82,
+      "at_risk": 21.18,
       "open_pnl": -11.11,
       "stats": {
         "trades": 0,
@@ -2499,7 +2499,7 @@
       {
         "ticker": "LIDR",
         "source": "Gapped up 100% at the open",
-        "last": 1.135,
+        "last": 1.1301,
         "or_high": 1.24,
         "or_low": 1.0,
         "vwap": 1.12,
@@ -2508,7 +2508,7 @@
       {
         "ticker": "EXK",
         "source": "Gapped up 16% at the open",
-        "last": 7.605,
+        "last": 7.565,
         "or_high": 7.88,
         "or_low": 7.4,
         "vwap": 7.58,
@@ -2517,7 +2517,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.52,
+        "last": 9.53,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.58,
@@ -2526,16 +2526,16 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 4% at the open",
-        "last": 8.6999,
+        "last": 8.7167,
         "or_high": 9.23,
         "or_low": 8.61,
-        "vwap": 8.88,
+        "vwap": 8.87,
         "note": "Waiting for a break above 9.23"
       },
       {
         "ticker": "ABSI",
         "source": "Gapped up 4% at the open",
-        "last": 6.77,
+        "last": 6.74,
         "or_high": 7.155,
         "or_low": 6.285,
         "vwap": 6.54,
@@ -2544,7 +2544,7 @@
       {
         "ticker": "NXL",
         "source": "Gapped up 25% at the open",
-        "last": 1.7,
+        "last": 1.6802,
         "or_high": 2.2,
         "or_low": 1.65,
         "vwap": 1.93,
@@ -2553,16 +2553,16 @@
       {
         "ticker": "GDHG",
         "source": "Gapped up 18% at the open",
-        "last": 1.2,
+        "last": 1.255,
         "or_high": 1.51,
         "or_low": 1.36,
-        "vwap": 1.34,
+        "vwap": 1.33,
         "note": "Waiting for a break above 1.51"
       },
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 2.7379,
+        "last": 2.73,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.81,
@@ -2571,7 +2571,7 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.7799,
+        "last": 6.755,
         "or_high": 7.07,
         "or_low": 6.7182,
         "vwap": 6.86,
@@ -2580,11 +2580,11 @@
       {
         "ticker": "FLNC",
         "source": "Gapped up 6% at the open",
-        "last": 6.045,
+        "last": 6.025,
         "or_high": 5.86,
         "or_low": 5.48,
-        "vwap": 5.84,
-        "note": "Already 3% past the break, not chasing"
+        "vwap": 5.85,
+        "note": "Technicals 2 bullish pts, needs 3"
       }
     ],
     "watch_date": "2026-12-16"
@@ -2914,6 +2914,22 @@
       [
         "10:25",
         481.18
+      ],
+      [
+        "10:26",
+        480.89
+      ],
+      [
+        "10:27",
+        479.12
+      ],
+      [
+        "10:28",
+        479.12
+      ],
+      [
+        "10:29",
+        480.68
       ]
     ]
   },
@@ -3236,6 +3252,22 @@
         [
           "10:25",
           2.5
+        ],
+        [
+          "10:26",
+          2.0
+        ],
+        [
+          "10:27",
+          2.0
+        ],
+        [
+          "10:28",
+          2.0
+        ],
+        [
+          "10:29",
+          2.0
         ]
       ],
       "3": [
@@ -3553,6 +3585,22 @@
         ],
         [
           "10:25",
+          -9.88
+        ],
+        [
+          "10:26",
+          -9.88
+        ],
+        [
+          "10:27",
+          -11.65
+        ],
+        [
+          "10:28",
+          -11.65
+        ],
+        [
+          "10:29",
           -9.88
         ]
       ],
@@ -3872,6 +3920,22 @@
         [
           "10:25",
           -1.23
+        ],
+        [
+          "10:26",
+          -1.02
+        ],
+        [
+          "10:27",
+          -1.02
+        ],
+        [
+          "10:28",
+          -1.02
+        ],
+        [
+          "10:29",
+          -1.23
         ]
       ]
     }
@@ -3939,6 +4003,16 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T15:29:18+00:00",
+      "agent": "Risk and journal",
+      "text": "POWW x41 shares: back to its planned stop 2.72 and target 3.38"
+    },
+    {
+      "at": "2026-12-16T15:29:18+00:00",
+      "agent": "Risk and journal",
+      "text": "ATPC x76 shares: back to its planned stop 1.44 and target 1.92"
+    },
     {
       "at": "2026-12-16T15:25:20+00:00",
       "agent": "Risk and journal",
@@ -4053,16 +4127,6 @@
       "at": "2026-12-15T18:35:25+00:00",
       "agent": "Main agent",
       "text": "Live scan placed a paper order: ATPC stock (momentum stocks)"
-    },
-    {
-      "at": "2026-12-15T18:35:25+00:00",
-      "agent": "Main agent",
-      "text": "Paper buy placed: ATPC x76 shares at $1.60"
-    },
-    {
-      "at": "2026-12-15T16:55:20+00:00",
-      "agent": "Risk and journal",
-      "text": "Lunch check: no stops or targets hit"
     }
   ]
 }
