@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T11:50-05:00",
-  "slot": "scan",
+  "updated": "2026-12-16T11:55-05:00",
+  "slot": "lunch",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 476.87,
-  "open_pnl": -15.69,
-  "equity": 461.18,
+  "open_pnl": -12.33,
+  "equity": 464.54,
   "at_risk": 137.22,
   "positions": [
     {
@@ -37,8 +37,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 1.0,
-      "distance_pct": 6.5
+      "pnl": 0.5,
+      "distance_pct": 6.6
     },
     {
       "id": 4,
@@ -59,7 +59,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 3.38,
-      "pnl": -3.69,
+      "pnl": -3.48,
       "distance_pct": null
     },
     {
@@ -81,7 +81,7 @@
       "target": 18.2,
       "stop_price": 5.44,
       "target_price": 6.81,
-      "pnl": 4.0,
+      "pnl": 3.65,
       "distance_pct": null
     },
     {
@@ -103,7 +103,7 @@
       "target": 18.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": -17.0,
+      "pnl": -13.0,
       "distance_pct": null
     }
   ],
@@ -114,7 +114,7 @@
       "cap": 95.37,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": 1.0,
+      "open_pnl": 0.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -183,7 +183,7 @@
       "cap": 23.84,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": 0.31,
+      "open_pnl": 0.17,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -206,7 +206,7 @@
       "cap": 47.69,
       "max_positions": 1,
       "at_risk": 37.0,
-      "open_pnl": -17.0,
+      "open_pnl": -13.0,
       "stats": {
         "trades": 1,
         "win_rate": 100.0,
@@ -2621,7 +2621,7 @@
       {
         "ticker": "LIDR",
         "source": "Gapped up 100% at the open",
-        "last": 1.0899,
+        "last": 1.0888,
         "or_high": 1.24,
         "or_low": 1.0,
         "vwap": 1.12,
@@ -2630,7 +2630,7 @@
       {
         "ticker": "EXK",
         "source": "Gapped up 16% at the open",
-        "last": 7.565,
+        "last": 7.59,
         "or_high": 7.88,
         "or_low": 7.4,
         "vwap": 7.58,
@@ -2639,7 +2639,7 @@
       {
         "ticker": "WULF",
         "source": "Gapped up 4% at the open",
-        "last": 9.2551,
+        "last": 9.31,
         "or_high": 9.76,
         "or_low": 9.42,
         "vwap": 9.33,
@@ -2648,7 +2648,7 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 4% at the open",
-        "last": 8.695,
+        "last": 8.735,
         "or_high": 9.23,
         "or_low": 8.61,
         "vwap": 8.78,
@@ -2657,25 +2657,25 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 4% at the open",
-        "last": 7.475,
+        "last": 7.405,
         "or_high": 7.155,
         "or_low": 6.285,
-        "vwap": 6.8,
-        "note": "Already 4% past the break, not chasing"
+        "vwap": 6.81,
+        "note": "Already 3% past the break, not chasing"
       },
       {
         "ticker": "NXL",
         "source": "Gapped up 25% at the open",
-        "last": 1.33,
+        "last": 1.35,
         "or_high": 2.2,
         "or_low": 1.65,
-        "vwap": 1.79,
+        "vwap": 1.78,
         "note": "Waiting for a break above 2.20"
       },
       {
         "ticker": "GDHG",
         "source": "Gapped up 18% at the open",
-        "last": 1.33,
+        "last": 1.315,
         "or_high": 1.51,
         "or_low": 1.36,
         "vwap": 1.32,
@@ -2684,7 +2684,7 @@
       {
         "ticker": "SKIL",
         "source": "Gapped up 12% at the open",
-        "last": 2.831,
+        "last": 2.825,
         "or_high": 3.26,
         "or_low": 1.99,
         "vwap": 2.79,
@@ -2693,7 +2693,7 @@
       {
         "ticker": "NVTS",
         "source": "Gapped up 5% at the open",
-        "last": 6.629,
+        "last": 6.645,
         "or_high": 7.07,
         "or_low": 6.7182,
         "vwap": 6.72,
@@ -2713,7 +2713,7 @@
   },
   "zerodte": {
     "notes": {
-      "SPY": "Ticket built",
+      "SPY": "Inside the 688.33 to 692.39 opening range or against VWAP/trend",
       "QQQ": "Inside the 630.62 to 636.32 opening range or against VWAP/trend"
     },
     "date": "2026-12-16"
@@ -3372,6 +3372,26 @@
       [
         "11:50",
         461.18
+      ],
+      [
+        "11:51",
+        462.93
+      ],
+      [
+        "11:52",
+        461.93
+      ],
+      [
+        "11:53",
+        460.89
+      ],
+      [
+        "11:54",
+        461.79
+      ],
+      [
+        "11:55",
+        464.54
       ]
     ]
   },
@@ -4030,6 +4050,26 @@
         [
           "11:50",
           1.0
+        ],
+        [
+          "11:51",
+          1.0
+        ],
+        [
+          "11:52",
+          0.5
+        ],
+        [
+          "11:53",
+          0.5
+        ],
+        [
+          "11:54",
+          0.5
+        ],
+        [
+          "11:55",
+          0.5
         ]
       ],
       "4": [
@@ -4684,6 +4724,26 @@
         [
           "11:50",
           -3.69
+        ],
+        [
+          "11:51",
+          -3.64
+        ],
+        [
+          "11:52",
+          -3.64
+        ],
+        [
+          "11:53",
+          -3.48
+        ],
+        [
+          "11:54",
+          -3.48
+        ],
+        [
+          "11:55",
+          -3.48
         ]
       ],
       "6": [
@@ -4978,6 +5038,26 @@
         [
           "11:50",
           4.0
+        ],
+        [
+          "11:51",
+          3.7
+        ],
+        [
+          "11:52",
+          4.2
+        ],
+        [
+          "11:53",
+          4.0
+        ],
+        [
+          "11:54",
+          3.9
+        ],
+        [
+          "11:55",
+          3.65
         ]
       ],
       "7": [
@@ -5104,6 +5184,26 @@
         [
           "11:50",
           -17.0
+        ],
+        [
+          "11:51",
+          -15.0
+        ],
+        [
+          "11:52",
+          -16.0
+        ],
+        [
+          "11:53",
+          -17.0
+        ],
+        [
+          "11:54",
+          -16.0
+        ],
+        [
+          "11:55",
+          -13.0
         ]
       ]
     }
@@ -5175,12 +5275,17 @@
     },
     {
       "date": "2026-12-16",
-      "equity": 461.18,
+      "equity": 464.54,
       "realized": -23.130000000000003,
-      "open_pnl": -15.69
+      "open_pnl": -12.33
     }
   ],
   "events": [
+    {
+      "at": "2026-12-16T16:55:18+00:00",
+      "agent": "Risk and journal",
+      "text": "Lunch check: no stops or targets hit"
+    },
     {
       "at": "2026-12-16T16:20:23+00:00",
       "agent": "Risk and journal",
@@ -5300,11 +5405,6 @@
       "at": "2026-12-15T21:30:36+00:00",
       "agent": "Main agent",
       "text": "No ticket passed every check today"
-    },
-    {
-      "at": "2026-12-15T21:30:36+00:00",
-      "agent": "Scanner",
-      "text": "Scanned 22 option tickers (0 credit-ready, 4 blocked) and swept 4922 stocks for volume spikes (0 found)"
     }
   ]
 }
