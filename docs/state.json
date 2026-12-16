@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-16T14:45-05:00",
-  "slot": "fast",
+  "updated": "2026-12-16T14:46-05:00",
+  "slot": "scan",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 475.87,
-  "open_pnl": 3.89,
-  "equity": 479.76,
+  "open_pnl": 4.2,
+  "equity": 480.07,
   "at_risk": 100.22,
   "positions": [
     {
@@ -38,7 +38,7 @@
       "stop_price": null,
       "target_price": null,
       "pnl": -0.5,
-      "distance_pct": 5.9,
+      "distance_pct": 6.0,
       "tp_stage": 0,
       "orig_qty": 1,
       "banked": 0,
@@ -64,7 +64,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 4.41,
-      "pnl": -4.51,
+      "pnl": -4.3,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 41,
@@ -91,7 +91,7 @@
       "target": 18.2,
       "stop_price": 5.44,
       "target_price": 8.85,
-      "pnl": 8.9,
+      "pnl": 9.0,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 20,
@@ -176,7 +176,7 @@
       "cap": 23.79,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": 4.39,
+      "open_pnl": 4.7,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -217,17 +217,17 @@
       "realized": 1.0
     }
   },
-  "scanned_at": "2026-12-16T14:41-05:00",
+  "scanned_at": "2026-12-16T14:46-05:00",
   "candidates": [
     {
       "ticker": "NVDA",
       "status": "watch",
       "bias": "bearish",
-      "iv_rank": 98.3,
+      "iv_rank": 98.4,
       "iv_source": "HV proxy",
       "em_pct": 19.7,
       "note": "No short strike beyond both the HTF level and the expected-move buffer",
-      "rel_volume": 0.63,
+      "rel_volume": 0.64,
       "avg_volume": 333307375.7,
       "notes": {
         "credit": "No short strike beyond both the HTF level and the expected-move buffer",
@@ -241,15 +241,15 @@
         "bear": 5,
         "range": 0,
         "range_max": 5,
-        "rsi": 32.0,
+        "rsi": 32.2,
         "adx": 45.2,
-        "rs_vs_spy": -16.5,
+        "rs_vs_spy": -16.3,
         "candle": null,
         "sweep": "bullish",
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 122.17, 20d 140.23, 50d 177.90",
+            "saw": "price 122.38, 20d 140.24, 50d 177.90",
             "bull": 0,
             "bear": 1
           },
@@ -267,7 +267,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.245 (rising)",
+            "saw": "-0.232 (rising)",
             "bull": 0,
             "bear": 0
           },
@@ -279,7 +279,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-16.5% over 20 days",
+            "saw": "-16.3% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -333,7 +333,7 @@
       "iv_source": "HV proxy",
       "em_pct": 15.0,
       "note": "Credit under 25% of width",
-      "rel_volume": 0.48,
+      "rel_volume": 0.49,
       "avg_volume": 35835580.35,
       "notes": {
         "credit": "Credit under 25% of width",
@@ -347,15 +347,15 @@
         "bear": 3,
         "range": 4,
         "range_max": 5,
-        "rsi": 45.2,
+        "rsi": 45.5,
         "adx": 15.2,
-        "rs_vs_spy": 1.1,
+        "rs_vs_spy": 1.3,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 365.81, 20d 381.29, 50d 381.32",
+            "saw": "price 366.44, 20d 381.32, 50d 381.33",
             "bull": 0,
             "bear": 1
           },
@@ -367,13 +367,13 @@
           },
           {
             "factor": "RSI",
-            "saw": "45",
+            "saw": "46",
             "bull": 0,
             "bear": 1
           },
           {
             "factor": "MACD histogram",
-            "saw": "-3.871 (rising)",
+            "saw": "-3.831 (rising)",
             "bull": 0,
             "bear": 0
           },
@@ -385,13 +385,13 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+1.1% over 20 days",
+            "saw": "+1.3% over 20 days",
             "bull": 0,
             "bear": 0
           },
           {
             "factor": "Volume confirmation",
-            "saw": "down day on 0.5x volume",
+            "saw": "up day on 0.5x volume",
             "bull": 0,
             "bear": 0
           }
@@ -404,7 +404,7 @@
           },
           {
             "check": "RSI 40 to 60",
-            "saw": "45",
+            "saw": "46",
             "ok": true
           },
           {
@@ -449,13 +449,13 @@
         "range_max": 5,
         "rsi": 35.8,
         "adx": 27.8,
-        "rs_vs_spy": 1.0,
+        "rs_vs_spy": 1.1,
         "candle": null,
         "sweep": "bullish",
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 258.60, 20d 268.15, 50d 273.56",
+            "saw": "price 258.61, 20d 268.15, 50d 273.56",
             "bull": 0,
             "bear": 1
           },
@@ -473,7 +473,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-1.382 (falling)",
+            "saw": "-1.381 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -485,7 +485,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+1.0% over 20 days",
+            "saw": "+1.1% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -535,7 +535,7 @@
       "ticker": "IONQ",
       "status": "watch",
       "bias": "neutral",
-      "iv_rank": 67.0,
+      "iv_rank": 66.9,
       "iv_source": "HV proxy",
       "em_pct": 29.4,
       "note": "No short strike beyond both the HTF level and the expected-move buffer",
@@ -553,15 +553,15 @@
         "bear": 1,
         "range": 4,
         "range_max": 5,
-        "rsi": 50.6,
+        "rsi": 51.0,
         "adx": 18.7,
-        "rs_vs_spy": 24.2,
+        "rs_vs_spy": 25.0,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 29.63, 20d 27.55, 50d 30.33",
+            "saw": "price 29.82, 20d 27.56, 50d 30.33",
             "bull": 0,
             "bear": 0
           },
@@ -579,7 +579,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.354 (falling)",
+            "saw": "+0.366 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -591,13 +591,13 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+24.2% over 20 days",
+            "saw": "+25.0% over 20 days",
             "bull": 1,
             "bear": 0
           },
           {
             "factor": "Volume confirmation",
-            "saw": "down day on 0.5x volume",
+            "saw": "up day on 0.5x volume",
             "bull": 0,
             "bear": 0
           }
@@ -620,7 +620,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "0.7 ATR away",
+            "saw": "0.8 ATR away",
             "ok": true
           },
           {
@@ -635,7 +635,7 @@
       "ticker": "AMD",
       "status": "watch",
       "bias": "neutral",
-      "iv_rank": 66.4,
+      "iv_rank": 66.3,
       "iv_source": "HV proxy",
       "em_pct": 22.8,
       "note": "Liquidity: 385 open interest 54 under 100",
@@ -653,7 +653,7 @@
         "bear": 2,
         "range": 4,
         "range_max": 5,
-        "rsi": 49.1,
+        "rsi": 49.0,
         "adx": 17.4,
         "rs_vs_spy": -5.5,
         "candle": null,
@@ -661,7 +661,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 450.93, 20d 441.01, 50d 498.89",
+            "saw": "price 450.60, 20d 441.00, 50d 498.89",
             "bull": 0,
             "bear": 0
           },
@@ -679,7 +679,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+2.126 (rising)",
+            "saw": "+2.105 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -732,10 +732,110 @@
       }
     },
     {
+      "ticker": "RIOT",
+      "status": "watch",
+      "bias": "neutral",
+      "iv_rank": 53.7,
+      "iv_source": "HV proxy",
+      "em_pct": 27.9,
+      "note": "No short strike beyond both the HTF level and the expected-move buffer",
+      "rel_volume": 0.37,
+      "avg_volume": 20109196.75,
+      "notes": {
+        "credit": "No short strike beyond both the HTF level and the expected-move buffer",
+        "debit": "No clear trend",
+        "butterfly": "Liquidity: 16.5 bid/ask too wide (1.73/2.00)",
+        "options": "No clear trend"
+      },
+      "ta": {
+        "bias": "neutral",
+        "bull": 1,
+        "bear": 2,
+        "range": 5,
+        "range_max": 5,
+        "rsi": 46.2,
+        "adx": 11.6,
+        "rs_vs_spy": 2.1,
+        "candle": null,
+        "sweep": null,
+        "factors": [
+          {
+            "factor": "Trend (20/50-day)",
+            "saw": "price 16.56, 20d 17.77, 50d 16.31",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Long-term (200-day)",
+            "saw": "below 19.61",
+            "bull": 0,
+            "bear": 1
+          },
+          {
+            "factor": "RSI",
+            "saw": "46",
+            "bull": 0,
+            "bear": 1
+          },
+          {
+            "factor": "MACD histogram",
+            "saw": "-0.319 (rising)",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Market structure",
+            "saw": "mixed swings",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Relative strength vs SPY",
+            "saw": "+2.1% over 20 days",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "Volume confirmation",
+            "saw": "up day on 0.4x volume",
+            "bull": 0,
+            "bear": 0
+          }
+        ],
+        "range_checks": [
+          {
+            "check": "ADX under 20 (no strong trend)",
+            "saw": "12",
+            "ok": true
+          },
+          {
+            "check": "RSI 40 to 60",
+            "saw": "46",
+            "ok": true
+          },
+          {
+            "check": "Bollinger Bands tight",
+            "saw": "width at 27% of its range",
+            "ok": true
+          },
+          {
+            "check": "Price near the 20-day",
+            "saw": "0.8 ATR away",
+            "ok": true
+          },
+          {
+            "check": "No trending structure",
+            "saw": "mixed swings",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
       "ticker": "COIN",
       "status": "watch",
       "bias": "bearish",
-      "iv_rank": 53.6,
+      "iv_rank": 53.5,
       "iv_source": "HV proxy",
       "em_pct": 25.8,
       "note": "No short strike beyond both the HTF level and the expected-move buffer",
@@ -753,15 +853,15 @@
         "bear": 5,
         "range": 1,
         "range_max": 5,
-        "rsi": 31.3,
+        "rsi": 31.4,
         "adx": 45.4,
-        "rs_vs_spy": -20.1,
+        "rs_vs_spy": -20.0,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 86.23, 20d 101.37, 50d 133.81",
+            "saw": "price 86.38, 20d 101.38, 50d 133.81",
             "bull": 0,
             "bear": 1
           },
@@ -779,7 +879,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.625 (falling)",
+            "saw": "+0.634 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -791,7 +891,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-20.1% over 20 days",
+            "saw": "-20.0% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -820,7 +920,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "2.0 ATR away",
+            "saw": "1.9 ATR away",
             "ok": false
           },
           {
@@ -832,112 +932,12 @@
       }
     },
     {
-      "ticker": "RIOT",
-      "status": "watch",
-      "bias": "neutral",
-      "iv_rank": 53.5,
-      "iv_source": "HV proxy",
-      "em_pct": 27.9,
-      "note": "No short strike beyond both the HTF level and the expected-move buffer",
-      "rel_volume": 0.36,
-      "avg_volume": 20109196.75,
-      "notes": {
-        "credit": "No short strike beyond both the HTF level and the expected-move buffer",
-        "debit": "No clear trend",
-        "butterfly": "Liquidity: 16.5 bid/ask too wide (1.73/2.00)",
-        "options": "No clear trend"
-      },
-      "ta": {
-        "bias": "neutral",
-        "bull": 0,
-        "bear": 2,
-        "range": 5,
-        "range_max": 5,
-        "rsi": 45.9,
-        "adx": 11.6,
-        "rs_vs_spy": 1.6,
-        "candle": null,
-        "sweep": null,
-        "factors": [
-          {
-            "factor": "Trend (20/50-day)",
-            "saw": "price 16.48, 20d 17.76, 50d 16.31",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Long-term (200-day)",
-            "saw": "below 19.61",
-            "bull": 0,
-            "bear": 1
-          },
-          {
-            "factor": "RSI",
-            "saw": "46",
-            "bull": 0,
-            "bear": 1
-          },
-          {
-            "factor": "MACD histogram",
-            "saw": "-0.323 (rising)",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Market structure",
-            "saw": "mixed swings",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Relative strength vs SPY",
-            "saw": "+1.6% over 20 days",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Volume confirmation",
-            "saw": "up day on 0.4x volume",
-            "bull": 0,
-            "bear": 0
-          }
-        ],
-        "range_checks": [
-          {
-            "check": "ADX under 20 (no strong trend)",
-            "saw": "12",
-            "ok": true
-          },
-          {
-            "check": "RSI 40 to 60",
-            "saw": "46",
-            "ok": true
-          },
-          {
-            "check": "Bollinger Bands tight",
-            "saw": "width at 27% of its range",
-            "ok": true
-          },
-          {
-            "check": "Price near the 20-day",
-            "saw": "0.9 ATR away",
-            "ok": true
-          },
-          {
-            "check": "No trending structure",
-            "saw": "mixed swings",
-            "ok": true
-          }
-        ]
-      }
-    },
-    {
       "ticker": "OKLO",
       "status": "watch",
       "bias": "bearish",
-      "iv_rank": 36.0,
+      "iv_rank": 36.3,
       "iv_source": "HV proxy",
-      "em_pct": 29.1,
+      "em_pct": 28.4,
       "note": "No short strike beyond both the HTF level and the expected-move buffer",
       "rel_volume": 0.58,
       "avg_volume": 8266533.95,
@@ -953,15 +953,15 @@
         "bear": 5,
         "range": 1,
         "range_max": 5,
-        "rsi": 37.7,
+        "rsi": 38.2,
         "adx": 28.5,
-        "rs_vs_spy": -12.7,
+        "rs_vs_spy": -12.2,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 18.43, 20d 20.08, 50d 24.21",
+            "saw": "price 18.53, 20d 20.08, 50d 24.21",
             "bull": 0,
             "bear": 1
           },
@@ -979,7 +979,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.059 (rising)",
+            "saw": "+0.065 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -991,7 +991,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-12.7% over 20 days",
+            "saw": "-12.2% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1020,7 +1020,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "1.0 ATR away",
+            "saw": "0.9 ATR away",
             "ok": true
           },
           {
@@ -1035,33 +1035,33 @@
       "ticker": "XLK",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 82.6,
+      "iv_rank": 82.8,
       "iv_source": "HV proxy",
       "em_pct": 11.3,
-      "note": "Mixed technicals (bull 1, bear 4, range 3/5)",
+      "note": "Mixed technicals (bull 2, bear 4, range 3/5)",
       "rel_volume": 0.64,
       "avg_volume": 15501257.5,
       "notes": {
-        "credit": "Mixed technicals (bull 1, bear 4, range 3/5)",
+        "credit": "Mixed technicals (bull 2, bear 4, range 3/5)",
         "debit": "No clear trend",
         "butterfly": "Butterflies need a sideways market",
         "options": "No clear trend"
       },
       "ta": {
         "bias": "mixed",
-        "bull": 1,
+        "bull": 2,
         "bear": 4,
         "range": 3,
         "range_max": 5,
-        "rsi": 43.2,
+        "rsi": 43.3,
         "adx": 26.5,
-        "rs_vs_spy": 0.6,
-        "candle": null,
+        "rs_vs_spy": 0.7,
+        "candle": "hammer",
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 156.21, 20d 158.88, 50d 172.65",
+            "saw": "price 156.35, 20d 158.89, 50d 172.65",
             "bull": 0,
             "bear": 1
           },
@@ -1079,7 +1079,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.140 (rising)",
+            "saw": "+0.149 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -1091,7 +1091,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+0.6% over 20 days",
+            "saw": "+0.7% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -1099,6 +1099,12 @@
             "factor": "Volume confirmation",
             "saw": "up day on 0.6x volume",
             "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Candle",
+            "saw": "hammer",
+            "bull": 1,
             "bear": 0
           }
         ],
@@ -1135,11 +1141,11 @@
       "ticker": "SPY",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 81.7,
+      "iv_rank": 81.6,
       "iv_source": "HV proxy",
       "em_pct": 6.3,
       "note": "Mixed technicals (bull 0, bear 4, range 0/5)",
-      "rel_volume": 0.64,
+      "rel_volume": 0.65,
       "avg_volume": 61212548.6,
       "notes": {
         "credit": "Mixed technicals (bull 0, bear 4, range 0/5)",
@@ -1153,7 +1159,7 @@
         "bear": 4,
         "range": 0,
         "range_max": 5,
-        "rsi": 36.3,
+        "rsi": 36.2,
         "adx": 33.9,
         "rs_vs_spy": null,
         "candle": null,
@@ -1161,7 +1167,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 696.45, 20d 718.08, 50d 744.10",
+            "saw": "price 696.22, 20d 718.07, 50d 744.09",
             "bull": 0,
             "bear": 1
           },
@@ -1179,7 +1185,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-2.603 (rising)",
+            "saw": "-2.618 (rising)",
             "bull": 0,
             "bear": 0
           },
@@ -1191,7 +1197,7 @@
           },
           {
             "factor": "Volume confirmation",
-            "saw": "up day on 0.6x volume",
+            "saw": "up day on 0.7x volume",
             "bull": 0,
             "bear": 0
           }
@@ -1233,7 +1239,7 @@
       "iv_source": "HV proxy",
       "em_pct": 8.6,
       "note": "Mixed technicals (bull 2, bear 4, range 2/5)",
-      "rel_volume": 0.59,
+      "rel_volume": 0.6,
       "avg_volume": 55583104.7,
       "notes": {
         "credit": "Mixed technicals (bull 2, bear 4, range 2/5)",
@@ -1249,13 +1255,13 @@
         "range_max": 5,
         "rsi": 44.0,
         "adx": 24.4,
-        "rs_vs_spy": 2.1,
+        "rs_vs_spy": 2.2,
         "candle": "hammer",
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 638.61, 20d 646.29, 50d 681.33",
+            "saw": "price 638.66, 20d 646.29, 50d 681.33",
             "bull": 0,
             "bear": 1
           },
@@ -1273,7 +1279,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.074 (rising)",
+            "saw": "-0.070 (rising)",
             "bull": 0,
             "bear": 0
           },
@@ -1285,7 +1291,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+2.1% over 20 days",
+            "saw": "+2.2% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -1332,10 +1338,110 @@
       }
     },
     {
+      "ticker": "CEG",
+      "status": "watch",
+      "bias": "mixed",
+      "iv_rank": 74.1,
+      "iv_source": "HV proxy",
+      "em_pct": 15.2,
+      "note": "Mixed technicals (bull 2, bear 2, range 3/5)",
+      "rel_volume": 0.65,
+      "avg_volume": 3876119.1,
+      "notes": {
+        "credit": "Mixed technicals (bull 2, bear 2, range 3/5)",
+        "debit": "No clear trend",
+        "butterfly": "Butterflies need a sideways market",
+        "options": "No clear trend"
+      },
+      "ta": {
+        "bias": "mixed",
+        "bull": 2,
+        "bear": 2,
+        "range": 3,
+        "range_max": 5,
+        "rsi": 51.3,
+        "adx": 14.0,
+        "rs_vs_spy": -1.1,
+        "candle": null,
+        "sweep": null,
+        "factors": [
+          {
+            "factor": "Trend (20/50-day)",
+            "saw": "price 251.78, 20d 245.12, 50d 259.63",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Long-term (200-day)",
+            "saw": "below 273.72",
+            "bull": 0,
+            "bear": 1
+          },
+          {
+            "factor": "RSI",
+            "saw": "51",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "MACD histogram",
+            "saw": "+0.406 (rising)",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "Market structure",
+            "saw": "lower highs and lower lows",
+            "bull": 0,
+            "bear": 1
+          },
+          {
+            "factor": "Relative strength vs SPY",
+            "saw": "-1.1% over 20 days",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Volume confirmation",
+            "saw": "up day on 0.7x volume",
+            "bull": 0,
+            "bear": 0
+          }
+        ],
+        "range_checks": [
+          {
+            "check": "ADX under 20 (no strong trend)",
+            "saw": "14",
+            "ok": true
+          },
+          {
+            "check": "RSI 40 to 60",
+            "saw": "51",
+            "ok": true
+          },
+          {
+            "check": "Bollinger Bands tight",
+            "saw": "width at 50% of its range",
+            "ok": false
+          },
+          {
+            "check": "Price near the 20-day",
+            "saw": "0.6 ATR away",
+            "ok": true
+          },
+          {
+            "check": "No trending structure",
+            "saw": "trending",
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
       "ticker": "DIA",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 73.9,
+      "iv_rank": 73.8,
       "iv_source": "HV proxy",
       "em_pct": 5.7,
       "note": "Mixed technicals (bull 1, bear 4, range 0/5)",
@@ -1353,7 +1459,7 @@
         "bear": 4,
         "range": 0,
         "range_max": 5,
-        "rsi": 32.5,
+        "rsi": 32.2,
         "adx": 27.3,
         "rs_vs_spy": -0.5,
         "candle": null,
@@ -1361,7 +1467,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 480.11, 20d 498.54, 50d 511.29",
+            "saw": "price 479.84, 20d 498.53, 50d 511.29",
             "bull": 0,
             "bear": 1
           },
@@ -1379,7 +1485,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-2.523 (falling)",
+            "saw": "-2.541 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -1444,114 +1550,14 @@
       }
     },
     {
-      "ticker": "CEG",
-      "status": "watch",
-      "bias": "mixed",
-      "iv_rank": 73.9,
-      "iv_source": "HV proxy",
-      "em_pct": 15.2,
-      "note": "Mixed technicals (bull 2, bear 2, range 3/5)",
-      "rel_volume": 0.64,
-      "avg_volume": 3876119.1,
-      "notes": {
-        "credit": "Mixed technicals (bull 2, bear 2, range 3/5)",
-        "debit": "No clear trend",
-        "butterfly": "Butterflies need a sideways market",
-        "options": "No clear trend"
-      },
-      "ta": {
-        "bias": "mixed",
-        "bull": 2,
-        "bear": 2,
-        "range": 3,
-        "range_max": 5,
-        "rsi": 51.2,
-        "adx": 14.0,
-        "rs_vs_spy": -1.3,
-        "candle": null,
-        "sweep": null,
-        "factors": [
-          {
-            "factor": "Trend (20/50-day)",
-            "saw": "price 251.53, 20d 245.11, 50d 259.63",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Long-term (200-day)",
-            "saw": "below 273.72",
-            "bull": 0,
-            "bear": 1
-          },
-          {
-            "factor": "RSI",
-            "saw": "51",
-            "bull": 1,
-            "bear": 0
-          },
-          {
-            "factor": "MACD histogram",
-            "saw": "+0.390 (rising)",
-            "bull": 1,
-            "bear": 0
-          },
-          {
-            "factor": "Market structure",
-            "saw": "lower highs and lower lows",
-            "bull": 0,
-            "bear": 1
-          },
-          {
-            "factor": "Relative strength vs SPY",
-            "saw": "-1.3% over 20 days",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Volume confirmation",
-            "saw": "up day on 0.6x volume",
-            "bull": 0,
-            "bear": 0
-          }
-        ],
-        "range_checks": [
-          {
-            "check": "ADX under 20 (no strong trend)",
-            "saw": "14",
-            "ok": true
-          },
-          {
-            "check": "RSI 40 to 60",
-            "saw": "51",
-            "ok": true
-          },
-          {
-            "check": "Bollinger Bands tight",
-            "saw": "width at 50% of its range",
-            "ok": false
-          },
-          {
-            "check": "Price near the 20-day",
-            "saw": "0.5 ATR away",
-            "ok": true
-          },
-          {
-            "check": "No trending structure",
-            "saw": "trending",
-            "ok": false
-          }
-        ]
-      }
-    },
-    {
       "ticker": "MSTR",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 65.7,
+      "iv_rank": 65.5,
       "iv_source": "HV proxy",
       "em_pct": 34.4,
       "note": "Mixed technicals (bull 0, bear 3, range 0/5)",
-      "rel_volume": 0.96,
+      "rel_volume": 0.97,
       "avg_volume": 35247902.6,
       "notes": {
         "credit": "Mixed technicals (bull 0, bear 3, range 0/5)",
@@ -1565,15 +1571,15 @@
         "bear": 3,
         "range": 0,
         "range_max": 5,
-        "rsi": 24.2,
+        "rsi": 24.3,
         "adx": 47.6,
-        "rs_vs_spy": -40.1,
+        "rs_vs_spy": -40.0,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 53.02, 20d 72.75, 50d 110.69",
+            "saw": "price 53.17, 20d 72.75, 50d 110.70",
             "bull": 0,
             "bear": 1
           },
@@ -1597,7 +1603,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.043 (falling)",
+            "saw": "-0.033 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -1609,7 +1615,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-40.1% over 20 days",
+            "saw": "-40.0% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1659,11 +1665,11 @@
       "ticker": "XLF",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 59.6,
+      "iv_rank": 59.3,
       "iv_source": "HV proxy",
       "em_pct": 6.5,
       "note": "Mixed technicals (bull 1, bear 4, range 0/5)",
-      "rel_volume": 0.86,
+      "rel_volume": 0.87,
       "avg_volume": 44236802.75,
       "notes": {
         "credit": "Mixed technicals (bull 1, bear 4, range 0/5)",
@@ -1677,7 +1683,7 @@
         "bear": 4,
         "range": 0,
         "range_max": 5,
-        "rsi": 31.8,
+        "rsi": 31.5,
         "adx": 20.3,
         "rs_vs_spy": -2.0,
         "candle": null,
@@ -1685,7 +1691,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 53.13, 20d 55.67, 50d 56.16",
+            "saw": "price 53.09, 20d 55.67, 50d 56.15",
             "bull": 0,
             "bear": 1
           },
@@ -1703,7 +1709,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.419 (falling)",
+            "saw": "-0.422 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -1733,7 +1739,7 @@
           },
           {
             "factor": "Extension",
-            "saw": "2.7 ATR below the 20-day",
+            "saw": "2.8 ATR below the 20-day",
             "bull": 0,
             "bear": -1
           }
@@ -1751,12 +1757,12 @@
           },
           {
             "check": "Bollinger Bands tight",
-            "saw": "width at 84% of its range",
+            "saw": "width at 85% of its range",
             "ok": false
           },
           {
             "check": "Price near the 20-day",
-            "saw": "2.7 ATR away",
+            "saw": "2.8 ATR away",
             "ok": false
           },
           {
@@ -1771,11 +1777,11 @@
       "ticker": "XLE",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 59.0,
+      "iv_rank": 58.7,
       "iv_source": "HV proxy",
       "em_pct": 7.8,
       "note": "Mixed technicals (bull 1, bear 4, range 0/5)",
-      "rel_volume": 0.61,
+      "rel_volume": 0.62,
       "avg_volume": 31849555.05,
       "notes": {
         "credit": "Mixed technicals (bull 1, bear 4, range 0/5)",
@@ -1789,15 +1795,15 @@
         "bear": 4,
         "range": 0,
         "range_max": 5,
-        "rsi": 28.5,
+        "rsi": 28.0,
         "adx": 26.1,
-        "rs_vs_spy": -4.9,
+        "rs_vs_spy": -5.0,
         "candle": null,
         "sweep": "bullish",
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 57.15, 20d 61.06, 50d 64.02",
+            "saw": "price 57.06, 20d 61.06, 50d 64.02",
             "bull": 0,
             "bear": 1
           },
@@ -1815,7 +1821,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.482 (falling)",
+            "saw": "-0.487 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -1827,7 +1833,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-4.9% over 20 days",
+            "saw": "-5.0% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1845,7 +1851,7 @@
           },
           {
             "factor": "Extension",
-            "saw": "2.9 ATR below the 20-day",
+            "saw": "3.0 ATR below the 20-day",
             "bull": 0,
             "bear": -1
           }
@@ -1868,7 +1874,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "2.9 ATR away",
+            "saw": "3.0 ATR away",
             "ok": false
           },
           {
@@ -1901,15 +1907,15 @@
         "bear": 0,
         "range": 4,
         "range_max": 5,
-        "rsi": 55.0,
+        "rsi": 55.1,
         "adx": 14.1,
-        "rs_vs_spy": 21.3,
+        "rs_vs_spy": 21.4,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 182.16, 20d 172.49, 50d 180.42",
+            "saw": "price 182.31, 20d 172.49, 50d 180.42",
             "bull": 0,
             "bear": 0
           },
@@ -1927,7 +1933,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+1.112 (falling)",
+            "saw": "+1.122 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1939,7 +1945,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+21.3% over 20 days",
+            "saw": "+21.4% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -1968,7 +1974,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "1.1 ATR away",
+            "saw": "1.2 ATR away",
             "ok": false
           },
           {
@@ -1983,11 +1989,11 @@
       "ticker": "SMCI",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 40.1,
+      "iv_rank": 40.3,
       "iv_source": "HV proxy",
       "em_pct": 26.8,
       "note": "Mixed technicals (bull 1, bear 4, range 3/5)",
-      "rel_volume": 0.61,
+      "rel_volume": 0.62,
       "avg_volume": 35937930.9,
       "notes": {
         "credit": "Mixed technicals (bull 1, bear 4, range 3/5)",
@@ -2001,21 +2007,21 @@
         "bear": 4,
         "range": 3,
         "range_max": 5,
-        "rsi": 42.8,
+        "rsi": 42.9,
         "adx": 28.0,
-        "rs_vs_spy": -0.4,
+        "rs_vs_spy": -0.2,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 22.86, 20d 23.40, 50d 29.08",
+            "saw": "price 22.91, 20d 23.40, 50d 29.08",
             "bull": 0,
             "bear": 1
           },
           {
             "factor": "Long-term (200-day)",
-            "saw": "below 31.65",
+            "saw": "below 31.66",
             "bull": 0,
             "bear": 1
           },
@@ -2027,7 +2033,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.167 (rising)",
+            "saw": "+0.169 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -2039,7 +2045,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-0.4% over 20 days",
+            "saw": "-0.2% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -2092,19 +2098,19 @@
       "notes": {},
       "ta": {
         "bias": "mixed",
-        "bull": 1,
-        "bear": 3,
+        "bull": 2,
+        "bear": 2,
         "range": 2,
         "range_max": 5,
-        "rsi": 49.6,
+        "rsi": 50.3,
         "adx": 20.3,
-        "rs_vs_spy": 26.9,
+        "rs_vs_spy": 28.2,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 10.32, 20d 9.63, 50d 10.87",
+            "saw": "price 10.43, 20d 9.63, 50d 10.88",
             "bull": 0,
             "bear": 0
           },
@@ -2117,12 +2123,12 @@
           {
             "factor": "RSI",
             "saw": "50",
-            "bull": 0,
-            "bear": 1
+            "bull": 1,
+            "bear": 0
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.169 (falling)",
+            "saw": "+0.176 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -2134,7 +2140,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+26.9% over 20 days",
+            "saw": "+28.2% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -2163,7 +2169,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "0.7 ATR away",
+            "saw": "0.8 ATR away",
             "ok": true
           },
           {
@@ -2191,15 +2197,15 @@
         "bear": 6,
         "range": 0,
         "range_max": 5,
-        "rsi": 34.0,
+        "rsi": 34.1,
         "adx": 29.3,
-        "rs_vs_spy": -28.7,
+        "rs_vs_spy": -28.4,
         "candle": null,
         "sweep": "bullish",
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 4.26, 20d 5.34, 50d 6.66",
+            "saw": "price 4.28, 20d 5.34, 50d 6.66",
             "bull": 0,
             "bear": 1
           },
@@ -2217,7 +2223,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.041 (falling)",
+            "saw": "-0.039 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -2229,7 +2235,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-28.7% over 20 days",
+            "saw": "-28.4% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -2259,7 +2265,7 @@
           },
           {
             "check": "Bollinger Bands tight",
-            "saw": "width at 61% of its range",
+            "saw": "width at 60% of its range",
             "ok": false
           },
           {
@@ -2283,7 +2289,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.35,
+      "rel_volume": 0.36,
       "avg_volume": 31765869.05,
       "notes": {},
       "ta": {
@@ -2292,15 +2298,15 @@
         "bear": 5,
         "range": 0,
         "range_max": 5,
-        "rsi": 26.2,
+        "rsi": 26.3,
         "adx": 39.6,
-        "rs_vs_spy": -30.1,
+        "rs_vs_spy": -29.8,
         "candle": "bearish engulfing",
         "sweep": "bullish",
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 2.66, 20d 3.34, 50d 4.69",
+            "saw": "price 2.67, 20d 3.34, 50d 4.69",
             "bull": 0,
             "bear": 1
           },
@@ -2330,13 +2336,13 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-30.1% over 20 days",
+            "saw": "-29.8% over 20 days",
             "bull": 0,
             "bear": 1
           },
           {
             "factor": "Volume confirmation",
-            "saw": "down day on 0.3x volume",
+            "saw": "down day on 0.4x volume",
             "bull": 0,
             "bear": 0
           },
@@ -2366,7 +2372,7 @@
           },
           {
             "check": "Bollinger Bands tight",
-            "saw": "width at 64% of its range",
+            "saw": "width at 63% of its range",
             "ok": false
           },
           {
@@ -2390,7 +2396,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.5,
+      "rel_volume": 0.51,
       "avg_volume": 31858532.6,
       "notes": {},
       "ta": {
@@ -2399,15 +2405,15 @@
         "bear": 3,
         "range": 5,
         "range_max": 5,
-        "rsi": 46.0,
+        "rsi": 46.1,
         "adx": 16.5,
-        "rs_vs_spy": 3.1,
+        "rs_vs_spy": 3.2,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 11.66, 20d 11.70, 50d 12.39",
+            "saw": "price 11.67, 20d 11.70, 50d 12.39",
             "bull": 0,
             "bear": 1
           },
@@ -2425,7 +2431,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.035 (rising)",
+            "saw": "+0.036 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -2437,7 +2443,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+3.1% over 20 days",
+            "saw": "+3.2% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -2466,7 +2472,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "0.1 ATR away",
+            "saw": "0.0 ATR away",
             "ok": true
           },
           {
@@ -2482,14 +2488,14 @@
     {
       "sleeve": "credit",
       "kind": "credit",
-      "price": 0.29,
+      "price": 0.27,
       "natural": 0.23,
-      "max_profit": 29.0,
+      "max_profit": 27.0,
       "exit_dte": 21,
-      "liquidity": "270C OI 418 vol 74 2.56/2.62; 271C OI 428 vol 363 2.27/2.33; stock volume 0.8x normal",
+      "liquidity": "270C OI 418 vol 113 2.58/2.63; 271C OI 428 vol 499 2.31/2.35; stock volume 0.8x normal",
       "liquidity_ok": true,
       "rel_volume": 0.83,
-      "technicals": "Bearish 5 pts: Trend (20/50-day) (price 258.60, 20d 268.15, 50d 273.56); Long-term (200-day) (below 280.02); RSI (36); MACD histogram (-1.382 (falling)); Market structure (lower highs and lower lows)",
+      "technicals": "Bearish 5 pts: Trend (20/50-day) (price 258.61, 20d 268.15, 50d 273.56); Long-term (200-day) (below 280.02); RSI (36); MACD histogram (-1.381 (falling)); Market structure (lower highs and lower lows)",
       "ta_score": 5,
       "ticker": "IWM",
       "sector": "index",
@@ -2502,7 +2508,7 @@
         "long_call": 271.0
       },
       "width": 1.0,
-      "credit_mid": 0.29,
+      "credit_mid": 0.27,
       "credit_natural": 0.23,
       "qty": 1,
       "max_loss": 77.0,
@@ -2517,9 +2523,9 @@
       "em_pct": 6.8,
       "earnings": "none",
       "reason": "Bearish trend. Short 270 call sits above HTF resistance 268.96 and at least 0.6x the 6.8% expected move away.",
-      "stop_at": -29.0,
-      "target_at": 14.5,
-      "score": 0.29,
+      "stop_at": -27.0,
+      "target_at": 13.5,
+      "score": 0.27,
       "status": "blocked",
       "gate": [
         {
@@ -2550,12 +2556,12 @@
         {
           "check": "5b. Technical confluence",
           "passed": true,
-          "detail": "5 pts. Bearish 5 pts: Trend (20/50-day) (price 258.60, 20d 268.15, 50d 273.56); Long-term (200-day) (below 280.02); RSI (36); MACD histogram (-1.382 (falling)); Market structure (lower highs and lower lows)"
+          "detail": "5 pts. Bearish 5 pts: Trend (20/50-day) (price 258.61, 20d 268.15, 50d 273.56); Long-term (200-day) (below 280.02); RSI (36); MACD histogram (-1.381 (falling)); Market structure (lower highs and lower lows)"
         },
         {
           "check": "6. Volume and bid/ask",
           "passed": true,
-          "detail": "270C OI 418 vol 74 2.56/2.62; 271C OI 428 vol 363 2.27/2.33; stock volume 0.8x normal"
+          "detail": "270C OI 418 vol 113 2.58/2.63; 271C OI 428 vol 499 2.31/2.35; stock volume 0.8x normal"
         },
         {
           "check": "7. Total account risk",
@@ -3979,6 +3985,10 @@
       [
         "14:45",
         479.76
+      ],
+      [
+        "14:46",
+        480.07
       ]
     ]
   },
@@ -5329,6 +5339,10 @@
         [
           "14:45",
           -0.5
+        ],
+        [
+          "14:46",
+          -0.5
         ]
       ],
       "4": [
@@ -6675,6 +6689,10 @@
         [
           "14:45",
           -4.51
+        ],
+        [
+          "14:46",
+          -4.3
         ]
       ],
       "6": [
@@ -7661,6 +7679,10 @@
         [
           "14:45",
           8.9
+        ],
+        [
+          "14:46",
+          9.0
         ]
       ]
     }
@@ -7752,9 +7774,9 @@
     },
     {
       "date": "2026-12-16",
-      "equity": 476.88,
+      "equity": 480.07,
       "realized": -24.130000000000003,
-      "open_pnl": 1.01
+      "open_pnl": 4.2
     }
   ],
   "events": [
