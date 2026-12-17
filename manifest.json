@@ -1,0 +1,125 @@
+{
+ "steps": {
+  "intraday_IWM": {
+   "1min": [
+    "2026-11-18",
+    21
+   ],
+   "5min": [
+    "2026-10-21",
+    41
+   ],
+   "15min": [
+    "2026-11-23",
+    18
+   ]
+  },
+  "intraday_DIA": {
+   "1min": [
+    "2026-11-18",
+    19
+   ],
+   "5min": [
+    "2026-10-21",
+    41
+   ],
+   "15min": [
+    "2026-10-21",
+    41
+   ]
+  },
+  "intraday_XLK": {
+   "1min": [
+    "2026-11-18",
+    21
+   ],
+   "5min": [
+    "2026-11-18",
+    21
+   ],
+   "15min": [
+    "2026-10-21",
+    39
+   ]
+  },
+  "intraday_XLF": {
+   "1min": [
+    "2026-11-18",
+    21
+   ],
+   "5min": [
+    "2026-10-21",
+    41
+   ],
+   "15min": [
+    "2026-10-21",
+    41
+   ]
+  },
+  "intraday_XLE": {
+   "1min": [
+    "2026-11-18",
+    18
+   ],
+   "5min": [
+    "2026-10-21",
+    41
+   ],
+   "15min": [
+    "2026-10-21",
+    41
+   ]
+  },
+  "options_IWM": {
+   "days": 1
+  }
+ },
+ "calls": {
+  "n": 1196,
+  "errors": 716
+ },
+ "errors": [
+  "/markets/timesales IWM: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales IWM: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales IWM: /markets/timesales returned 400: Quota Violation: Expires 1797518760000",
+  "/markets/timesales DIA: /markets/timesales returned 400: Quota Violation: Expires 1797518760000",
+  "/markets/timesales DIA: /markets/timesales returned 400: Quota Violation: Expires 1797518760000",
+  "/markets/timesales DIA: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales DIA: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales DIA: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales XLK: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales XLK: /markets/timesales returned 400: Quota Violation: Expires 1797519060000",
+  "/markets/timesales XLK: /markets/timesales returned 400: Quota Violation: Expires 1797519060000",
+  "/markets/timesales XLK: /markets/timesales returned 400: Quota Violation: Expires 1797519060000",
+  "/markets/timesales XLK: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales XLF: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales XLF: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales XLF: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales XLE: /markets/timesales returned 400: Quota Violation: Expires 1797519360000",
+  "/markets/timesales XLE: /markets/timesales returned 400: Quota Violation: Expires 1797519360000",
+  "/markets/timesales XLE: /markets/timesales returned 400: Quota Violation: Expires 1797519360000",
+  "/markets/timesales XLE: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales XLE: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales XLE: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales IWM261216C00254000: /markets/timesales returned 400: Invalid parameter, IWM261216C00254000: symbol not found.",
+  "/markets/timesales IWM261216P00254000: /markets/timesales returned 400: Invalid parameter, IWM261216P00254000: symbol not found.",
+  "/markets/timesales IWM261216C00255000: /markets/timesales returned 400: Invalid parameter, IWM261216C00255000: symbol not found.",
+  "/markets/timesales IWM261216P00255000: /markets/timesales returned 400: Invalid parameter, IWM261216P00255000: symbol not found.",
+  "/markets/timesales IWM261216C00256000: /markets/timesales returned 400: Invalid parameter, IWM261216C00256000: symbol not found.",
+  "/markets/timesales IWM261216P00256000: /markets/timesales returned 400: Invalid parameter, IWM261216P00256000: symbol not found.",
+  "/markets/timesales IWM261216C00257000: /markets/timesales returned 400: Invalid parameter, IWM261216C00257000: symbol not found.",
+  "/markets/timesales IWM261216P00257000: /markets/timesales returned 400: Invalid parameter, IWM261216P00257000: symbol not found.",
+  "/markets/timesales IWM261216C00258000: /markets/timesales returned 400: Invalid parameter, IWM261216C00258000: symbol not found.",
+  "/markets/timesales IWM261216P00258000: /markets/timesales returned 400: Invalid parameter, IWM261216P00258000: symbol not found.",
+  "/markets/timesales IWM261216C00259000: /markets/timesales returned 400: Invalid parameter, IWM261216C00259000: symbol not found.",
+  "/markets/timesales IWM261216P00259000: /markets/timesales returned 400: Invalid parameter, IWM261216P00259000: symbol not found.",
+  "/markets/timesales IWM261216C00260000: /markets/timesales returned 400: Invalid parameter, IWM261216C00260000: symbol not found.",
+  "/markets/timesales IWM261216P00260000: /markets/timesales returned 400: Invalid parameter, IWM261216P00260000: symbol not found.",
+  "/markets/timesales IWM261216C00261000: /markets/timesales returned 400: Invalid parameter, IWM261216C00261000: symbol not found.",
+  "/markets/timesales IWM261216P00261000: /markets/timesales returned 400: Invalid parameter, IWM261216P00261000: symbol not found.",
+  "/markets/timesales IWM261215C00255000: /markets/timesales returned 400: Invalid parameter, IWM261215C00255000: symbol not found.",
+  "/markets/timesales IWM261215P00255000: /markets/timesales returned 400: Invalid parameter, IWM261215P00255000: symbol not found."
+ ],
+ "minutes": 39.9,
+ "bundle_mb": 1.21
+}
