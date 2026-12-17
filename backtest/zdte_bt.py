@@ -51,8 +51,9 @@ def mins(t):
 class Pricer:
     """Spread value at a bar close: real option bars if available for both legs, else the model."""
 
-    def __init__(self, opts_day: dict | None, sigma: float, use_real: bool):
+    def __init__(self, opts_day: dict | None, sigma: float, use_real: bool, extra_days: float = 0.0):
         self.sig = sigma
+        self.extra = extra_days * 390
         self.real = {}
         if opts_day and use_real:
             for k, rows in opts_day.items():
@@ -66,8 +67,16 @@ class Pricer:
             i = bisect.bisect_right(rec[0], t) - 1
             if i >= 0 and mins(t) - mins(rec[0][i]) <= 15:
                 return rec[1][i], True
-        T = max(16 * 60 - (mins(t) + 5), 0) / (390 * 252)
+        T = (max(16 * 60 - (mins(t) + 5), 0) + self.extra) / (390 * 252)
         return bs(S, K, T, self.sig, kind), False
+
+    def single(self, bull, K, t, S):
+        v, real = self.leg("C" if bull else "P", K, t, S)
+        if real:
+            self.used_real += 1
+        else:
+            self.used_model += 1
+        return v
 
     def spread(self, bull, K, t, S):
         kind = "C" if bull else "P"
@@ -78,7 +87,7 @@ class Pricer:
             self.used_real += 1
         else:
             # never mix one real leg with one model leg
-            T = max(16 * 60 - (mins(t) + 5), 0) / (390 * 252)
+            T = (max(16 * 60 - (mins(t) + 5), 0) + self.extra) / (390 * 252)
             a, b = bs(S, K, T, self.sig, kind), bs(S, K2, T, self.sig, kind)
             self.used_model += 1
         return min(max(a - b, 0.0), WIDTH)
@@ -131,13 +140,17 @@ def trend_ok(bull, flt, ctx, ema15_up):
     raise ValueError(flt)
 
 
-def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p):
+def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
     or_end = 9 * 60 + 30 + p["or_min"]
     early = [b for b in b5 if mins(b[0]) < or_end]
     if len(early) < p["or_min"] // 5:
         return [], (0, 0)
     hi, lo = max(b[2] for b in early), min(b[3] for b in early)
-    pr = Pricer(opts_day, sigma, p["real"])
+    pr = Pricer(opts_day, sigma, p["real"], extra_days)
+    single = p.get("instrument") == "long"
+
+    def value(tr, t, S):
+        return pr.single(tr["bull"], tr["K"], t, S) if single else pr.spread(tr["bull"], tr["K"], t, S)
     # 15-minute EMA(20) direction as of each time, using finished 15m bars only
     e15 = ema([b[4] for b in b15], 20) if b15 else []
     t15 = [mins(b[0]) + 15 for b in b15]
@@ -152,7 +165,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p):
         tclose = mins(b[0]) + 5
         S = b[4]
         if open_tr:
-            val = pr.spread(open_tr["bull"], open_tr["K"], b[0], S)
+            val = value(open_tr, b[0], S)
             pnl = val - FILL - open_tr["debit"]
             reason = None
             if pnl <= -p["stop"] * open_tr["debit"]:
@@ -170,7 +183,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p):
                 floor = [None, 0.0, 0.25, 0.50][st]
                 if floor is not None and pnl <= floor * open_tr["debit"]:
                     reason = "step stop"
-                if val - FILL >= 0.95 * WIDTH:
+                if not single and val - FILL >= 0.95 * WIDTH:
                     reason = "cap"
             if tclose >= mins("0000-00-00 " + p["time_exit"]):
                 reason = reason or "time"
@@ -196,19 +209,24 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p):
         # strike: at the money, step out until the debit fits
         atm = round(S)
         chosen = None
-        for step in range(6):
-            K = atm + step if bull else atm - step
-            val = pr.spread(bull, K, b[0], S)
-            if 0.05 < val <= MAX_DEBIT * WIDTH:
-                chosen = (K, val)
-                break
+        if single:
+            val = pr.single(bull, atm, b[0], S)
+            if val >= 0.10:
+                chosen = (atm, val)
+        else:
+            for step in range(6):
+                K = atm + step if bull else atm - step
+                val = pr.spread(bull, K, b[0], S)
+                if 0.05 < val <= MAX_DEBIT * WIDTH:
+                    chosen = (K, val)
+                    break
         if not chosen:
             continue
         taken += 1
         open_tr = {"bull": bull, "K": chosen[0], "debit": chosen[1] + FILL, "t": hm(b[0])}
     if open_tr:   # data ended early: close at the last value
         b = b5[-1]
-        val = pr.spread(open_tr["bull"], open_tr["K"], b[0], b[4])
+        val = value(open_tr, b[0], b[4])
         pnl = val - FILL - open_tr["debit"]
         out.append({"day": day, "sym": sym, "bull": open_tr["bull"], "t": open_tr["t"],
                     "r": round(pnl / open_tr["debit"], 3), "usd": round(100 * pnl, 2), "why": "end",
@@ -217,8 +235,9 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p):
 
 
 GRID = {
-    "or_min": [15, 30],
-    "window": [("10:00", "11:30"), ("10:00", "13:30"), ("10:00", "15:00")],
+    "or_min": [5, 15, 30],
+    "window": [("09:35", "11:00"), ("10:00", "11:30"), ("10:00", "13:30"), ("10:00", "15:00")],
+    "instrument": ["spread", "long"],
     "filter": ["none", "daily_ta", "daily_sma20", "15m_ema", "daily+15m", "fade"],
     "exit": ["50/50", "50/100", "30/60", "50/none", "or_stop", "steps"],
     "max_trades": [1, 2],
@@ -228,8 +247,12 @@ GRID = {
 EXIT_MAP = {"50/50": (0.5, 0.5, False, False), "50/100": (0.5, 1.0, False, False),
             "30/60": (0.3, 0.6, False, False), "50/none": (0.5, None, False, False),
             "or_stop": (0.5, 1.0, True, False), "steps": (0.5, None, False, True)}
-LIVE = {"or_min": 30, "window": ("10:00", "13:30"), "filter": "daily_ta", "exit": "50/50", "max_trades": 2,
+LIVE = {"instrument": "spread", "or_min": 30, "window": ("10:00", "13:30"), "filter": "daily_ta", "exit": "50/50", "max_trades": 2,
         "time_exit": "15:30", "real": True}
+
+
+VOL_MULT = {"SPY": 1.0, "QQQ": 1.25, "IWM": 1.35, "DIA": 1.0, "XLK": 1.3, "XLF": 1.15, "XLE": 1.35}
+SAME_DAY = {"SPY", "QQQ", "IWM"}   # daily expirations; the others use a 2-day-out contract in the model
 
 
 def run(bundle, sym, p):
@@ -248,13 +271,14 @@ def run(bundle, sym, p):
             continue
         j = bisect.bisect_left(vdays, day) - 1
         v = vix[vdays[j]] if j >= 0 else 18.0
-        sigma = (v / 100) * (1.0 if sym == "SPY" else 1.25)
+        sigma = (v / 100) * VOL_MULT.get(sym, 1.3)
         # 15m bars: today's plus the previous days' (for a warm EMA)
         prev15 = [d for d in sorted(fifteen) if d < day][-2:]
         b15 = sum((fifteen[d] for d in prev15), []) + fifteen.get(day, [])
         if b15 and not fifteen.get(day):
             b15 = []
-        tr, (r_, m_) = trades_for_day(sym, day, five[day], b15, ctx, opts.get(day), sigma, p)
+        tr, (r_, m_) = trades_for_day(sym, day, five[day], b15, ctx, opts.get(day), sigma, p,
+                                      0.0 if sym in SAME_DAY else 2.0)
         trades += tr
         used[0] += r_
         used[1] += m_

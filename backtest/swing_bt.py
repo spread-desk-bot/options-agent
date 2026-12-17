@@ -136,6 +136,30 @@ def credit_trade(rows, vols, i, d):
     return None
 
 
+def long_trade(rows, vols, i, d, stop=0.5, target=1.0, hold=20, dte=45):
+    """Buy a slightly in-the-money call or put (about 0.6 delta), 45 days out."""
+    S, sig = rows[i][4], vols[i]
+    T0 = dte / 365
+    kind = "C" if d > 0 else "P"
+    K = S * math.exp((-0.25 if d > 0 else 0.25) * sig * math.sqrt(T0))
+
+    def val(j):
+        T = max(dte - (j - i) * 1.4, 0.5) / 365
+        return bs(rows[j][4], K, T, vols[j], kind)
+
+    prem = val(i) * 1.015          # about 1.5% of the premium each way for the bid/ask
+    for j in range(i + 1, min(i + 1 + hold, len(rows))):
+        v = val(j) * 0.985
+        pnl = v - prem
+        if pnl <= -stop * prem or pnl >= target * prem or j == i + hold:
+            return pnl / prem, pnl
+    return None
+
+
+LONG_VARIANTS = {"long_opt_50_100": (0.5, 1.0, 20), "long_opt_35_70": (0.35, 0.7, 15),
+                 "long_opt_hold10": (0.6, 3.0, 10)}
+
+
 def run(bundle, sym, use_ta=True, since="2005-01-01"):
     rows = [r for r in bundle["daily"][sym] if r[0] >= since]
     vix = {r[0]: r[4] for r in bundle["daily"].get("VIX", [])} if sym == "SPY" else None
@@ -145,7 +169,8 @@ def run(bundle, sym, use_ta=True, since="2005-01-01"):
     res = {}
     for i, sig in sigs.items():
         for name, d in sig.items():
-            r = res.setdefault(name, {"dir": d, "fwd": {5: [], 10: [], 20: []}, "debit": [], "credit": []})
+            r = res.setdefault(name, {"dir": d, "fwd": {5: [], 10: [], 20: []}, "debit": [], "credit": [],
+                                      **{k: [] for k in LONG_VARIANTS}})
             for h in (5, 10, 20):
                 if i + h < len(rows):
                     r["fwd"][h].append((d or 1) * (closes[i + h] / closes[i] - 1))
@@ -156,6 +181,10 @@ def run(bundle, sym, use_ta=True, since="2005-01-01"):
                 ct = credit_trade(rows, vols, i, d)
                 if ct:
                     r["credit"].append({"day": rows[i][0], "r": ct[0], "usd": 100 * ct[1]})
+                for k, (st, tg, hd) in LONG_VARIANTS.items():
+                    lt = long_trade(rows, vols, i, d, st, tg, hd)
+                    if lt:
+                        r[k].append({"day": rows[i][0], "r": lt[0], "usd": 100 * lt[1]})
     out = {}
     for name, r in res.items():
         f = {}
@@ -163,5 +192,6 @@ def run(bundle, sym, use_ta=True, since="2005-01-01"):
             if xs:
                 f[h] = {"n": len(xs), "hit": round(100 * sum(1 for x in xs if x > 0) / len(xs), 1),
                         "avg_pct": round(100 * sum(xs) / len(xs), 2)}
-        out[name] = {"dir": r["dir"], "fwd": f, "debit": score(r["debit"]), "credit": score(r["credit"])}
+        out[name] = {"dir": r["dir"], "fwd": f, "debit": score(r["debit"]), "credit": score(r["credit"]),
+                     **{k: score(r[k]) for k in LONG_VARIANTS}}
     return out

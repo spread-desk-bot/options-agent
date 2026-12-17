@@ -1,6 +1,6 @@
 """Run every backtest on the downloaded bundle and write results to an output folder.
 
-    python backtest/run_all.py <bundle folder> <output folder>
+    python backtest/run_all.py <bundle folder[,second folder]> <output folder>
 """
 from __future__ import annotations
 
@@ -18,9 +18,17 @@ from backtest import momentum_bt as M, zdte_bt as Z, swing_bt as S  # noqa: E402
 B = None
 
 
-def _init(folder):
+def _init(folders):
+    """Load one or more bundles (comma-separated folders) and merge them."""
     global B
-    B = load_bundle(folder)
+    B = None
+    for f in folders.split(","):
+        b = load_bundle(f)
+        if B is None:
+            B = b
+            continue
+        for k in ("daily", "intraday", "options", "mom_daily", "mom_bars"):
+            B.setdefault(k, {}).update(b.get(k, {}))
 
 
 def _mom(p):
@@ -41,7 +49,7 @@ def main(folder, out):
     out.mkdir(parents=True, exist_ok=True)
     _init(folder)
     res = {"coverage": {
-        "mom_symbol_days": len(B["mom_bars"]),
+        "mom_symbol_days": len(B.get("mom_bars", {})),
         "mom_days": len({k.split("|")[1] for k in B["mom_bars"]}),
         "spy_days": {iv: len(v) for iv, v in B["intraday"]["SPY"].items()},
         "option_days": {s: len(v) for s, v in B.get("options", {}).items()},
@@ -52,7 +60,7 @@ def main(folder, out):
     live_m_same_day = M.run(B, {**M.LIVE, "overnight": False}, ["ladder"])["ladder"]
     res["momentum_live"] = {"overnight": score(live_m), "same_day": score(live_m_same_day), "trades": live_m}
     res["zdte_live"] = {}
-    for sym in ["SPY", "QQQ"]:
+    for sym in [s for s in ["SPY", "QQQ"] if s in B["intraday"]]:
         tr, used = Z.run(B, sym, Z.LIVE)
         res["zdte_live"][sym] = {**score(tr), "real_share": round(used[0] / max(sum(used), 1), 2), "trades": tr}
     print("live done", round(time.time() - t0))
@@ -61,7 +69,7 @@ def main(folder, out):
     mp = [dict(zip(keys, c)) for c in itertools.product(*(M.GRID[k] for k in keys))
           if not (dict(zip(keys, c))["source"] == "closers" and dict(zip(keys, c))["min_gap"] != 0.04)]
     zk = list(Z.GRID)
-    zp = [(s, dict(zip(zk, c))) for s in ["SPY", "QQQ"] for c in itertools.product(*(Z.GRID[k] for k in zk))]
+    zp = [(s, dict(zip(zk, c))) for s in B["intraday"] for c in itertools.product(*(Z.GRID[k] for k in zk))]
     with Pool(2, initializer=_init, initargs=(folder,)) as pool:
         res["momentum_grid"] = [r for rows in pool.map(_mom, mp, chunksize=4) for r in rows]
         print("momentum grid", round(time.time() - t0))
