@@ -153,7 +153,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
         return pr.single(tr["bull"], tr["K"], t, S) if single else pr.spread(tr["bull"], tr["K"], t, S)
     # 15-minute EMA(20) direction as of each time, using finished 15m bars only
     e15 = ema([b[4] for b in b15], 20) if b15 else []
-    t15 = [mins(b[0]) + 15 for b in b15]
+    t15 = [(b[0][:10], mins(b[0]) + 15) for b in b15]    # (date, minute the bar finished)
     w0, w1 = mins("0000-00-00 " + p["window"][0]), mins("0000-00-00 " + p["window"][1])
     pv = v = 0.0
     out, open_tr, taken = [], None, 0
@@ -195,7 +195,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
             continue
         if taken >= p["max_trades"] or tclose < max(or_end, w0) or tclose > w1:
             continue
-        k15 = bisect.bisect_right(t15, tclose) - 1
+        k15 = bisect.bisect_right(t15, (day, tclose)) - 1
         up15 = (b15[k15][4] > e15[k15]) if k15 >= 19 else None
         bull = None
         if S > hi and S > vwap:
