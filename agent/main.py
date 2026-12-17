@@ -492,6 +492,11 @@ class Desk:
     def auto(self) -> None:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
+        if not self.j.get("fix:bear_retry_1217"):
+            # Today's IWM bear call failed on a leg-name bug; let it be tried again.
+            self.j.db.execute("DELETE FROM kv WHERE key LIKE 'live:2026-12-17:IWM%' OR key LIKE 'live:2026-12-17:QQQ%bear_call%'")
+            self.j.db.commit()
+            self.j.set("fix:bear_retry_1217", now.isoformat())
         if not self.j.get("tg_test:2026-12-17"):
             self.j.set("tg_test:2026-12-17", now.isoformat(timespec="seconds"))
             self.notify("Test from your trading bot: if you can read this, Telegram alerts are working.")
@@ -757,6 +762,7 @@ class Desk:
                     self.j.event("Main agent", f"Live scan placed a paper order: {label}")
                 except Exception as e:
                     out.append(f"{t['ticker']}: couldn't place the paper order ({e}).")
+                    continue    # not marked as done, so the next scan can try again
             else:
                 self.j.add_ticket(t, "proposed", gate)
                 out.append("NEW SETUP\n" + analyst.ticket_text(t))
