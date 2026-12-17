@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-17T10:10-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T10:12-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 480.67,
-  "open_pnl": 6.41,
-  "equity": 487.08,
+  "open_pnl": 11.32,
+  "equity": 491.99,
   "at_risk": 133.9,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": -10.0,
+      "pnl": -9.5,
       "distance_pct": 4.1,
       "tp_stage": 0,
       "orig_qty": 1,
@@ -70,7 +70,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 4.41,
-      "pnl": -3.89,
+      "pnl": -3.48,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 41,
@@ -124,7 +124,7 @@
       "target": 57.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 11.0,
+      "pnl": 15.0,
       "distance_pct": null,
       "tp_stage": 1,
       "orig_qty": 1,
@@ -140,7 +140,7 @@
       "cap": 96.13,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": -10.0,
+      "open_pnl": -9.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -209,7 +209,7 @@
       "cap": 24.03,
       "max_positions": 2,
       "at_risk": 11.9,
-      "open_pnl": 5.41,
+      "open_pnl": 5.82,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -232,7 +232,7 @@
       "cap": 48.07,
       "max_positions": 1,
       "at_risk": 40.0,
-      "open_pnl": 11.0,
+      "open_pnl": 15.0,
       "stats": {
         "trades": 3,
         "win_rate": 66.7,
@@ -2610,25 +2610,25 @@
       {
         "ticker": "WIMI",
         "source": "Gapped up 261% at the open",
-        "last": 1.245,
+        "last": 1.1788,
         "or_high": 1.61,
         "or_low": 1.28,
-        "vwap": 1.39,
+        "vwap": 1.38,
         "note": "Waiting for a break above 1.61"
       },
       {
         "ticker": "CIFR",
         "source": "Gapped up 4% at the open",
-        "last": 7.9125,
+        "last": 7.8311,
         "or_high": 8.09,
         "or_low": 6.86,
-        "vwap": 7.67,
+        "vwap": 7.68,
         "note": "Waiting for a break above 8.09"
       },
       {
         "ticker": "USAR",
         "source": "Gapped up 7% at the open",
-        "last": 5.08,
+        "last": 5.04,
         "or_high": 5.19,
         "or_low": 4.75,
         "vwap": 5.02,
@@ -2637,7 +2637,7 @@
       {
         "ticker": "MARA",
         "source": "Gapped up 6% at the open",
-        "last": 4.915,
+        "last": 4.9,
         "or_high": 4.92,
         "or_low": 4.59,
         "vwap": 4.8,
@@ -2646,16 +2646,16 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 5% at the open",
-        "last": 9.4051,
+        "last": 9.3702,
         "or_high": 9.43,
         "or_low": 9.04,
-        "vwap": 9.29,
+        "vwap": 9.3,
         "note": "Waiting for a break above 9.43"
       },
       {
         "ticker": "CLSK",
         "source": "Gapped up 8% at the open",
-        "last": 5.15,
+        "last": 5.12,
         "or_high": 5.23,
         "or_low": 4.77,
         "vwap": 5.07,
@@ -2664,16 +2664,16 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 7% at the open",
-        "last": 8.365,
+        "last": 8.3677,
         "or_high": 8.8783,
         "or_low": 7.87,
-        "vwap": 8.35,
+        "vwap": 8.36,
         "note": "Waiting for a break above 8.88"
       },
       {
         "ticker": "ONDS",
         "source": "Gapped up 5% at the open",
-        "last": 4.045,
+        "last": 4.03,
         "or_high": 4.13,
         "or_low": 3.91,
         "vwap": 4.03,
@@ -2682,7 +2682,7 @@
       {
         "ticker": "XPON",
         "source": "Gapped up 28% at the open",
-        "last": 1.4491,
+        "last": 1.4201,
         "or_high": 1.69,
         "or_low": 1.24,
         "vwap": 1.52,
@@ -2691,7 +2691,7 @@
       {
         "ticker": "PPCB",
         "source": "Gapped up 52% at the open",
-        "last": 4.89,
+        "last": 4.71,
         "or_high": 5.52,
         "or_low": 4.3,
         "vwap": 4.92,
@@ -2997,6 +2997,14 @@
       [
         "10:10",
         487.08
+      ],
+      [
+        "10:11",
+        487.96
+      ],
+      [
+        "10:12",
+        491.99
       ]
     ]
   },
@@ -3291,6 +3299,14 @@
         [
           "10:10",
           -10.0
+        ],
+        [
+          "10:11",
+          -9.0
+        ],
+        [
+          "10:12",
+          -9.5
         ]
       ],
       "4": [
@@ -3581,6 +3597,14 @@
         [
           "10:10",
           -3.89
+        ],
+        [
+          "10:11",
+          -3.89
+        ],
+        [
+          "10:12",
+          -3.48
         ]
       ],
       "6": [
@@ -3871,6 +3895,14 @@
         [
           "10:10",
           9.3
+        ],
+        [
+          "10:11",
+          9.18
+        ],
+        [
+          "10:12",
+          9.3
         ]
       ],
       "9": [
@@ -3905,6 +3937,14 @@
         [
           "10:10",
           11.0
+        ],
+        [
+          "10:11",
+          11.0
+        ],
+        [
+          "10:12",
+          15.0
         ]
       ]
     }
