@@ -451,6 +451,11 @@ class Paper:
             self.j.event("Risk and journal", f"Paper fill (live prices): {p.label()} at ${fill:.2f} {how}")
             notes.append(f"PAPER FILL #{p.id}: {p.label()} at ${fill:.2f} x{p.qty} ({how}, on live prices). "
                          f"Max loss ${lv['max_loss']:.0f}. Watching it every minute.")
+        self._check_stock_stops(acct)
+        notes += self._settle_legacy(acct)
+        return notes
+
+    def _check_stock_stops(self, acct) -> None:
         for p in self.j.open_positions():
             if p.mode != "paper" or p.structure != "stock" or p.status != "open":
                 continue
@@ -461,13 +466,31 @@ class Paper:
             if not p.stop_price:
                 continue
             entry = abs(p.entry_net) if p.entry_net is not None else p.credit
+            if (p.tp_stage or 0) > 0:
+                # The take-profit ladder moved this stop up on purpose: never pull it back down,
+                # and repair any position an older run already reset.
+                from . import ladder
+                floor = round(entry * (1 + ladder.STOCK_STEP * (p.tp_stage - 1)), 2)
+                cap = round(entry * (1 + ladder.STOCK_CAP), 2)
+                fix = {}
+                if p.stop_price < floor - 1e-9:
+                    fix["stop_price"] = floor
+                if (p.target_price or 0) < cap - 1e-9:
+                    fix["target_price"] = cap
+                if fix:
+                    self.j.update_position(p.id, **fix)
+                    self.j.event("Risk and journal", f"Restored {p.label()} ladder stop {fix.get('stop_price', p.stop_price):.2f}")
+                continue
             if entry and (entry - p.stop_price) / entry < MIN_STOP_PCT - 1e-9:
                 stop, target = reanchor(p.limit_price or entry, entry, p.stop_price, p.target_price)
                 lv = levels("stock", entry, shares=p.shares or p.qty, stop_price=stop, target_price=target)
                 self.j.update_position(p.id, stop_price=stop, target_price=target, max_loss=lv["max_loss"],
                                        stop_at=lv["stop_at"], target_at=lv["target_at"])
                 self.j.event("Risk and journal", f"Reset {p.label()} stop to {stop:.2f} (was too close to the fill)")
-        # Closes sent before live-price fills: settle them at the price the bot asked for.
+
+    def _settle_legacy(self, acct) -> list[str]:
+        """Closes sent before live-price fills: settle them at the price the bot asked for."""
+        notes = []
         for p in self.j.positions_with_status("closing"):
             if p.mode != "paper" or not p.close_order_id:
                 continue

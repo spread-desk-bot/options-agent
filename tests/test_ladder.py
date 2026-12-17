@@ -109,3 +109,16 @@ def test_desk_ladder_banks_partials_in_paper(j):
     assert p2.shares == 30 and p2.stop_price == 3.00 and p2.tp_stage == 1
     assert any("TP1" in n for n in notes) and round(p2.realized_partial, 2) == 6.2
     assert j.book_equity() == round(500 + 6.2, 2)
+
+
+def test_ladder_stop_is_not_reset_by_the_too_close_check(j):
+    from agent.paper import Paper
+    p = stock(j, shares=20, entry=5.90, stop=5.44)
+    j.update_position(p.id, status="open", mode="paper", tp_stage=1, stop_price=5.66, target_price=6.82)
+    paper = object.__new__(Paper)
+    paper.j = j
+    paper._check_stock_stops("acct")
+    q = j.position(p.id)
+    assert q.stop_price == 5.90 and q.target_price == 8.85      # back to breakeven and the +50% cap
+    paper._check_stock_stops("acct")
+    assert j.position(p.id).stop_price == 5.90
