@@ -50,7 +50,7 @@ def main(folder, out):
     _init(folder)
     res = {"coverage": {
         "mom_symbol_days": len(B.get("mom_bars", {})),
-        "mom_days": len({k.split("|")[1] for k in B["mom_bars"]}),
+        "mom_days": len({k.split("|")[1] for k in B.get("mom_bars", {})}),
         "spy_days": {iv: len(v) for iv, v in B["intraday"]["SPY"].items()},
         "option_days": {s: len(v) for s, v in B.get("options", {}).items()},
     }}
