@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T09:39-05:00",
+  "updated": "2026-12-17T09:40-05:00",
   "slot": "check",
   "mode": "paper",
   "data_feed": "live",
@@ -20,9 +20,9 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 480.67,
-  "open_pnl": -0.43,
-  "equity": 480.24,
-  "at_risk": 100.22,
+  "open_pnl": -2.44,
+  "equity": 478.23,
+  "at_risk": 93.9,
   "positions": [
     {
       "id": 1,
@@ -43,8 +43,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": -4.0,
-      "distance_pct": 5.0,
+      "pnl": -6.0,
+      "distance_pct": 4.8,
       "tp_stage": 0,
       "orig_qty": 1,
       "banked": 0,
@@ -70,7 +70,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 4.41,
-      "pnl": -3.69,
+      "pnl": -3.28,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 41,
@@ -92,12 +92,12 @@
       "credit": 5.9,
       "qty": 12,
       "shares": 12,
-      "max_loss": 9.2,
-      "stop": -9.2,
-      "target": 18.2,
-      "stop_price": 5.9,
-      "target_price": 8.85,
-      "pnl": 7.26,
+      "max_loss": 2.88,
+      "stop": -2.88,
+      "target": 34.68,
+      "stop_price": 5.66,
+      "target_price": 8.79,
+      "pnl": 6.84,
       "distance_pct": null,
       "tp_stage": 1,
       "orig_qty": 20,
@@ -113,7 +113,7 @@
       "cap": 96.13,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": -4.0,
+      "open_pnl": -6.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -181,8 +181,8 @@
       "risk_pct": 0.05,
       "cap": 24.03,
       "max_positions": 2,
-      "at_risk": 18.22,
-      "open_pnl": 3.57,
+      "at_risk": 11.9,
+      "open_pnl": 3.56,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -2774,6 +2774,10 @@
       [
         "09:39",
         480.24
+      ],
+      [
+        "09:40",
+        478.23
       ]
     ]
   },
@@ -2948,6 +2952,10 @@
         [
           "09:39",
           -4.0
+        ],
+        [
+          "09:40",
+          -6.0
         ]
       ],
       "4": [
@@ -3118,6 +3126,10 @@
         [
           "09:39",
           -3.69
+        ],
+        [
+          "09:40",
+          -3.28
         ]
       ],
       "6": [
@@ -3288,6 +3300,10 @@
         [
           "09:39",
           7.26
+        ],
+        [
+          "09:40",
+          6.84
         ]
       ]
     }
@@ -3391,6 +3407,11 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-17T14:40:40+00:00",
+      "agent": "Risk and journal",
+      "text": "Reset FLNC x12 shares stop to 5.66 (was too close to the fill)"
+    },
     {
       "at": "2026-12-17T14:39:29+00:00",
       "agent": "Risk and journal",
@@ -3510,11 +3531,6 @@
       "at": "2026-12-16T15:29:18+00:00",
       "agent": "Risk and journal",
       "text": "POWW x41 shares: back to its planned stop 2.72 and target 3.38"
-    },
-    {
-      "at": "2026-12-16T15:29:18+00:00",
-      "agent": "Risk and journal",
-      "text": "ATPC x76 shares: back to its planned stop 1.44 and target 1.92"
     }
   ]
 }
