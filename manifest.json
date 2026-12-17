@@ -1,0 +1,191 @@
+{
+ "steps": {
+  "daily": {
+   "SPY": [
+    5524,
+    "2005-01-03"
+   ],
+   "QQQ": [
+    5524,
+    "2005-01-03"
+   ],
+   "IWM": [
+    5524,
+    "2005-01-03"
+   ],
+   "DIA": [
+    3183,
+    "2014-04-17"
+   ],
+   "VIX": [
+    5525,
+    "2005-01-03"
+   ],
+   "XLF": [
+    752,
+    "2023-12-18"
+   ],
+   "XLE": [
+    752,
+    "2023-12-18"
+   ],
+   "XLK": [
+    752,
+    "2023-12-18"
+   ],
+   "NVDA": [
+    752,
+    "2023-12-18"
+   ],
+   "AMD": [
+    752,
+    "2023-12-18"
+   ],
+   "SMCI": [
+    752,
+    "2023-12-18"
+   ],
+   "PLTR": [
+    752,
+    "2023-12-18"
+   ],
+   "IONQ": [
+    752,
+    "2023-12-18"
+   ],
+   "RGTI": [
+    752,
+    "2023-12-18"
+   ],
+   "COIN": [
+    752,
+    "2023-12-18"
+   ],
+   "MSTR": [
+    752,
+    "2023-12-18"
+   ],
+   "MARA": [
+    752,
+    "2023-12-18"
+   ],
+   "RIOT": [
+    752,
+    "2023-12-18"
+   ],
+   "OKLO": [
+    752,
+    "2023-12-18"
+   ],
+   "SMR": [
+    752,
+    "2023-12-18"
+   ],
+   "CEG": [
+    752,
+    "2023-12-18"
+   ],
+   "TSLA": [
+    752,
+    "2023-12-18"
+   ],
+   "RIVN": [
+    752,
+    "2023-12-18"
+   ]
+  },
+  "intraday_SPY": {
+   "1min": [
+    "2026-11-18",
+    20
+   ],
+   "5min": [
+    "2026-10-21",
+    40
+   ],
+   "15min": [
+    "2026-10-21",
+    40
+   ]
+  },
+  "intraday_QQQ": {
+   "1min": [
+    "2026-11-18",
+    20
+   ],
+   "5min": [
+    "2026-10-21",
+    40
+   ],
+   "15min": [
+    "2026-10-21",
+    40
+   ]
+  },
+  "options_SPY": {
+   "days": 0
+  },
+  "options_QQQ": {
+   "days": 0
+  },
+  "universe": {
+   "listed": 4928,
+   "quoted": 4922,
+   "kept": 2098
+  },
+  "mom_daily": 2077,
+  "mom_bars": {
+   "days": 40,
+   "requested": 1376,
+   "got": 1344
+  }
+ },
+ "calls": {
+  "n": 3934,
+  "errors": 260
+ },
+ "errors": [
+  "/markets/timesales SPY: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales SPY: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales SPY: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales QQQ: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-11-18 00:00:00.",
+  "/markets/timesales QQQ: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales QQQ: /markets/timesales returned 400: Invalid parameter, start: must be on or after 2026-10-21 00:00:00.",
+  "/markets/timesales SPY261216C00686000: /markets/timesales returned 400: Invalid parameter, SPY261216C00686000: symbol not found.",
+  "/markets/timesales SPY261216P00686000: /markets/timesales returned 400: Invalid parameter, SPY261216P00686000: symbol not found.",
+  "/markets/timesales SPY261216C00687000: /markets/timesales returned 400: Invalid parameter, SPY261216C00687000: symbol not found.",
+  "/markets/timesales SPY261216P00687000: /markets/timesales returned 400: Invalid parameter, SPY261216P00687000: symbol not found.",
+  "/markets/timesales SPY261216C00688000: /markets/timesales returned 400: Invalid parameter, SPY261216C00688000: symbol not found.",
+  "/markets/timesales SPY261216P00688000: /markets/timesales returned 400: Invalid parameter, SPY261216P00688000: symbol not found.",
+  "/markets/timesales SPY261216C00689000: /markets/timesales returned 400: Invalid parameter, SPY261216C00689000: symbol not found.",
+  "/markets/timesales SPY261216P00689000: /markets/timesales returned 400: Invalid parameter, SPY261216P00689000: symbol not found.",
+  "/markets/timesales SPY261216C00690000: /markets/timesales returned 400: Invalid parameter, SPY261216C00690000: symbol not found.",
+  "/markets/timesales SPY261216P00690000: /markets/timesales returned 400: Invalid parameter, SPY261216P00690000: symbol not found.",
+  "/markets/timesales SPY261216C00691000: /markets/timesales returned 400: Invalid parameter, SPY261216C00691000: symbol not found.",
+  "/markets/timesales SPY261216P00691000: /markets/timesales returned 400: Invalid parameter, SPY261216P00691000: symbol not found.",
+  "/markets/timesales SPY261216C00692000: /markets/timesales returned 400: Invalid parameter, SPY261216C00692000: symbol not found.",
+  "/markets/timesales SPY261216P00692000: /markets/timesales returned 400: Invalid parameter, SPY261216P00692000: symbol not found.",
+  "/markets/timesales SPY261216C00693000: /markets/timesales returned 400: Invalid parameter, SPY261216C00693000: symbol not found.",
+  "/markets/timesales SPY261216P00693000: /markets/timesales returned 400: Invalid parameter, SPY261216P00693000: symbol not found.",
+  "/markets/timesales SPY261216C00694000: /markets/timesales returned 400: Invalid parameter, SPY261216C00694000: symbol not found.",
+  "/markets/timesales SPY261216P00694000: /markets/timesales returned 400: Invalid parameter, SPY261216P00694000: symbol not found.",
+  "/markets/timesales SPY261216C00695000: /markets/timesales returned 400: Invalid parameter, SPY261216C00695000: symbol not found.",
+  "/markets/timesales SPY261216P00695000: /markets/timesales returned 400: Invalid parameter, SPY261216P00695000: symbol not found.",
+  "/markets/timesales SPY261216C00696000: /markets/timesales returned 400: Invalid parameter, SPY261216C00696000: symbol not found.",
+  "/markets/timesales SPY261216P00696000: /markets/timesales returned 400: Invalid parameter, SPY261216P00696000: symbol not found.",
+  "/markets/timesales SPY261216C00697000: /markets/timesales returned 400: Invalid parameter, SPY261216C00697000: symbol not found.",
+  "/markets/timesales SPY261216P00697000: /markets/timesales returned 400: Invalid parameter, SPY261216P00697000: symbol not found.",
+  "/markets/timesales SPY261216C00698000: /markets/timesales returned 400: Invalid parameter, SPY261216C00698000: symbol not found.",
+  "/markets/timesales SPY261216P00698000: /markets/timesales returned 400: Invalid parameter, SPY261216P00698000: symbol not found.",
+  "/markets/timesales SPY261216C00699000: /markets/timesales returned 400: Invalid parameter, SPY261216C00699000: symbol not found.",
+  "/markets/timesales SPY261216P00699000: /markets/timesales returned 400: Invalid parameter, SPY261216P00699000: symbol not found.",
+  "/markets/timesales SPY261216C00700000: /markets/timesales returned 400: Invalid parameter, SPY261216C00700000: symbol not found.",
+  "/markets/timesales SPY261216P00700000: /markets/timesales returned 400: Invalid parameter, SPY261216P00700000: symbol not found.",
+  "/markets/timesales SPY261215C00687000: /markets/timesales returned 400: Invalid parameter, SPY261215C00687000: symbol not found.",
+  "/markets/timesales SPY261215P00687000: /markets/timesales returned 400: Invalid parameter, SPY261215P00687000: symbol not found.",
+  "/markets/timesales SPY261215C00688000: /markets/timesales returned 400: Invalid parameter, SPY261215C00688000: symbol not found.",
+  "/markets/timesales SPY261215P00688000: /markets/timesales returned 400: Invalid parameter, SPY261215P00688000: symbol not found."
+ ],
+ "minutes": 60.8,
+ "bundle_mb": 5.22
+}
