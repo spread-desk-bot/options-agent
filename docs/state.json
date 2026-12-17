@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-17T11:25-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T11:28-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 470.83,
-  "open_pnl": 30.5,
-  "equity": 501.33,
+  "open_pnl": 33.5,
+  "equity": 504.33,
   "at_risk": 40.0,
   "positions": [
     {
@@ -43,13 +43,117 @@
       "target": 57.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 30.5,
+      "pnl": 33.5,
       "distance_pct": null,
       "tp_stage": 1,
       "orig_qty": 1,
       "banked": 0,
       "next_tp": 20.0,
-      "next_tp_pct": 50
+      "next_tp_pct": 50,
+      "detail": {
+        "opened_at": "2026-12-17T15:02:31+00:00",
+        "closed_at": null,
+        "planned": 0.47,
+        "fill": 0.4,
+        "fill_model": "live",
+        "slippage": -0.07,
+        "close_price": null,
+        "legs": [
+          {
+            "occ": "SPY261217C00712000",
+            "type": "call",
+            "strike": 712.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261217C00713000",
+            "type": "call",
+            "strike": 713.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 60.0,
+        "stop_at": 0.0,
+        "target_at": 57.0,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": 1,
+        "banked": 0.0,
+        "underlying": 714.441,
+        "value_now": 0.735,
+        "why": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
+        "technicals": "Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed",
+        "liquidity": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16",
+        "pop": 0.03,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 0dte slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$47 vs $48 cap (10%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$141 at risk after this trade vs $288 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-17T15:02:31+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-17T15:10:29+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1 hit on SPY 712/713 bull call: too small to split, stop up to breakeven."
+          },
+          {
+            "at": "2026-12-17T15:03:32+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 712/713 bull call at $0.40 at the market"
+          },
+          {
+            "at": "2026-12-17T15:02:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (0dte)"
+          },
+          {
+            "at": "2026-12-17T15:02:31+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 712/713 bull call at $0.47 debit"
+          }
+        ]
+      }
     }
   ],
   "sleeves": {
@@ -156,7 +260,7 @@
       "max_positions": 1,
       "at_risk": 40.0,
       "active": true,
-      "open_pnl": 30.5,
+      "open_pnl": 33.5,
       "stats": {
         "trades": 3,
         "win_rate": 66.7,
@@ -2521,11 +2625,36 @@
       "SPY": "Broke up but the daily trend is down",
       "QQQ": "Broke up but the daily trend is down"
     },
+    "detail": {
+      "SPY": {
+        "price": 714.441,
+        "or_high": 711.0253,
+        "or_low": 704.86,
+        "vwap": 710.1826,
+        "daily_close": 696.15,
+        "daily_avg": 718.0625,
+        "m15_close": 713.76,
+        "m15_ema": 703.6862600644994,
+        "at": "11:28 AM"
+      },
+      "QQQ": {
+        "price": 662.0003,
+        "or_high": 657.96,
+        "or_low": 650.19,
+        "vwap": 657.3033,
+        "daily_close": 638.94,
+        "daily_avg": 646.303,
+        "m15_close": 661.115,
+        "m15_ema": 648.109371265571,
+        "at": "11:28 AM"
+      }
+    },
     "date": "2026-12-17"
   },
   "swing": {
     "date": "2026-12-17",
-    "notes": {}
+    "notes": {},
+    "detail": {}
   },
   "active_sleeves": [
     "swing",
@@ -3121,6 +3250,18 @@
       [
         "11:25",
         501.33
+      ],
+      [
+        "11:26",
+        502.33
+      ],
+      [
+        "11:27",
+        501.33
+      ],
+      [
+        "11:28",
+        504.33
       ]
     ]
   },
@@ -3459,6 +3600,18 @@
         [
           "11:25",
           30.5
+        ],
+        [
+          "11:26",
+          31.5
+        ],
+        [
+          "11:27",
+          30.5
+        ],
+        [
+          "11:28",
+          33.5
         ]
       ]
     }
@@ -3479,6 +3632,8 @@
   },
   "closed": [
     {
+      "id": 6,
+      "ticker": "FLNC",
       "label": "FLNC x12 shares",
       "closed_at": "2026-12-17T16:19:24+00:00",
       "realized": 12.6,
@@ -3486,9 +3641,138 @@
       "credit": 5.9,
       "debit": 6.55,
       "mode": "paper",
-      "sleeve": "momentum"
+      "sleeve": "momentum",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 12,
+      "shares": 12,
+      "max_loss": 2.88,
+      "expiration": "2026-12-23",
+      "stop_price": 5.9,
+      "target_price": 8.85,
+      "stop": -2.88,
+      "target": 34.68,
+      "tp_stage": 1,
+      "detail": {
+        "opened_at": "2026-12-16T15:36:18+00:00",
+        "closed_at": "2026-12-17T16:19:24+00:00",
+        "planned": 5.94,
+        "fill": 5.9,
+        "fill_model": "live",
+        "slippage": -0.04,
+        "close_price": 6.55,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -2.88,
+        "target_at": 34.68,
+        "exit_dte": null,
+        "hold_until": "2026-12-23",
+        "width": null,
+        "orig_qty": 20,
+        "banked": 4.8,
+        "underlying": null,
+        "value_now": null,
+        "why": "Gapped up 6% at the open. Broke the 5.86 opening-range high, above VWAP 5.86, volume pace 2.8x. Stop 5.48 under the range low (8% risk), target 6.86 (2R), out by 2026-12-23.",
+        "technicals": "Bullish 3 pts: RSI (60); MACD histogram (+0.135 (rising)); Volume confirmation (up day on 2.8x volume)",
+        "liquidity": "volume pace 2.8x normal, stock bid/ask 0.17%",
+        "pop": null,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "1 of 2 momentum stocks slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$9 vs $24 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "Next earnings 2027-02-25"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Gapped up 6% at the open. Broke the 5.86 opening-range high, above VWAP 5.86, volume pace 2.8x. Stop 5.48 under the range low (8% risk), target 6.86 (2R), out by 2026-12-23."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "3 pts. Bullish 3 pts: RSI (60); MACD histogram (+0.135 (rising)); Volume confirmation (up day on 2.8x volume)"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "volume pace 2.8x normal, stock bid/ask 0.17%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$100 at risk after this trade vs $286 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-16T15:36:18+00:00",
+        "ta_score": 3,
+        "events": [
+          {
+            "at": "2026-12-17T16:19:24+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (paused): FLNC x12 shares sold at the bid $6.55, +13"
+          },
+          {
+            "at": "2026-12-17T16:19:24+00:00",
+            "agent": "Risk and journal",
+            "text": "FLNC x12 shares: its strategy is paused, closing it."
+          },
+          {
+            "at": "2026-12-17T15:24:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Restored FLNC x12 shares ladder stop 5.90"
+          },
+          {
+            "at": "2026-12-17T14:40:40+00:00",
+            "agent": "Risk and journal",
+            "text": "Reset FLNC x12 shares stop to 5.66 (was too close to the fill)"
+          },
+          {
+            "at": "2026-12-17T14:39:29+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1 hit on FLNC x20 shares: sold 8 (40%), stop up to $5.90."
+          },
+          {
+            "at": "2026-12-17T14:39:29+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1: sold 8 of FLNC x20 shares at $6.50, +4.80"
+          },
+          {
+            "at": "2026-12-16T15:37:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): FLNC x20 shares at $5.90 at the market"
+          },
+          {
+            "at": "2026-12-16T15:36:18+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: FLNC stock (momentum stocks)"
+          },
+          {
+            "at": "2026-12-16T15:36:18+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: FLNC x20 shares at $5.94"
+          }
+        ]
+      }
     },
     {
+      "id": 1,
+      "ticker": "IWM",
       "label": "IWM 274/275 bear call",
       "closed_at": "2026-12-17T16:19:23+00:00",
       "realized": -16.0,
@@ -3496,9 +3780,131 @@
       "credit": 0.18,
       "debit": 0.34,
       "mode": "paper",
-      "sleeve": "credit"
+      "sleeve": "credit",
+      "structure": "bear_call",
+      "kind": "credit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 82.0,
+      "expiration": "2027-01-22",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -41.0,
+      "target": 9.0,
+      "tp_stage": 0,
+      "detail": {
+        "opened_at": "2026-12-14T17:27:46+00:00",
+        "closed_at": "2026-12-17T16:19:23+00:00",
+        "planned": 0.27,
+        "fill": 0.18,
+        "fill_model": null,
+        "slippage": 0.09,
+        "close_price": 0.34,
+        "legs": [
+          {
+            "occ": "IWM270122C00274000",
+            "type": "call",
+            "strike": 274.0,
+            "side": "short"
+          },
+          {
+            "occ": "IWM270122C00275000",
+            "type": "call",
+            "strike": 275.0,
+            "side": "long"
+          }
+        ],
+        "max_profit": 18.0,
+        "stop_at": -41.0,
+        "target_at": 9.0,
+        "exit_dte": 21,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": 1,
+        "banked": 0.0,
+        "underlying": null,
+        "value_now": null,
+        "why": "Bearish trend. Short 274 call sits above HTF resistance 268.96 and at least 0.6x the 7.0% expected move away.",
+        "technicals": "Bearish 5 pts: Trend (20/50-day) (price 262.47, 20d 269.56, 50d 274.58); Long-term (200-day) (below 280.13); RSI (38); MACD histogram (-0.784 (falling)); Market structure (lower highs and lower lows)",
+        "liquidity": "274C OI 269 vol 65 2.30/2.35; 275C OI 220 vol 149 2.03/2.09; stock volume 0.4x normal",
+        "pop": 0.75,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 credit spreads slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$79 vs $100 cap (20%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Beyond HTF level and expected-move buffer",
+            "passed": true,
+            "detail": "Bearish trend. Short 274 call sits above HTF resistance 268.96 and at least 0.6x the 7.0% expected move away."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "5 pts. Bearish 5 pts: Trend (20/50-day) (price 262.47, 20d 269.56, 50d 274.58); Long-term (200-day) (below 280.13); RSI (38); MACD histogram (-0.784 (falling)); Market structure (lower highs and lower lows)"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "274C OI 269 vol 65 2.30/2.35; 275C OI 220 vol 149 2.03/2.09; stock volume 0.4x normal"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$79 at risk after this trade vs $300 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-14T17:27:46+00:00",
+        "ta_score": 5,
+        "events": [
+          {
+            "at": "2026-12-17T16:19:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (paused): IWM 274/275 bear call bought back at the ask $0.34, -16"
+          },
+          {
+            "at": "2026-12-17T16:19:22+00:00",
+            "agent": "Risk and journal",
+            "text": "IWM 274/275 bear call: its strategy is paused, closing it."
+          },
+          {
+            "at": "2026-12-14T19:55:20+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill: IWM 274/275 bear call at $0.18"
+          },
+          {
+            "at": "2026-12-14T17:27:46+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: IWM bear call (credit spreads)"
+          },
+          {
+            "at": "2026-12-14T17:27:46+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: IWM 274/275 bear call at $0.27 credit"
+          }
+        ]
+      }
     },
     {
+      "id": 4,
+      "ticker": "POWW",
       "label": "POWW x41 shares",
       "closed_at": "2026-12-17T16:19:23+00:00",
       "realized": -1.64,
@@ -3506,9 +3912,128 @@
       "credit": 2.94,
       "debit": 2.9,
       "mode": "paper",
-      "sleeve": "momentum"
+      "sleeve": "momentum",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 41,
+      "shares": 41,
+      "max_loss": 9.02,
+      "expiration": "2026-12-22",
+      "stop_price": 2.72,
+      "target_price": 4.41,
+      "stop": -9.02,
+      "target": 18.04,
+      "tp_stage": 0,
+      "detail": {
+        "opened_at": "2026-12-15T18:45:48+00:00",
+        "closed_at": "2026-12-17T16:19:23+00:00",
+        "planned": 2.94,
+        "fill": 2.94,
+        "fill_model": "repriced",
+        "slippage": 0.0,
+        "close_price": 2.9,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -9.02,
+        "target_at": 18.04,
+        "exit_dte": null,
+        "hold_until": "2026-12-22",
+        "width": null,
+        "orig_qty": 41,
+        "banked": 0.0,
+        "underlying": null,
+        "value_now": null,
+        "why": "Up 5% on 3.5x volume, closed near the high and above its 20-day average. Stop 2.72 (7% risk), target 3.38 (2R), out by 2026-12-22.",
+        "technicals": "Bullish 3 pts: RSI (65); Volume confirmation (up day on 3.5x volume); Candle (bullish engulfing)",
+        "liquidity": "3.5x normal volume, $7.6M traded, stock bid/ask 0.34%",
+        "pop": null,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "1 of 2 momentum stocks slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$9 vs $24 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "Next earnings 2027-02-09"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Up 5% on 3.5x volume, closed near the high and above its 20-day average. Stop 2.72 (7% risk), target 3.38 (2R), out by 2026-12-22."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "3 pts. Bullish 3 pts: RSI (65); Volume confirmation (up day on 3.5x volume); Candle (bullish engulfing)"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "3.5x normal volume, $7.6M traded, stock bid/ask 0.34%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$92 at risk after this trade vs $293 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-15T18:45:47+00:00",
+        "ta_score": 3,
+        "events": [
+          {
+            "at": "2026-12-17T16:19:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (paused): POWW x41 shares sold at the bid $2.90, -2"
+          },
+          {
+            "at": "2026-12-17T16:19:23+00:00",
+            "agent": "Risk and journal",
+            "text": "POWW x41 shares: its strategy is paused, closing it."
+          },
+          {
+            "at": "2026-12-16T15:29:18+00:00",
+            "agent": "Risk and journal",
+            "text": "POWW x41 shares: back to its planned stop 2.72 and target 3.38"
+          },
+          {
+            "at": "2026-12-16T15:25:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Re-priced POWW x41 shares to its live-price entry $2.94 (the sandbox had filled it on delayed prices)"
+          },
+          {
+            "at": "2026-12-15T18:50:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill: POWW x41 shares at $2.87"
+          },
+          {
+            "at": "2026-12-15T18:45:48+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: POWW stock (momentum stocks)"
+          },
+          {
+            "at": "2026-12-15T18:45:48+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: POWW x41 shares at $2.94"
+          }
+        ]
+      }
     },
     {
+      "id": 8,
+      "ticker": "SPY",
       "label": "SPY 694/695 bull call",
       "closed_at": "2026-12-16T18:46:18+00:00",
       "realized": 20.0,
@@ -3516,9 +4041,131 @@
       "credit": 0.37,
       "debit": 0.57,
       "mode": "paper",
-      "sleeve": "zerodte"
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 37.0,
+      "expiration": "2026-12-16",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -18.5,
+      "target": 18.5,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-16T17:04:20+00:00",
+        "closed_at": "2026-12-16T18:46:18+00:00",
+        "planned": 0.37,
+        "fill": 0.37,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": 0.57,
+        "legs": [
+          {
+            "occ": "SPY261216C00694000",
+            "type": "call",
+            "strike": 694.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261216C00695000",
+            "type": "call",
+            "strike": 695.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 63.0,
+        "stop_at": -18.5,
+        "target_at": 18.5,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 693.15 broke its opening range high 692.39 and is above VWAP. Buy the 694 call, sell the 695, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
+        "technicals": "Broke the 30-min range high 692.39, above VWAP 690.62, daily trend mixed",
+        "liquidity": "694C OI 2663 vol 149247 1.22/1.23; 695C OI 5869 vol 198546 0.85/0.86",
+        "pop": 0.16,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 0dte slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$37 vs $46 cap (10%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 693.15 broke its opening range high 692.39 and is above VWAP. Buy the 694 call, sell the 695, expiring today. +50% / -50% of the debit, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. Broke the 30-min range high 692.39, above VWAP 690.62, daily trend mixed"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "694C OI 2663 vol 149247 1.22/1.23; 695C OI 5869 vol 198546 0.85/0.86"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$137 at risk after this trade vs $274 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-16T17:04:20+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-16T18:46:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (target): SPY 694/695 bull call sold at the bid $0.57, +20"
+          },
+          {
+            "at": "2026-12-16T18:46:17+00:00",
+            "agent": "Risk and journal",
+            "text": "TARGET HIT on SPY 694/695 bull call: +$20. Close to lock it in."
+          },
+          {
+            "at": "2026-12-16T17:06:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 694/695 bull call at $0.37 at the limit"
+          },
+          {
+            "at": "2026-12-16T17:04:20+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (0dte)"
+          },
+          {
+            "at": "2026-12-16T17:04:20+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 694/695 bull call at $0.37 debit"
+          }
+        ]
+      }
     },
     {
+      "id": 7,
+      "ticker": "QQQ",
       "label": "QQQ 630/629 bear put",
       "closed_at": "2026-12-16T17:04:18+00:00",
       "realized": -21.0,
@@ -3526,9 +4173,131 @@
       "credit": 0.37,
       "debit": 0.16,
       "mode": "paper",
-      "sleeve": "zerodte"
+      "sleeve": "zerodte",
+      "structure": "bear_put",
+      "kind": "debit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 37.0,
+      "expiration": "2026-12-16",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -18.5,
+      "target": 18.5,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-16T16:03:23+00:00",
+        "closed_at": "2026-12-16T17:04:18+00:00",
+        "planned": 0.37,
+        "fill": 0.37,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": 0.16,
+        "legs": [
+          {
+            "occ": "QQQ261216P00630000",
+            "type": "put",
+            "strike": 630.0,
+            "side": "long"
+          },
+          {
+            "occ": "QQQ261216P00629000",
+            "type": "put",
+            "strike": 629.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 63.0,
+        "stop_at": -18.5,
+        "target_at": 18.5,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "QQQ 630.47 broke its opening range low 630.62 and is below VWAP. Buy the 630 put, sell the 629, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
+        "technicals": "Broke the 30-min range low 630.62, below VWAP 633.84, daily trend mixed",
+        "liquidity": "630P OI 4713 vol 156993 2.15/2.16; 629P OI 2632 vol 68721 1.78/1.79",
+        "pop": 0.4,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 0dte slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$37 vs $48 cap (10%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "QQQ 630.47 broke its opening range low 630.62 and is below VWAP. Buy the 630 put, sell the 629, expiring today. +50% / -50% of the debit, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. Broke the 30-min range low 630.62, below VWAP 633.84, daily trend mixed"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "630P OI 4713 vol 156993 2.15/2.16; 629P OI 2632 vol 68721 1.78/1.79"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$137 at risk after this trade vs $286 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-16T16:03:22+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-16T17:04:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (stop): QQQ 630/629 bear put sold at the bid $0.16, -21"
+          },
+          {
+            "at": "2026-12-16T17:04:18+00:00",
+            "agent": "Risk and journal",
+            "text": "STOP HIT on QQQ 630/629 bear put: P&L $-20 vs stop $-18. Close it."
+          },
+          {
+            "at": "2026-12-16T16:20:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): QQQ 630/629 bear put at $0.37 at the limit"
+          },
+          {
+            "at": "2026-12-16T16:03:23+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: QQQ bear put (0dte)"
+          },
+          {
+            "at": "2026-12-16T16:03:23+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: QQQ 630/629 bear put at $0.37 debit"
+          }
+        ]
+      }
     },
     {
+      "id": 3,
+      "ticker": "ATPC",
       "label": "ATPC x76 shares",
       "closed_at": "2026-12-16T15:36:16+00:00",
       "realized": -12.92,
@@ -3536,9 +4305,133 @@
       "credit": 1.6,
       "debit": 1.43,
       "mode": "paper",
-      "sleeve": "momentum"
+      "sleeve": "momentum",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 76,
+      "shares": 76,
+      "max_loss": 12.16,
+      "expiration": "2026-12-22",
+      "stop_price": 1.44,
+      "target_price": 1.92,
+      "stop": -12.16,
+      "target": 24.32,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-15T18:35:25+00:00",
+        "closed_at": "2026-12-16T15:36:16+00:00",
+        "planned": 1.6,
+        "fill": 1.6,
+        "fill_model": "repriced",
+        "slippage": 0.0,
+        "close_price": 1.43,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -12.16,
+        "target_at": 24.32,
+        "exit_dte": null,
+        "hold_until": "2026-12-22",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "Up 36% on 1140.0x volume, closed near the high and above its 20-day average. Stop 1.44 (10% risk), target 1.92 (2R), out by 2026-12-22.",
+        "technicals": "Bullish 3 pts: RSI (62); MACD histogram (+0.040 (rising)); Market structure (higher highs and higher lows); Volume confirmation (up day on 1140.0x volume). Against: Extension",
+        "liquidity": "1140.0x normal volume, $56.5M traded, stock bid/ask 0.63%",
+        "pop": null,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 momentum stocks slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$12 vs $24 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "Next earnings 2027-02-24"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Up 36% on 1140.0x volume, closed near the high and above its 20-day average. Stop 1.44 (10% risk), target 1.92 (2R), out by 2026-12-22."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "3 pts. Bullish 3 pts: RSI (62); MACD histogram (+0.040 (rising)); Market structure (higher highs and higher lows); Volume confirmation (up day on 1140.0x volume). Against: Extension"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "1140.0x normal volume, $56.5M traded, stock bid/ask 0.63%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$94 at risk after this trade vs $293 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-15T18:35:24+00:00",
+        "ta_score": 3,
+        "events": [
+          {
+            "at": "2026-12-16T15:36:16+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (stop): ATPC x76 shares sold at the bid $1.43, -13"
+          },
+          {
+            "at": "2026-12-16T15:36:15+00:00",
+            "agent": "Risk and journal",
+            "text": "STOP HIT on ATPC x76 shares: 1.43 at or under the 1.44 stop. Sell it."
+          },
+          {
+            "at": "2026-12-16T15:29:18+00:00",
+            "agent": "Risk and journal",
+            "text": "ATPC x76 shares: back to its planned stop 1.44 and target 1.92"
+          },
+          {
+            "at": "2026-12-16T15:25:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Re-priced ATPC x76 shares to its live-price entry $1.60 (the sandbox had filled it on delayed prices)"
+          },
+          {
+            "at": "2026-12-15T18:55:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Reset ATPC x76 shares stop to 1.30 (was too close to the fill)"
+          },
+          {
+            "at": "2026-12-15T18:40:21+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill: ATPC x76 shares at $1.45"
+          },
+          {
+            "at": "2026-12-15T18:35:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: ATPC stock (momentum stocks)"
+          },
+          {
+            "at": "2026-12-15T18:35:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: ATPC x76 shares at $1.60"
+          }
+        ]
+      }
     },
     {
+      "id": 5,
+      "ticker": "SPY",
       "label": "SPY 693/694 bull call",
       "closed_at": "2026-12-16T15:25:20+00:00",
       "realized": 2.0,
@@ -3546,9 +4439,141 @@
       "credit": 0.43,
       "debit": 0.45,
       "mode": "paper",
-      "sleeve": "zerodte"
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 43.0,
+      "expiration": "2026-12-16",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -21.5,
+      "target": 21.5,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-16T15:18:19+00:00",
+        "closed_at": "2026-12-16T15:25:20+00:00",
+        "planned": 0.43,
+        "fill": 0.43,
+        "fill_model": "repriced",
+        "slippage": 0.0,
+        "close_price": 0.45,
+        "legs": [
+          {
+            "occ": "SPY261216C00693000",
+            "type": "call",
+            "strike": 693.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261216C00694000",
+            "type": "call",
+            "strike": 694.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 57.0,
+        "stop_at": -21.5,
+        "target_at": 21.5,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 692.57 broke its opening range high 692.39 and is above VWAP. Buy the 693 call, sell the 694, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
+        "technicals": "Broke the 30-min range high 692.39, above VWAP 690.68, daily trend mixed",
+        "liquidity": "693C OI 3061 vol 69832 1.84/1.85; 694C OI 2663 vol 47938 1.41/1.42",
+        "pop": 0.2,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 0dte slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$43 vs $49 cap (10%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 692.57 broke its opening range high 692.39 and is above VWAP. Buy the 693 call, sell the 694, expiring today. +50% / -50% of the debit, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. Broke the 30-min range high 692.39, above VWAP 690.68, daily trend mixed"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "693C OI 3061 vol 69832 1.84/1.85; 694C OI 2663 vol 47938 1.41/1.42"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$143 at risk after this trade vs $293 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-16T15:18:19+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-16T15:25:20+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close settled: SPY 693/694 bull call at $0.45, +2"
+          },
+          {
+            "at": "2026-12-16T15:25:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Re-priced SPY 693/694 bull call to its live-price entry $0.43 (the sandbox had filled it on delayed prices)"
+          },
+          {
+            "at": "2026-12-16T15:19:16+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close sent for SPY 693/694 bull call (target) at $0.45 credit"
+          },
+          {
+            "at": "2026-12-16T15:19:16+00:00",
+            "agent": "Risk and journal",
+            "text": "TARGET HIT on SPY 693/694 bull call: +$21. Close to lock it in."
+          },
+          {
+            "at": "2026-12-16T15:19:14+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill: SPY 693/694 bull call at $0.24"
+          },
+          {
+            "at": "2026-12-16T15:18:19+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (0dte)"
+          },
+          {
+            "at": "2026-12-16T15:18:19+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 693/694 bull call at $0.43 debit"
+          }
+        ]
+      }
     },
     {
+      "id": 2,
+      "ticker": "UCAR",
       "label": "UCAR x37 shares",
       "closed_at": "2026-12-15T16:00:35+00:00",
       "realized": -12.21,
@@ -3556,7 +4581,119 @@
       "credit": 3.335,
       "debit": 3.005,
       "mode": "paper",
-      "sleeve": "momentum"
+      "sleeve": "momentum",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 37,
+      "shares": 37,
+      "max_loss": 11.29,
+      "expiration": "2026-12-22",
+      "stop_price": 3.03,
+      "target_price": 4.05,
+      "stop": -11.29,
+      "target": 26.45,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-15T15:40:35+00:00",
+        "closed_at": "2026-12-15T16:00:35+00:00",
+        "planned": 3.37,
+        "fill": 3.335,
+        "fill_model": null,
+        "slippage": -0.04,
+        "close_price": 3.005,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -11.29,
+        "target_at": 26.45,
+        "exit_dte": null,
+        "hold_until": "2026-12-22",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "Up 17% on 391.7x volume, closed near the high and above its 20-day average. Stop 3.03 (10% risk), target 4.05 (2R), out by 2026-12-22.",
+        "technicals": "Bullish 3 pts: RSI (55); MACD histogram (+0.005 (rising)); Volume confirmation (up day on 391.7x volume)",
+        "liquidity": "391.7x normal volume, $17.4M traded, stock bid/ask 0.9%",
+        "pop": null,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 momentum stocks slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$13 vs $25 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "Next earnings 2027-02-24"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Up 17% on 391.7x volume, closed near the high and above its 20-day average. Stop 3.03 (10% risk), target 4.05 (2R), out by 2026-12-22."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "3 pts. Bullish 3 pts: RSI (55); MACD histogram (+0.005 (rising)); Volume confirmation (up day on 391.7x volume)"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "391.7x normal volume, $17.4M traded, stock bid/ask 0.9%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$95 at risk after this trade vs $300 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-15T15:40:35+00:00",
+        "ta_score": 3,
+        "events": [
+          {
+            "at": "2026-12-15T16:00:35+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close filled: UCAR x37 shares for -12"
+          },
+          {
+            "at": "2026-12-15T15:55:21+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close sent for UCAR x37 shares (stop) at market"
+          },
+          {
+            "at": "2026-12-15T15:55:21+00:00",
+            "agent": "Risk and journal",
+            "text": "STOP HIT on UCAR x37 shares: 3.00 at or under the 3.03 stop. Sell it."
+          },
+          {
+            "at": "2026-12-15T15:45:29+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill: UCAR x37 shares at $3.33"
+          },
+          {
+            "at": "2026-12-15T15:40:35+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: UCAR stock (momentum stocks)"
+          },
+          {
+            "at": "2026-12-15T15:40:35+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: UCAR x37 shares at $3.37"
+          }
+        ]
+      }
     }
   ],
   "equity_curve": [
