@@ -1,0 +1,232 @@
+"""Download price history from Tradier for the backtests (runs in GitHub Actions, where the
+live-data token is). Read-only market data calls only.
+
+The bundle is encrypted with backtest/bt_pub.pem before it leaves the runner (the repo is
+public and the data is licensed to the account holder), and pushed to the bt-data branch.
+A manifest with counts and coverage, but no prices, is pushed next to it.
+
+What it gets:
+  - Daily bars: SPY, QQQ, IWM, DIA, VIX since 2005; the option watchlist for 3 years.
+  - Intraday bars for SPY and QQQ at 1, 5 and 15 minutes, as far back as Tradier serves them.
+  - 5-minute bars for SPY and QQQ same-day options (strikes across each day's range), if
+    Tradier still serves expired contracts.
+  - Momentum: daily bars for every listed stock that trades near $1 to $10, then 5-minute bars
+    for each day's gappers and the previous day's strong closers.
+"""
+from __future__ import annotations
+
+import base64
+import datetime as dt
+import gzip
+import json
+import os
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from agent.tradier import Tradier, _as_list  # noqa: E402
+from agent.config import WATCHLIST  # noqa: E402
+
+RATE_PER_MIN = 65   # leaves room for the live bot on the same token (Tradier allows 120 a minute)
+_last = [0.0]
+CALLS = {"n": 0, "errors": 0}
+ERRORS: list[str] = []
+
+
+def throttle():
+    gap = 60.0 / RATE_PER_MIN
+    wait = _last[0] + gap - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+
+
+def get(T, path, **params):
+    throttle()
+    CALLS["n"] += 1
+    try:
+        return T._get(path, **params)
+    except Exception as e:  # keep going, record it
+        CALLS["errors"] += 1
+        if len(ERRORS) < 40:
+            ERRORS.append(f"{path} {params.get('symbol', '')}: {str(e)[:150]}")
+        return {}
+
+
+def history(T, sym, start, end=None, interval="daily"):
+    d = get(T, "/markets/history", symbol=sym, interval=interval, start=start,
+            end=end or dt.date.today().isoformat())
+    out = []
+    for b in _as_list((d.get("history") or {}).get("day")):
+        try:
+            out.append([b["date"], float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"]),
+                        float(b.get("volume") or 0)])
+        except (KeyError, TypeError, ValueError):
+            pass
+    return out
+
+
+def timesales(T, sym, start, end, interval):
+    d = get(T, "/markets/timesales", symbol=sym, interval=interval, start=start, end=end,
+            session_filter="open")
+    out = []
+    for b in _as_list((d.get("series") or {}).get("data")):
+        try:
+            out.append([str(b["time"]), float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"]),
+                        float(b.get("volume") or 0)])
+        except (KeyError, TypeError, ValueError):
+            pass
+    return out
+
+
+def occ(root, day: str, kind: str, strike: float) -> str:
+    y, m, d = day.split("-")
+    return f"{root}{y[2:]}{m}{d}{kind}{int(round(strike * 1000)):08d}"
+
+
+def main():
+    t0 = time.time()
+    T = Tradier(os.environ["TRADIER_DATA_TOKEN"], env="production", data_only=True)
+    today = dt.date.today()
+    data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
+            "daily": {}, "intraday": {}, "options": {}, "mom_bars": {}, "mom_daily": {}}
+    man = {"steps": {}}
+
+    # 1. Long daily history.
+    for s in ["SPY", "QQQ", "IWM", "DIA", "VIX"]:
+        data["daily"][s] = history(T, s, "2005-01-01")
+    for s in WATCHLIST:
+        if s not in data["daily"]:
+            data["daily"][s] = history(T, s, (today - dt.timedelta(days=3 * 365)).isoformat())
+    man["steps"]["daily"] = {k: [len(v), v[0][0] if v else None] for k, v in data["daily"].items()}
+
+    # 2. SPY / QQQ intraday at each timeframe, as far back as served (one request per day keeps
+    #    responses small and shows exactly which days exist).
+    days = [d[0] for d in data["daily"]["SPY"] if d[0] >= (today - dt.timedelta(days=95)).isoformat()]
+    for s in ["SPY", "QQQ"]:
+        data["intraday"][s] = {}
+        for iv in ["1min", "5min", "15min"]:
+            got = {}
+            for day in reversed(days):
+                bars = timesales(T, s, f"{day} 09:30", f"{day} 16:00", iv)
+                if bars:
+                    got[day] = bars
+                elif len(got) > 3:
+                    break   # older days not served at this interval
+            data["intraday"][s][iv] = got
+        man["steps"][f"intraday_{s}"] = {iv: sorted(v)[:1] + [len(v)] for iv, v in data["intraday"][s].items()}
+
+    # 3. Same-day options on SPY / QQQ, 5-minute bars, for strikes across each day's range.
+    for s in ["SPY", "QQQ"]:
+        five = data["intraday"][s]["5min"]
+        data["options"][s] = {}
+        served = 0
+        for i, day in enumerate(sorted(five, reverse=True)):
+            bars = five[day]
+            lo = min(b[3] for b in bars)
+            hi = max(b[2] for b in bars)
+            strikes = range(int(lo) - 1, int(hi) + 3)
+            got = {}
+            for k in strikes:
+                for kind in "CP":
+                    sym = occ(s, day, kind, k)
+                    b = timesales(T, sym, f"{day} 09:30", f"{day} 16:00", "5min")
+                    if b:
+                        got[f"{kind}{k}"] = b
+            if got:
+                served += 1
+                data["options"][s][day] = got
+            if i >= 2 and served == 0:
+                break   # expired contracts aren't served
+        man["steps"][f"options_{s}"] = {"days": len(data["options"][s])}
+
+    # 4. Momentum universe: listed common stocks, trading near $1 to $10 now.
+    syms = []
+    try:
+        c = sqlite3.connect("data/agent.db")
+        row = c.execute("select value from kv where key='universe'").fetchone()
+        syms = json.loads(row[0])["symbols"] if row else []
+    except Exception as e:
+        ERRORS.append(f"universe: {e}")
+    quotes = {}
+    for i in range(0, len(syms), 350):
+        throttle()
+        CALLS["n"] += 1
+        try:
+            part = T.quotes_bulk(syms[i:i + 350], chunk=350)
+            quotes.update(part)
+        except Exception as e:
+            ERRORS.append(f"quotes: {str(e)[:150]}")
+    keep = []
+    for s, q in quotes.items():
+        try:
+            last, avg = float(q.get("last") or 0), float(q.get("average_volume") or 0)
+        except (TypeError, ValueError):
+            continue
+        if 0.5 <= last <= 25 and avg * last >= 200_000:
+            keep.append(s)
+    man["steps"]["universe"] = {"listed": len(syms), "quoted": len(quotes), "kept": len(keep)}
+    start = (today - dt.timedelta(days=150)).isoformat()
+    for s in keep:
+        h = history(T, s, start)
+        if h:
+            data["mom_daily"][s] = h
+    man["steps"]["mom_daily"] = len(data["mom_daily"])
+
+    # 5. Candidate days: gappers (open 4%+ over yesterday's close, $1 to $10) and yesterday's
+    #    strong closers. 5-minute bars for each, on every day the 5-minute SPY data covers.
+    five_days = set(data["intraday"]["SPY"]["5min"])
+    want: dict[str, set] = {}
+    for s, h in data["mom_daily"].items():
+        for j in range(21, len(h)):
+            d, o, hi, lo, c, v = h[j]
+            pc = h[j - 1][4]
+            if d not in five_days or pc <= 0:
+                continue
+            avg_dv = sum(x[4] * x[5] for x in h[j - 20:j]) / 20
+            gap = o / pc - 1
+            if 1 <= o <= 10 and gap >= 0.04 and avg_dv >= 300_000:
+                want.setdefault(d, set()).add((s, gap, "gap"))
+            # strong close on day j-1 -> watch on day j
+            pd, po, ph, pl, pcl, pv = h[j - 1]
+            ppc = h[j - 2][4]
+            avg_v = sum(x[5] for x in h[j - 21:j - 1]) / 20
+            if (1 <= pcl <= 5 and ppc > 0 and 5 <= 100 * (pcl / ppc - 1) <= 40 and avg_v and pv / avg_v >= 3
+                    and pcl * pv >= 5_000_000 and ph > pl and (pcl - pl) / (ph - pl) >= 0.6):
+                want.setdefault(d, set()).add((s, 0.0, "closer"))
+    n_req = 0
+    for d in sorted(want, reverse=True):
+        rows = sorted(want[d], key=lambda r: (r[2] != "closer", -r[1]))[:45]
+        for s, gap, src in rows:
+            b = timesales(T, s, f"{d} 09:30", f"{d} 16:00", "5min")
+            n_req += 1
+            if b:
+                data["mom_bars"][f"{s}|{d}"] = {"src": src, "bars": b}
+    man["steps"]["mom_bars"] = {"days": len(want), "requested": n_req, "got": len(data["mom_bars"])}
+
+    man["calls"] = CALLS
+    man["errors"] = ERRORS
+    man["minutes"] = round((time.time() - t0) / 60, 1)
+
+    # Encrypt and write.
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+    raw = gzip.compress(json.dumps(data, separators=(",", ":")).encode())
+    key = Fernet.generate_key()
+    pub = serialization.load_pem_public_key(Path("backtest/bt_pub.pem").read_bytes())
+    wrapped = pub.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    out = Path("bt-out")
+    out.mkdir(exist_ok=True)
+    (out / "bundle.key").write_bytes(base64.b64encode(wrapped))
+    (out / "bundle.enc").write_bytes(Fernet(key).encrypt(raw))
+    man["bundle_mb"] = round(len(raw) / 1e6, 2)
+    (out / "manifest.json").write_text(json.dumps(man, indent=1))
+    print(json.dumps(man, indent=1)[:4000])
+
+
+if __name__ == "__main__":
+    main()
