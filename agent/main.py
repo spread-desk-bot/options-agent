@@ -1123,6 +1123,15 @@ def main(argv=None) -> int:
             desk.auto()
         else:
             desk.run(a.slot, force=a.force)
+    except Exception:
+        # Keep the error in the journal (it's committed below) so it can be read without the run logs.
+        import traceback
+        tb = traceback.format_exc()
+        try:
+            desk.j.set("last_error", json.dumps({"at": now_et().isoformat(timespec="seconds"), "trace": tb[-3000:]}))
+        except Exception:
+            pass
+        raise
     finally:
         desk.mark_changes()
     return 0
