@@ -11,7 +11,7 @@ Universe: every exchange-listed US common stock (Finnhub symbol list, refreshed 
    no more than 3% past the break.
 
 Every ticket has a stop under the opening-range low (4% to 10% risk), a resting stop order
-at the broker, a 2R target and a one-week time limit.
+at the broker and scaled take-profits. Entries 10:00 to 11:30 AM only; nothing is held overnight.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ BREAKOUT_MAX_EXT = 0.03            # no more than 3% past the range high
 MIN_VOLUME_PACE = 2.0              # today's volume vs a normal day at this time of day
 MIN_EARLY_DOLLAR_VOLUME = 1_000_000
 OR_END = (10, 0)
-LAST_ENTRY = (14, 30)
+LAST_ENTRY = (11, 30)      # afternoon breakouts in cheap stocks fade too often
 MAX_LIVE_NAMES = 10
 LAST_WATCH_ROWS: dict = {}   # latest watchlist table for the website (kept out of the journal)
 LISTED = {"XNAS", "XNYS", "XASE", "ARCX", "BATS", "XNGS", "XNCM", "XNMS", "IEXG"}
@@ -284,7 +284,7 @@ def breakout_ticket(name: dict, q: dict, bars_5m: list[dict], daily, equity: flo
     if (now.hour, now.minute) < OR_END or not done or hi is None:
         return no("Opening range still forming (9:30 to 10:00)")
     if (now.hour, now.minute) > LAST_ENTRY:
-        return no("Past 2:30 PM, no new entries")
+        return no("Past 11:30 AM, no new entries")
     if not last:
         return no("No quote")
     if last <= hi:
@@ -362,7 +362,7 @@ def breakouts(md, journal, quotes: dict, equity: float, earnings_for, now: dt.da
         # Outside entry hours: no bar lookups (keeps each run under a minute), just keep the table.
         prev = LAST_WATCH_ROWS
         old = {r["ticker"]: r for r in prev.get("rows", [])} if prev.get("date") == day else {}
-        note = "Past 2:30 PM, no new entries" if (now.hour, now.minute) > LAST_ENTRY else "Waiting for the open"
+        note = "Past 11:30 AM, no new entries" if (now.hour, now.minute) > LAST_ENTRY else "Waiting for the open"
         rows = [{**old.get(n["ticker"], {"ticker": n["ticker"], "source": n["source"]}), "note": note} for n in names]
         LAST_WATCH_ROWS.clear(); LAST_WATCH_ROWS.update({"date": day, "rows": rows})
         return []

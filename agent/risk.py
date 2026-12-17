@@ -137,6 +137,12 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
                 alerts.append(("target", f"TARGET HIT on {position.label()}: {price:.2f}. Take the profit."))
         if position.hold_until and today.isoformat() >= position.hold_until:
             alerts.append(("time", f"{position.label()} reached its time limit. Exit per the plan."))
+        elif getattr(position, "sleeve", None) == "momentum":
+            # No overnight holds: cheap stocks gap against you while you can't get out.
+            from zoneinfo import ZoneInfo
+            now = dt.datetime.now(ZoneInfo("America/New_York"))
+            if now.weekday() < 5 and (15, 50) <= (now.hour, now.minute) < (16, 0):
+                alerts.append(("time", f"{position.label()}: 3:50 PM, momentum trades don't hold overnight."))
         if next_earnings and next_earnings != "none" and position.hold_until and next_earnings <= position.hold_until:
             alerts.append(("earnings", f"{position.label()}: earnings {next_earnings} before the planned exit."))
         pct_t = round(100 * pnl / target, 0) if pnl is not None and target else None
