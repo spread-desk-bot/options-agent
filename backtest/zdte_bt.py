@@ -168,7 +168,15 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
             val = value(open_tr, b[0], S)
             pnl = val - FILL - open_tr["debit"]
             reason = None
-            if pnl <= -p["stop"] * open_tr["debit"]:
+            part = p.get("partial")       # (fraction to sell, gain as a share of the debit)
+            if part and not open_tr.get("tp1") and pnl >= part[1] * open_tr["debit"]:
+                open_tr["tp1"] = True
+                open_tr["banked"] = part[0] * pnl
+                open_tr["left"] = 1 - part[0]
+            stop_lvl = 0.0 if open_tr.get("tp1") else -p["stop"] * open_tr["debit"]
+            if open_tr.get("tp1") and pnl <= stop_lvl:
+                reason = "breakeven stop"
+            elif pnl <= -p["stop"] * open_tr["debit"]:
                 reason = "stop"
             elif p["target"] and pnl >= p["target"] * open_tr["debit"]:
                 reason = "target"
@@ -188,6 +196,8 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
             if tclose >= mins("0000-00-00 " + p["time_exit"]):
                 reason = reason or "time"
             if reason:
+                if open_tr.get("tp1"):
+                    pnl = open_tr["banked"] + open_tr["left"] * pnl
                 out.append({"day": day, "sym": sym, "bull": open_tr["bull"], "t": open_tr["t"],
                             "r": round(pnl / open_tr["debit"], 3), "usd": round(100 * pnl, 2), "why": reason,
                             "debit": round(open_tr["debit"], 2)})

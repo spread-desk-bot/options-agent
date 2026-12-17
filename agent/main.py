@@ -213,14 +213,17 @@ class Desk:
     def _ladder(self, p, c, chain, px, earn, act):
         """Scaled exits (ladder.py): bank part of the position at each stage and move the stop up."""
         notes = []
-        if (p.sleeve or "credit") in NO_LADDER:
+        if (p.sleeve or "credit") == "zerodte":
+            upd, sells, stage_notes = ladder.orb_step(p, c.pnl)
+        elif (p.sleeve or "credit") in NO_LADDER:
             return p, c, notes
-        first = ladder.init(p)
-        if first:
-            self.j.update_position(p.id, **first)
-            p = self.j.position(p.id)
-        price = c.price if p.structure == "stock" else None
-        upd, sells, stage_notes = ladder.step(p, price, c.pnl)
+        else:
+            first = ladder.init(p)
+            if first:
+                self.j.update_position(p.id, **first)
+                p = self.j.position(p.id)
+            price = c.price if p.structure == "stock" else None
+            upd, sells, stage_notes = ladder.step(p, price, c.pnl)
         if not upd and not sells:
             return p, c, notes
         if sells and act and self.paper and p.mode == "paper":

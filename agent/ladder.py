@@ -185,3 +185,24 @@ def _fmt(p, v: float) -> str:
     if p.structure == "stock":
         return f"${v:.2f}"
     return "breakeven" if abs(v) < 1e-9 else f"{'+' if v >= 0 else '-'}${abs(v):.0f} a contract"
+
+
+# ---------- ORB: one take-profit, then breakeven ----------
+ORB_TP1 = 1.00      # +100% of the debit (backtest: selling a third there cost nothing vs holding all)
+
+
+def orb_step(p, pnl_total: float | None) -> tuple[dict, list[Sell], list[str]]:
+    """Once an ORB spread is up 100%, sell a third of the contracts (1 of 2, none of 1) and move
+    the stop on the rest to breakeven. The rest rides to the cap or 3:30 PM."""
+    if p.tp_stage or pnl_total is None or not p.max_loss:
+        return {}, [], []
+    if pnl_total < ORB_TP1 * p.max_loss:
+        return {}, [], []
+    n = units(p)
+    sell = n // 3 if n >= 3 else (1 if n == 2 else 0)
+    upd = {"tp_stage": 1, "stop_at": 0.0, "orig_qty": p.orig_qty or n}
+    if sell:
+        upd["qty"] = n - sell
+    note = (f"TP1 on {p.label()}: up {100 * pnl_total / p.max_loss:.0f}%. "
+            + (f"Sold {sell} of {n}, " if sell else "") + "stop moved to breakeven on the rest.")
+    return upd, ([Sell(sell, 1)] if sell else []), [note]

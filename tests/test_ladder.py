@@ -122,3 +122,23 @@ def test_ladder_stop_is_not_reset_by_the_too_close_check(j):
     assert q.stop_price == 5.90 and q.target_price == 8.85      # back to breakeven and the +50% cap
     paper._check_stock_stops("acct")
     assert j.position(p.id).stop_price == 5.90
+
+
+def test_orb_sells_a_third_at_double_and_moves_stop_to_breakeven(j):
+    pid = j.add_position(ticker="SPY", structure="bull_call", direction="bullish", sector="index",
+                         expiration="2026-12-17", credit=0.40, qty=3, max_loss=120, max_profit=180, stop_at=-60,
+                         target_at=171, mode="paper", sleeve="zerodte", kind="debit", entry_net=-0.40,
+                         legs_json=LEGS)
+    p = j.position(pid)
+    assert ladder.orb_step(p, 100.0) == ({}, [], [])             # +83%, not yet
+    upd, sells, notes = ladder.orb_step(p, 125.0)
+    assert [(s.qty, s.stage) for s in sells] == [(1, 1)]
+    assert upd["stop_at"] == 0.0 and upd["tp_stage"] == 1 and upd["qty"] == 2
+    j.partial_close(pid, 1, 41.7, {k: v for k, v in upd.items() if k != "qty"})
+    p = j.position(pid)
+    assert p.qty == 2 and p.stop_at == 0.0 and ladder.orb_step(p, 90.0) == ({}, [], [])
+    one = j.add_position(ticker="QQQ", structure="bear_put", direction="bearish", sector="index",
+                         expiration="2026-12-17", credit=0.45, qty=1, max_loss=45, max_profit=55, stop_at=-22.5,
+                         target_at=52, mode="paper", sleeve="zerodte", kind="debit", entry_net=-0.45, legs_json=LEGS)
+    upd, sells, _ = ladder.orb_step(j.position(one), 46.0)
+    assert sells == [] and upd["stop_at"] == 0.0 and "qty" not in upd
