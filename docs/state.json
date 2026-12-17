@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-17T11:51-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T11:55-05:00",
+  "slot": "lunch",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 470.83,
-  "open_pnl": 43.5,
-  "equity": 514.33,
+  "open_pnl": 44.5,
+  "equity": 515.33,
   "at_risk": 40.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 57.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": 43.5,
+      "pnl": 44.5,
       "distance_pct": null,
       "tp_stage": 1,
       "orig_qty": 1,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 715.92,
-        "value_now": 0.835,
+        "underlying": 715.9401,
+        "value_now": 0.845,
         "why": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
         "technicals": "Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed",
         "liquidity": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16",
@@ -260,7 +260,7 @@
       "max_positions": 1,
       "at_risk": 40.0,
       "active": true,
-      "open_pnl": 43.5,
+      "open_pnl": 44.5,
       "stats": {
         "trades": 3,
         "win_rate": 66.7,
@@ -3327,6 +3327,22 @@
       [
         "11:51",
         514.33
+      ],
+      [
+        "11:52",
+        513.83
+      ],
+      [
+        "11:53",
+        514.83
+      ],
+      [
+        "11:54",
+        514.83
+      ],
+      [
+        "11:55",
+        515.33
       ]
     ]
   },
@@ -3765,6 +3781,22 @@
         [
           "11:51",
           43.5
+        ],
+        [
+          "11:52",
+          43.0
+        ],
+        [
+          "11:53",
+          44.0
+        ],
+        [
+          "11:54",
+          44.0
+        ],
+        [
+          "11:55",
+          44.5
         ]
       ]
     }
@@ -4876,12 +4908,17 @@
     },
     {
       "date": "2026-12-17",
-      "equity": 514.3299999999999,
+      "equity": 515.3299999999999,
       "realized": -29.17,
-      "open_pnl": 43.5
+      "open_pnl": 44.5
     }
   ],
   "events": [
+    {
+      "at": "2026-12-17T16:55:28+00:00",
+      "agent": "Risk and journal",
+      "text": "Lunch check: no stops or targets hit"
+    },
     {
       "at": "2026-12-17T16:19:24+00:00",
       "agent": "Risk and journal",
@@ -5001,11 +5038,6 @@
       "at": "2026-12-16T17:04:20+00:00",
       "agent": "Main agent",
       "text": "Live scan placed a paper order: SPY bull call (0dte)"
-    },
-    {
-      "at": "2026-12-16T17:04:20+00:00",
-      "agent": "Main agent",
-      "text": "Paper order placed: SPY 694/695 bull call at $0.37 debit"
     }
   ]
 }
