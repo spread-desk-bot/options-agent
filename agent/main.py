@@ -181,6 +181,11 @@ class Desk:
             px = self.price(p.ticker) if self.md else None
             earn = self.earnings(p.ticker) if self.md else None
             c = risk.check_position(p, px, chain, earn)
+            n_ = now_et()
+            if ((p.sleeve or "credit") not in ACTIVE_SLEEVES and p.status == "open" and n_.weekday() < 5
+                    and (9, 31) <= (n_.hour, n_.minute) < (16, 0)):
+                # Paused strategy: nothing left to learn from it, so close it and free the capital.
+                c.alerts.append(("paused", f"{p.label()}: its strategy is paused, closing it."))
             if p.status == "open" and c.pnl is not None:
                 p, c, notes = self._ladder(p, c, chain, px, earn, act)
                 alerts += notes
@@ -190,7 +195,8 @@ class Desk:
                 if self.j.alert_once(f"{p.id}:{kind}:{dt.date.today().isoformat()}"):
                     alerts.append(text)
                     self.j.event("Risk and journal", text)
-            exit_kinds = [k for k, _ in c.alerts if k in ("stop", "target", "dte", "breach", "earnings", "time")]
+            exit_kinds = [k for k, _ in c.alerts if k in ("stop", "target", "dte", "breach", "earnings", "time",
+                                                          "paused")]
             if act and self.paper and exit_kinds and p.status == "open":
                 try:
                     note = self.paper.exit(c, exit_kinds[0])

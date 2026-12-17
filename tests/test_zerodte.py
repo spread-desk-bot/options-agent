@@ -33,7 +33,7 @@ def test_orb_bull_break_needs_both_trends_up():
     now = dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET)
     t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0, now)
     assert t is not None, why
-    assert t["structure"] == "bull_call" and t["sleeve"] == "zerodte" and t["qty"] == 1
+    assert t["structure"] == "bull_call" and t["sleeve"] == "zerodte" and t["qty"] == int(49.0 // (t["natural"] * 100))
     assert t["legs"]["short"] - t["legs"]["long"] == 1.0
     assert t["price"] <= 0.60 and t["max_loss"] <= 49.0
     assert t["exit_dte"] == -1 and t["target_at"] > -t["stop_at"]      # no +50% cap any more

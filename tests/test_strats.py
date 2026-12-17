@@ -94,12 +94,12 @@ def test_gate_total_risk_cap():
         def label(self):
             return self.ticker
 
-    opens = [P(100, "credit", "A"), P(100, "credit", "B"), P(60, "debit", "C")]
+    opens = [P(150, "credit", "A"), P(100, "credit", "B"), P(60, "debit", "C")]
     t = {"sleeve": "options", "ticker": "D", "sector": "y", "direction": "bearish", "max_loss": 50,
          "earnings": "none", "expiration": EXP}
     checks = risk.gate(t, opens, 500)
     total = [c for c in checks if c["check"].startswith("7.")][0]
-    assert total["passed"] is False  # 300 > 60% of 500
+    assert total["passed"] is False  # 360 > 65% of 500
 
 
 def test_weak_technicals_block_buying_premium():

@@ -347,7 +347,6 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
         if qty < 1:
             last = f"Spread costs ${natural * 100:.0f}, over the ${cap:.0f} cap"
             continue
-        qty = 1
         structure = "bull_call" if bull else "bear_put"
         lv = levels(structure, mid, qty=qty, width=ZDTE_WIDTH, sleeve="zerodte")
         trend = "up" if bull else "down"
@@ -439,12 +438,13 @@ def build_swing(ticker: str, price: float, closes: list[float], chain: list, exp
         return None, last
     lg, sh, mid, natural, width = pick
     k2 = sh.strike
-    lv = levels("bull_call", mid, qty=1, width=width, sleeve="swing")
+    qty = max(1, math.floor(cap / (natural * 100)))
+    lv = levels("bull_call", mid, qty=qty, width=width, sleeve="swing")
     hold_until = (today + _dt.timedelta(days=SWING_HOLD_DAYS)).isoformat()
     return {"sleeve": "swing", "ticker": ticker, "sector": "index", "direction": "bullish", "structure": "bull_call",
             "expiration": expiration, "dte": dte, "kind": "debit", "earnings": "none", "hold_until": hold_until,
             "legs": {"long": k1, "short": k2}, "order_legs": [_leg(lg, "long"), _leg(sh, "short")],
-            "width": width, "price": mid, "natural": natural, "qty": 1, **lv,
+            "width": width, "price": mid, "natural": natural, "qty": qty, **lv,
             "pop": None, "liquidity_ok": True, "liquidity": legs_summary([lg, sh]),
             "technicals": why, "ta_score": None,
             "reason": (f"{ticker} {price:.2f}: {why}. Buy the {k1:g} call, sell the {k2:g}, {expiration} "

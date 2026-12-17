@@ -71,14 +71,15 @@ SLEEVES: dict[str, dict] = {
     "momentum": {"label": "Momentum stocks", "risk_pct": _env_float("MOMENTUM_RISK_PCT", 0.05), "max_positions": 2,
                  "max_position_pct": 0.25},
     # Same-day SPY/QQQ opening range breakout. 10% so one $1-wide near-the-money spread fits at ~$500.
-    "zerodte": {"label": "SPY/QQQ ORB", "risk_pct": _env_float("ZERODTE_RISK_PCT", 0.10), "max_positions": 1},
+    # $150 each of the ~$475 account goes to the ORB and the swing spreads (about 32% apiece).
+    "zerodte": {"label": "SPY/QQQ ORB", "risk_pct": _env_float("ZERODTE_RISK_PCT", 0.32), "max_positions": 1},
     # SPY/QQQ swing call spreads, about 45 days out. A $3-wide spread costs ~$150; the stop is -50%.
-    "swing": {"label": "Swing call spreads", "risk_pct": _env_float("SWING_RISK_PCT", 0.35), "max_positions": 1},
+    "swing": {"label": "Swing call spreads", "risk_pct": _env_float("SWING_RISK_PCT", 0.32), "max_positions": 1},
 }
 # Which sleeves open new trades. Open positions in other sleeves are still managed to their exits.
 # Backtest (Dec 2026): momentum, bearish swings and single-stock spreads showed no edge.
 ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,swing").replace(" ", "").split(","))
-TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.60)  # max loss of everything open, as a share of the account
+TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.65)  # max loss of everything open, as a share of the account
 
 
 @dataclass(frozen=True)
