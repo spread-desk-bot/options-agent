@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-17T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-17T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "settings": {
@@ -14,8 +14,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 475.87,
-  "open_pnl": -2.22,
-  "equity": 473.65,
+  "open_pnl": -1.22,
+  "equity": 474.65,
   "at_risk": 100.22,
   "positions": [
     {
@@ -37,7 +37,7 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": -4.5,
+      "pnl": -3.5,
       "distance_pct": 6.0,
       "tp_stage": 0,
       "orig_qty": 1,
@@ -107,7 +107,7 @@
       "cap": 95.17,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": -4.5,
+      "open_pnl": -3.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2624,6 +2624,10 @@
       [
         "08:15",
         473.65
+      ],
+      [
+        "08:30",
+        474.65
       ]
     ]
   },
@@ -2654,6 +2658,10 @@
         [
           "08:15",
           -4.5
+        ],
+        [
+          "08:30",
+          -3.5
         ]
       ],
       "4": [
@@ -2680,6 +2688,10 @@
         [
           "08:15",
           -4.92
+        ],
+        [
+          "08:30",
+          -4.92
         ]
       ],
       "6": [
@@ -2705,6 +2717,10 @@
         ],
         [
           "08:15",
+          7.2
+        ],
+        [
+          "08:30",
           7.2
         ]
       ]
@@ -2803,12 +2819,22 @@
     },
     {
       "date": "2026-12-17",
-      "equity": 473.65,
+      "equity": 474.65,
       "realized": -24.130000000000003,
-      "open_pnl": -2.22
+      "open_pnl": -1.22
     }
   ],
   "events": [
+    {
+      "at": "2026-12-17T13:30:31+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
+    {
+      "at": "2026-12-17T13:30:31+00:00",
+      "agent": "Scanner",
+      "text": "Momentum watchlist: 0 name(s) from yesterday's strong closes; gappers join at the open"
+    },
     {
       "at": "2026-12-16T21:15:36+00:00",
       "agent": "Telegram",
@@ -2923,16 +2949,6 @@
       "at": "2026-12-16T15:25:19+00:00",
       "agent": "Risk and journal",
       "text": "Re-priced SPY 693/694 bull call to its live-price entry $0.43 (the sandbox had filled it on delayed prices)"
-    },
-    {
-      "at": "2026-12-16T15:25:19+00:00",
-      "agent": "Risk and journal",
-      "text": "Re-priced POWW x41 shares to its live-price entry $2.94 (the sandbox had filled it on delayed prices)"
-    },
-    {
-      "at": "2026-12-16T15:25:19+00:00",
-      "agent": "Risk and journal",
-      "text": "Re-priced ATPC x76 shares to its live-price entry $1.60 (the sandbox had filled it on delayed prices)"
     }
   ]
 }
