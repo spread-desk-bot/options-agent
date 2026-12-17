@@ -124,6 +124,6 @@ def test_bear_call_signal_and_ticket():
     t, why = strats.build_bearcall("IWM", price, pop, ch, "2027-01-16", 30, 95.0, dt.date(2026, 12, 17))
     assert t is not None, why
     assert t["structure"] == "bear_call" and t["sleeve"] == "credit" and t["kind"] == "credit"
-    assert t["legs"]["long"] - t["legs"]["short"] == 1.0 and t["legs"]["short"] > price
+    assert t["legs"]["long_call"] - t["legs"]["short_call"] == 1.0 and t["legs"]["short_call"] > price
     assert t["max_loss"] <= 95.0 and t["exit_dte"] == 7 and t["hold_until"] == "2027-01-07"
     assert t["stop_at"] == -round(t["price"] * 100 * t["qty"], 2)     # stop at a loss equal to the credit

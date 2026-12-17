@@ -571,7 +571,7 @@ def build_bearcall(ticker: str, price: float, closes: list[float], chain: list, 
     ]
     return {"sleeve": "credit", "ticker": ticker, "sector": "index", "direction": "bearish", "structure": "bear_call",
             "expiration": expiration, "dte": dte, "kind": "credit", "earnings": "none", "hold_until": hold_until,
-            "legs": {"short": ks, "long": kl}, "order_legs": [_leg(sh, "short"), _leg(lg, "long")],
+            "legs": {"short_call": ks, "long_call": kl}, "order_legs": [_leg(sh, "short"), _leg(lg, "long")],
             "width": BEAR_WIDTH, "price": credit, "natural": natural, "qty": qty, **lv,
             "pop": round(1 - abs(sh.delta), 2) if sh.delta is not None else None,
             "liquidity_ok": True, "liquidity": legs_summary([sh, lg]), "technicals": why, "ta_score": None,
