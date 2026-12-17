@@ -1,166 +1,34 @@
 {
-  "updated": "2026-12-17T14:41-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T14:43-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 43,
+    "message_id": 44,
     "chat_type": "private",
-    "at": "2026-12-17T11:19:25-05:00"
+    "at": "2026-12-17T14:43:17-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 94.17,
+    "cap": 105.17,
     "max_positions": 3,
     "total_risk_pct": 0.65,
     "start_date": "2026-12-11"
   },
-  "book_equity": 470.83,
-  "open_pnl": 56.0,
-  "equity": 526.83,
-  "at_risk": 40.0,
-  "positions": [
-    {
-      "id": 9,
-      "ticker": "SPY",
-      "label": "SPY 712/713 bull call",
-      "structure": "bull_call",
-      "status": "open",
-      "sleeve": "zerodte",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-17",
-      "dte": 0,
-      "credit": 0.4,
-      "qty": 1,
-      "shares": null,
-      "max_loss": 40.0,
-      "stop": 0.0,
-      "target": 57.0,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": 56.0,
-      "distance_pct": null,
-      "tp_stage": 1,
-      "orig_qty": 1,
-      "banked": 0,
-      "next_tp": 20.0,
-      "next_tp_pct": 50,
-      "detail": {
-        "opened_at": "2026-12-17T15:02:31+00:00",
-        "closed_at": null,
-        "planned": 0.47,
-        "fill": 0.4,
-        "fill_model": "live",
-        "slippage": -0.07,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "SPY261217C00712000",
-            "type": "call",
-            "strike": 712.0,
-            "side": "long"
-          },
-          {
-            "occ": "SPY261217C00713000",
-            "type": "call",
-            "strike": 713.0,
-            "side": "short"
-          }
-        ],
-        "max_profit": 60.0,
-        "stop_at": 0.0,
-        "target_at": 57.0,
-        "exit_dte": -1,
-        "hold_until": null,
-        "width": 1.0,
-        "orig_qty": 1,
-        "banked": 0.0,
-        "underlying": 716.71,
-        "value_now": 0.96,
-        "why": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
-        "technicals": "Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed",
-        "liquidity": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16",
-        "pop": 0.03,
-        "signal": null,
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 1 0dte slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$47 vs $48 cap (10%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$141 at risk after this trade vs $288 limit (60%)"
-          }
-        ],
-        "ticket_at": "2026-12-17T15:02:31+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-17T15:10:29+00:00",
-            "agent": "Risk and journal",
-            "text": "TP1 hit on SPY 712/713 bull call: too small to split, stop up to breakeven."
-          },
-          {
-            "at": "2026-12-17T15:03:32+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 712/713 bull call at $0.40 at the market"
-          },
-          {
-            "at": "2026-12-17T15:02:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY bull call (0dte)"
-          },
-          {
-            "at": "2026-12-17T15:02:31+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 712/713 bull call at $0.47 debit"
-          }
-        ]
-      }
-    }
-  ],
+  "book_equity": 525.83,
+  "open_pnl": 58.0,
+  "equity": 583.83,
+  "at_risk": 0,
+  "positions": [],
   "sleeves": {
     "credit": {
       "label": "Bear call spreads",
       "risk_pct": 0.2,
-      "cap": 94.17,
+      "cap": 105.17,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -184,7 +52,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 70.62,
+      "cap": 78.87,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -208,7 +76,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 47.08,
+      "cap": 52.58,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -232,7 +100,7 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 23.54,
+      "cap": 26.29,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -256,31 +124,31 @@
     "zerodte": {
       "label": "SPY/QQQ ORB",
       "risk_pct": 0.32,
-      "cap": 150.67,
+      "cap": 168.27,
       "max_positions": 1,
-      "at_risk": 40.0,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 56.0,
+      "open_pnl": 0,
       "stats": {
-        "trades": 3,
-        "win_rate": 66.7,
-        "avg_win": 11.0,
+        "trades": 4,
+        "win_rate": 75.0,
+        "avg_win": 25.67,
         "avg_loss": -21.0,
-        "expectancy": 0.33,
-        "breakeven_win_rate": 65.6,
-        "profit_factor": 1.05,
-        "total": 1.0,
+        "expectancy": 14.0,
+        "breakeven_win_rate": 45.0,
+        "profit_factor": 3.67,
+        "total": 56.0,
         "slippage_avg": -1.75,
         "slippage_total": -7.0,
         "fills": 4,
         "excluded": 0
       },
-      "realized": 1.0
+      "realized": 56.0
     },
     "swing": {
       "label": "Swing call spreads",
       "risk_pct": 0.32,
-      "cap": 150.67,
+      "cap": 168.27,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -4019,1143 +3887,173 @@
       [
         "14:41",
         526.83
+      ],
+      [
+        "14:42",
+        524.83
+      ],
+      [
+        "14:43",
+        583.83
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-17",
-    "series": {
-      "9": [
-        [
-          "10:03",
-          0.0
-        ],
-        [
-          "10:04",
-          -4.0
-        ],
-        [
-          "10:05",
-          0.0
-        ],
-        [
-          "10:06",
-          4.0
-        ],
-        [
-          "10:07",
-          7.0
-        ],
-        [
-          "10:08",
-          9.0
-        ],
-        [
-          "10:09",
-          7.0
-        ],
-        [
-          "10:10",
-          11.0
-        ],
-        [
-          "10:11",
-          11.0
-        ],
-        [
-          "10:12",
-          15.0
-        ],
-        [
-          "10:13",
-          12.0
-        ],
-        [
-          "10:14",
-          12.0
-        ],
-        [
-          "10:15",
-          13.0
-        ],
-        [
-          "10:16",
-          12.0
-        ],
-        [
-          "10:17",
-          10.5
-        ],
-        [
-          "10:18",
-          11.0
-        ],
-        [
-          "10:19",
-          10.0
-        ],
-        [
-          "10:20",
-          6.5
-        ],
-        [
-          "10:21",
-          6.0
-        ],
-        [
-          "10:22",
-          10.0
-        ],
-        [
-          "10:23",
-          5.0
-        ],
-        [
-          "10:24",
-          3.0
-        ],
-        [
-          "10:25",
-          7.0
-        ],
-        [
-          "10:26",
-          8.0
-        ],
-        [
-          "10:27",
-          12.0
-        ],
-        [
-          "10:28",
-          7.5
-        ],
-        [
-          "10:29",
-          6.0
-        ],
-        [
-          "10:30",
-          10.0
-        ],
-        [
-          "10:31",
-          7.0
-        ],
-        [
-          "10:32",
-          4.0
-        ],
-        [
-          "10:33",
-          5.0
-        ],
-        [
-          "10:34",
-          3.0
-        ],
-        [
-          "10:35",
-          5.0
-        ],
-        [
-          "10:36",
-          4.0
-        ],
-        [
-          "10:37",
-          2.0
-        ],
-        [
-          "10:38",
-          1.0
-        ],
-        [
-          "10:39",
-          2.0
-        ],
-        [
-          "10:40",
-          4.0
-        ],
-        [
-          "10:41",
-          7.0
-        ],
-        [
-          "10:42",
-          6.0
-        ],
-        [
-          "10:43",
-          6.0
-        ],
-        [
-          "10:44",
-          7.0
-        ],
-        [
-          "10:45",
-          8.0
-        ],
-        [
-          "10:46",
-          10.0
-        ],
-        [
-          "10:47",
-          11.0
-        ],
-        [
-          "10:48",
-          12.0
-        ],
-        [
-          "10:49",
-          13.0
-        ],
-        [
-          "10:50",
-          14.0
-        ],
-        [
-          "10:51",
-          15.0
-        ],
-        [
-          "10:52",
-          13.0
-        ],
-        [
-          "10:53",
-          12.0
-        ],
-        [
-          "10:54",
-          11.0
-        ],
-        [
-          "10:55",
-          10.0
-        ],
-        [
-          "10:56",
-          12.0
-        ],
-        [
-          "10:57",
-          9.0
-        ],
-        [
-          "10:58",
-          10.0
-        ],
-        [
-          "10:59",
-          11.0
-        ],
-        [
-          "11:00",
-          8.0
-        ],
-        [
-          "11:01",
-          12.0
-        ],
-        [
-          "11:02",
-          10.0
-        ],
-        [
-          "11:03",
-          12.0
-        ],
-        [
-          "11:04",
-          10.0
-        ],
-        [
-          "11:05",
-          14.0
-        ],
-        [
-          "11:06",
-          15.0
-        ],
-        [
-          "11:07",
-          15.0
-        ],
-        [
-          "11:08",
-          15.0
-        ],
-        [
-          "11:09",
-          16.0
-        ],
-        [
-          "11:10",
-          19.0
-        ],
-        [
-          "11:11",
-          18.5
-        ],
-        [
-          "11:12",
-          20.0
-        ],
-        [
-          "11:13",
-          24.0
-        ],
-        [
-          "11:14",
-          24.0
-        ],
-        [
-          "11:15",
-          26.0
-        ],
-        [
-          "11:16",
-          25.5
-        ],
-        [
-          "11:17",
-          25.5
-        ],
-        [
-          "11:18",
-          25.0
-        ],
-        [
-          "11:19",
-          29.0
-        ],
-        [
-          "11:20",
-          28.0
-        ],
-        [
-          "11:21",
-          29.0
-        ],
-        [
-          "11:22",
-          31.5
-        ],
-        [
-          "11:23",
-          33.0
-        ],
-        [
-          "11:24",
-          31.5
-        ],
-        [
-          "11:25",
-          30.5
-        ],
-        [
-          "11:26",
-          31.5
-        ],
-        [
-          "11:27",
-          30.5
-        ],
-        [
-          "11:28",
-          33.5
-        ],
-        [
-          "11:29",
-          31.0
-        ],
-        [
-          "11:31",
-          36.5
-        ],
-        [
-          "11:32",
-          36.5
-        ],
-        [
-          "11:33",
-          37.5
-        ],
-        [
-          "11:34",
-          35.5
-        ],
-        [
-          "11:35",
-          36.5
-        ],
-        [
-          "11:36",
-          36.0
-        ],
-        [
-          "11:37",
-          36.0
-        ],
-        [
-          "11:38",
-          36.5
-        ],
-        [
-          "11:39",
-          36.5
-        ],
-        [
-          "11:40",
-          37.0
-        ],
-        [
-          "11:41",
-          41.5
-        ],
-        [
-          "11:42",
-          41.5
-        ],
-        [
-          "11:43",
-          41.5
-        ],
-        [
-          "11:44",
-          41.5
-        ],
-        [
-          "11:45",
-          42.5
-        ],
-        [
-          "11:46",
-          42.0
-        ],
-        [
-          "11:47",
-          41.5
-        ],
-        [
-          "11:48",
-          43.5
-        ],
-        [
-          "11:49",
-          43.0
-        ],
-        [
-          "11:50",
-          43.0
-        ],
-        [
-          "11:51",
-          43.5
-        ],
-        [
-          "11:52",
-          43.0
-        ],
-        [
-          "11:53",
-          44.0
-        ],
-        [
-          "11:54",
-          44.0
-        ],
-        [
-          "11:55",
-          44.5
-        ],
-        [
-          "11:56",
-          44.5
-        ],
-        [
-          "11:57",
-          44.5
-        ],
-        [
-          "11:58",
-          44.0
-        ],
-        [
-          "11:59",
-          42.5
-        ],
-        [
-          "12:00",
-          44.5
-        ],
-        [
-          "12:01",
-          45.0
-        ],
-        [
-          "12:02",
-          44.0
-        ],
-        [
-          "12:03",
-          44.5
-        ],
-        [
-          "12:04",
-          45.0
-        ],
-        [
-          "12:05",
-          46.5
-        ],
-        [
-          "12:06",
-          48.0
-        ],
-        [
-          "12:07",
-          47.5
-        ],
-        [
-          "12:08",
-          50.0
-        ],
-        [
-          "12:09",
-          47.5
-        ],
-        [
-          "12:10",
-          45.5
-        ],
-        [
-          "12:11",
-          43.5
-        ],
-        [
-          "12:12",
-          41.0
-        ],
-        [
-          "12:13",
-          41.0
-        ],
-        [
-          "12:14",
-          39.5
-        ],
-        [
-          "12:15",
-          39.5
-        ],
-        [
-          "12:16",
-          42.0
-        ],
-        [
-          "12:17",
-          41.0
-        ],
-        [
-          "12:18",
-          42.0
-        ],
-        [
-          "12:19",
-          40.0
-        ],
-        [
-          "12:20",
-          39.0
-        ],
-        [
-          "12:21",
-          37.0
-        ],
-        [
-          "12:22",
-          41.5
-        ],
-        [
-          "12:23",
-          41.5
-        ],
-        [
-          "12:24",
-          41.5
-        ],
-        [
-          "12:25",
-          41.0
-        ],
-        [
-          "12:26",
-          42.0
-        ],
-        [
-          "12:27",
-          39.0
-        ],
-        [
-          "12:28",
-          41.5
-        ],
-        [
-          "12:29",
-          43.0
-        ],
-        [
-          "12:30",
-          46.5
-        ],
-        [
-          "12:31",
-          46.5
-        ],
-        [
-          "12:32",
-          47.0
-        ],
-        [
-          "12:33",
-          47.0
-        ],
-        [
-          "12:34",
-          47.5
-        ],
-        [
-          "12:35",
-          48.0
-        ],
-        [
-          "12:36",
-          48.5
-        ],
-        [
-          "12:37",
-          48.0
-        ],
-        [
-          "12:38",
-          47.5
-        ],
-        [
-          "12:39",
-          47.5
-        ],
-        [
-          "12:40",
-          48.0
-        ],
-        [
-          "12:41",
-          49.0
-        ],
-        [
-          "12:42",
-          50.0
-        ],
-        [
-          "12:43",
-          49.5
-        ],
-        [
-          "12:44",
-          49.5
-        ],
-        [
-          "12:45",
-          49.5
-        ],
-        [
-          "12:46",
-          50.0
-        ],
-        [
-          "12:47",
-          51.0
-        ],
-        [
-          "12:48",
-          51.0
-        ],
-        [
-          "12:49",
-          50.5
-        ],
-        [
-          "12:50",
-          51.5
-        ],
-        [
-          "12:51",
-          51.5
-        ],
-        [
-          "12:52",
-          51.5
-        ],
-        [
-          "12:53",
-          51.0
-        ],
-        [
-          "12:54",
-          52.0
-        ],
-        [
-          "12:55",
-          52.0
-        ],
-        [
-          "12:56",
-          52.0
-        ],
-        [
-          "12:57",
-          52.0
-        ],
-        [
-          "12:58",
-          51.5
-        ],
-        [
-          "12:59",
-          51.5
-        ],
-        [
-          "13:00",
-          52.5
-        ],
-        [
-          "13:01",
-          53.5
-        ],
-        [
-          "13:02",
-          54.0
-        ],
-        [
-          "13:03",
-          54.5
-        ],
-        [
-          "13:04",
-          54.5
-        ],
-        [
-          "13:05",
-          55.5
-        ],
-        [
-          "13:06",
-          53.5
-        ],
-        [
-          "13:07",
-          54.0
-        ],
-        [
-          "13:08",
-          52.5
-        ],
-        [
-          "13:09",
-          54.0
-        ],
-        [
-          "13:10",
-          53.5
-        ],
-        [
-          "13:11",
-          48.5
-        ],
-        [
-          "13:12",
-          54.5
-        ],
-        [
-          "13:13",
-          54.0
-        ],
-        [
-          "13:14",
-          55.0
-        ],
-        [
-          "13:15",
-          54.5
-        ],
-        [
-          "13:16",
-          54.5
-        ],
-        [
-          "13:17",
-          55.5
-        ],
-        [
-          "13:18",
-          56.5
-        ],
-        [
-          "13:19",
-          55.0
-        ],
-        [
-          "13:20",
-          55.0
-        ],
-        [
-          "13:21",
-          54.5
-        ],
-        [
-          "13:22",
-          55.0
-        ],
-        [
-          "13:23",
-          55.5
-        ],
-        [
-          "13:24",
-          56.0
-        ],
-        [
-          "13:25",
-          56.0
-        ],
-        [
-          "13:26",
-          56.0
-        ],
-        [
-          "13:27",
-          55.5
-        ],
-        [
-          "13:28",
-          56.0
-        ],
-        [
-          "13:29",
-          56.0
-        ],
-        [
-          "13:30",
-          56.0
-        ],
-        [
-          "13:31",
-          56.5
-        ],
-        [
-          "13:32",
-          54.0
-        ],
-        [
-          "13:33",
-          56.5
-        ],
-        [
-          "13:34",
-          55.5
-        ],
-        [
-          "13:35",
-          56.0
-        ],
-        [
-          "13:36",
-          56.5
-        ],
-        [
-          "13:37",
-          55.5
-        ],
-        [
-          "13:38",
-          54.5
-        ],
-        [
-          "13:39",
-          55.0
-        ],
-        [
-          "13:40",
-          56.5
-        ],
-        [
-          "13:41",
-          54.0
-        ],
-        [
-          "13:42",
-          51.5
-        ],
-        [
-          "13:43",
-          52.0
-        ],
-        [
-          "13:44",
-          52.5
-        ],
-        [
-          "13:45",
-          52.0
-        ],
-        [
-          "13:46",
-          53.5
-        ],
-        [
-          "13:47",
-          54.0
-        ],
-        [
-          "13:48",
-          52.5
-        ],
-        [
-          "13:49",
-          53.5
-        ],
-        [
-          "13:50",
-          54.5
-        ],
-        [
-          "13:51",
-          54.0
-        ],
-        [
-          "13:52",
-          54.0
-        ],
-        [
-          "13:53",
-          54.0
-        ],
-        [
-          "13:54",
-          55.0
-        ],
-        [
-          "13:55",
-          55.5
-        ],
-        [
-          "13:56",
-          56.0
-        ],
-        [
-          "13:57",
-          56.0
-        ],
-        [
-          "13:58",
-          55.5
-        ],
-        [
-          "13:59",
-          55.5
-        ],
-        [
-          "14:00",
-          53.5
-        ],
-        [
-          "14:01",
-          53.0
-        ],
-        [
-          "14:02",
-          52.0
-        ],
-        [
-          "14:03",
-          51.0
-        ],
-        [
-          "14:04",
-          52.0
-        ],
-        [
-          "14:05",
-          52.5
-        ],
-        [
-          "14:06",
-          51.0
-        ],
-        [
-          "14:07",
-          51.5
-        ],
-        [
-          "14:08",
-          52.5
-        ],
-        [
-          "14:09",
-          54.0
-        ],
-        [
-          "14:10",
-          52.5
-        ],
-        [
-          "14:11",
-          54.0
-        ],
-        [
-          "14:12",
-          54.0
-        ],
-        [
-          "14:13",
-          53.5
-        ],
-        [
-          "14:14",
-          54.0
-        ],
-        [
-          "14:15",
-          55.0
-        ],
-        [
-          "14:16",
-          54.5
-        ],
-        [
-          "14:17",
-          54.5
-        ],
-        [
-          "14:18",
-          54.5
-        ],
-        [
-          "14:19",
-          52.5
-        ],
-        [
-          "14:20",
-          55.5
-        ],
-        [
-          "14:21",
-          55.0
-        ],
-        [
-          "14:22",
-          55.0
-        ],
-        [
-          "14:23",
-          54.5
-        ],
-        [
-          "14:24",
-          55.0
-        ],
-        [
-          "14:25",
-          55.0
-        ],
-        [
-          "14:26",
-          55.0
-        ],
-        [
-          "14:27",
-          53.0
-        ],
-        [
-          "14:28",
-          54.0
-        ],
-        [
-          "14:29",
-          53.5
-        ],
-        [
-          "14:30",
-          53.5
-        ],
-        [
-          "14:31",
-          51.5
-        ],
-        [
-          "14:32",
-          52.0
-        ],
-        [
-          "14:33",
-          52.5
-        ],
-        [
-          "14:34",
-          52.5
-        ],
-        [
-          "14:35",
-          53.0
-        ],
-        [
-          "14:36",
-          54.0
-        ],
-        [
-          "14:37",
-          54.5
-        ],
-        [
-          "14:38",
-          56.0
-        ],
-        [
-          "14:39",
-          54.5
-        ],
-        [
-          "14:40",
-          55.0
-        ],
-        [
-          "14:41",
-          56.0
-        ]
-      ]
-    }
+    "series": {}
   },
   "stats": {
-    "trades": 6,
-    "win_rate": 50.0,
-    "avg_win": 11.53,
+    "trades": 7,
+    "win_rate": 57.1,
+    "avg_win": 22.4,
     "avg_loss": -11.85,
-    "expectancy": -0.16,
-    "breakeven_win_rate": 50.7,
-    "profit_factor": 0.97,
-    "total": -0.96,
+    "expectancy": 7.72,
+    "breakeven_win_rate": 34.6,
+    "profit_factor": 2.52,
+    "total": 54.04,
     "slippage_avg": -1.07,
     "slippage_total": -7.48,
     "fills": 7,
     "excluded": 2
   },
   "closed": [
+    {
+      "id": 9,
+      "ticker": "SPY",
+      "label": "SPY 712/713 bull call",
+      "closed_at": "2026-12-17T19:43:17+00:00",
+      "realized": 55.0,
+      "exit_reason": "target",
+      "credit": 0.4,
+      "debit": 0.95,
+      "mode": "paper",
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 40.0,
+      "expiration": "2026-12-17",
+      "stop_price": null,
+      "target_price": null,
+      "stop": 0.0,
+      "target": 57.0,
+      "tp_stage": 1,
+      "detail": {
+        "opened_at": "2026-12-17T15:02:31+00:00",
+        "closed_at": "2026-12-17T19:43:17+00:00",
+        "planned": 0.47,
+        "fill": 0.4,
+        "fill_model": "live",
+        "slippage": -0.07,
+        "close_price": 0.95,
+        "legs": [
+          {
+            "occ": "SPY261217C00712000",
+            "type": "call",
+            "strike": 712.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261217C00713000",
+            "type": "call",
+            "strike": 713.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 60.0,
+        "stop_at": 0.0,
+        "target_at": 57.0,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": 1,
+        "banked": 0.0,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM.",
+        "technicals": "Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed",
+        "liquidity": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16",
+        "pop": 0.03,
+        "signal": null,
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 0dte slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$47 vs $48 cap (10%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 711.47 broke its opening range high 711.03 and is above VWAP. Buy the 712 call, sell the 713, expiring today. +50% / -50% of the debit, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. Broke the 30-min range high 711.03, above VWAP 708.04, daily trend mixed"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "712C OI 6136 vol 105509 1.62/1.63; 713C OI 2945 vol 58357 1.15/1.16"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$141 at risk after this trade vs $288 limit (60%)"
+          }
+        ],
+        "ticket_at": "2026-12-17T15:02:31+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-17T19:43:17+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (target): SPY 712/713 bull call sold at the bid $0.95, +55"
+          },
+          {
+            "at": "2026-12-17T19:43:16+00:00",
+            "agent": "Risk and journal",
+            "text": "TARGET HIT on SPY 712/713 bull call: +$58. Close to lock it in."
+          },
+          {
+            "at": "2026-12-17T15:10:29+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1 hit on SPY 712/713 bull call: too small to split, stop up to breakeven."
+          },
+          {
+            "at": "2026-12-17T15:03:32+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 712/713 bull call at $0.40 at the market"
+          },
+          {
+            "at": "2026-12-17T15:02:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (0dte)"
+          },
+          {
+            "at": "2026-12-17T15:02:31+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 712/713 bull call at $0.47 debit"
+          }
+        ]
+      }
+    },
     {
       "id": 6,
       "ticker": "FLNC",
@@ -6255,6 +5153,16 @@
   ],
   "events": [
     {
+      "at": "2026-12-17T19:43:17+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (target): SPY 712/713 bull call sold at the bid $0.95, +55"
+    },
+    {
+      "at": "2026-12-17T19:43:16+00:00",
+      "agent": "Risk and journal",
+      "text": "TARGET HIT on SPY 712/713 bull call: +$58. Close to lock it in."
+    },
+    {
       "at": "2026-12-17T16:55:28+00:00",
       "agent": "Risk and journal",
       "text": "Lunch check: no stops or targets hit"
@@ -6368,16 +5276,6 @@
       "at": "2026-12-16T18:46:17+00:00",
       "agent": "Risk and journal",
       "text": "TARGET HIT on SPY 694/695 bull call: +$20. Close to lock it in."
-    },
-    {
-      "at": "2026-12-16T17:06:19+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill (live prices): SPY 694/695 bull call at $0.37 at the limit"
-    },
-    {
-      "at": "2026-12-16T17:04:20+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: SPY bull call (0dte)"
     }
   ]
 }
