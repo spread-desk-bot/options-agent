@@ -187,7 +187,7 @@ class Paper:
                                       max_loss=lv["max_loss"], open_order_id=oid, limit_price=price, kind="stock",
                                       entry_net=-price, stop_price=t["stop_price"], target_price=t["target_price"],
                                       hold_until=t["hold_until"], stop_at=lv["stop_at"], target_at=lv["target_at"],
-                                      legs_json="[]", fill_model="live")
+                                      legs_json="[]", fill_model="live", ticket_id=t.get("ticket_id"))
             label = self._label(pid, t["ticker"])
             self.j.event("Main agent", f"Paper buy placed: {label} at ${price:.2f}")
             return (f"PAPER BUY #{pid}: {label} at ${price:.2f} limit. Stop {t['stop_price']:.2f}, "
@@ -216,7 +216,8 @@ class Paper:
                                   limit_price=price, kind=kind, legs_json=json.dumps(legs),
                                   occ=json.dumps(t.get("occ") or {}), entry_net=lv["entry_net"],
                                   stop_at=lv["stop_at"], target_at=lv["target_at"], exit_dte=lv["exit_dte"],
-                                  width=width, fill_model="live", hold_until=t.get("hold_until"), **(strikes or {}))
+                                  width=width, fill_model="live", hold_until=t.get("hold_until"),
+                                  ticket_id=t.get("ticket_id"), **(strikes or {}))
         label = self._label(pid, t["ticker"])
         self.j.event("Main agent", f"Paper order placed: {label} at ${price:.2f} {kind}")
         return (f"PAPER ORDER #{pid}: {label}, exp {t['expiration']}, x{qty}, limit ${price:.2f} {kind} "

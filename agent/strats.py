@@ -263,17 +263,29 @@ def _ema(xs: list[float], n: int) -> list[float]:
     return out
 
 
-def daily_trend(daily: list[dict], today: str) -> bool | None:
-    """True if yesterday's close was above its 20-day average, False if below (prior days only)."""
+def daily_numbers(daily: list[dict], today: str) -> tuple[float | None, float | None]:
+    """(yesterday's close, its 20-day average), prior days only."""
     closes = [float(b["close"]) for b in daily if str(b.get("date", ""))[:10] < today]
     if len(closes) < 20:
-        return None
-    return closes[-1] > sum(closes[-20:]) / 20
+        return None, None
+    return closes[-1], sum(closes[-20:]) / 20
+
+
+def daily_trend(daily: list[dict], today: str) -> bool | None:
+    """True if yesterday's close was above its 20-day average, False if below (prior days only)."""
+    c, a = daily_numbers(daily, today)
+    return None if c is None else c > a
 
 
 def m15_trend(bars_15m: list[dict], now) -> bool | None:
-    """True if the last finished 15-minute close is above the 15-minute 20 EMA, False if below.
-    Bars carry their start time; only bars finished by now count."""
+    """True if the last finished 15-minute close is above the 15-minute 20 EMA, False if below."""
+    c, e = m15_numbers(bars_15m, now)
+    return None if c is None else c > e
+
+
+def m15_numbers(bars_15m: list[dict], now) -> tuple[float | None, float | None]:
+    """(last finished 15-minute close, 15-minute 20 EMA). Bars carry their start time; only bars
+    finished by now count."""
     stamp = now.strftime("%Y-%m-%dT%H:%M")
     done = []
     for b in bars_15m:
@@ -283,13 +295,13 @@ def m15_trend(bars_15m: list[dict], now) -> bool | None:
         if end <= stamp:
             done.append(float(b["close"]))
     if len(done) < 20:
-        return None
+        return None, None
     e = _ema(done, 20)
-    return done[-1] > e[-1]
+    return done[-1], e[-1]
 
 
 def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool | None, m15_up: bool | None,
-                  chain: list, expiration: str, cap: float, now) -> tuple[dict | None, str]:
+                  chain: list, expiration: str, cap: float, now, ctx: dict | None = None) -> tuple[dict | None, str]:
     """SPY/QQQ opening range breakout, only with the trend agreeing on three timeframes:
     the 5-minute price outside the 30-minute opening range and on that side of VWAP, the
     15-minute close on that side of its 20 EMA, and the daily close on that side of its 20-day
@@ -350,6 +362,20 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
         structure = "bull_call" if bull else "bear_put"
         lv = levels(structure, mid, qty=qty, width=ZDTE_WIDTH, sleeve="zerodte")
         trend = "up" if bull else "down"
+        ctx = ctx or {}
+        f2 = lambda x: "n/a" if x is None else f"{x:.2f}"
+        signal = [
+            {"check": "5-minute price past the opening range", "ok": True,
+             "saw": f"{price:.2f} vs range {lo:.2f} to {hi:.2f} (9:30 to 10:00)"},
+            {"check": f"On the {'upper' if bull else 'lower'} side of VWAP", "ok": True, "saw": f"VWAP {vwap:.2f}"},
+            {"check": f"15-minute trend {trend}", "ok": True,
+             "saw": f"close {f2(ctx.get('m15_close'))} vs 20 EMA {f2(ctx.get('m15_ema'))}"},
+            {"check": f"Daily trend {trend}", "ok": True,
+             "saw": f"yesterday {f2(ctx.get('daily_close'))} vs 20-day average {f2(ctx.get('daily_avg'))}"},
+            {"check": "Entry window 10:00 to 11:30 AM", "ok": True, "saw": now.strftime("%I:%M %p").lstrip("0")},
+            {"check": "Debit at most 60% of the $1 width", "ok": True, "saw": f"${mid:.2f} mid, ${natural:.2f} at the ask"},
+            {"check": "Both legs liquid", "ok": True, "saw": legs_summary([lg, sh])},
+        ]
         t = {"sleeve": "zerodte", "ticker": ticker, "sector": "index", "direction": "bullish" if bull else "bearish",
              "structure": structure, "expiration": expiration, "dte": 0, "kind": "debit", "earnings": "none",
              "legs": {"long": lg.strike, "short": sh.strike}, "order_legs": [_leg(lg, "long"), _leg(sh, "short")],
@@ -359,7 +385,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
              "liquidity_ok": True, "liquidity": legs_summary([lg, sh]),
              "technicals": (f"5-min broke the opening range {'high' if bull else 'low'} {hi if bull else lo:.2f}, "
                             f"{'above' if bull else 'below'} VWAP {vwap:.2f}; 15-min trend {trend}; daily trend {trend}"),
-             "ta_score": None,
+             "ta_score": None, "signal": signal,
              "reason": (f"{ticker} {price:.2f} broke its opening range {'high' if bull else 'low'} "
                         f"{hi if bull else lo:.2f} with the 5-minute, 15-minute and daily trends all {trend}. "
                         f"Buy the {lg.strike:g} {kind}, sell the {sh.strike:g}, expiring today. Stop at -50% of "
@@ -385,6 +411,14 @@ def _rsi(closes: list[float], n: int) -> float | None:
         g += max(b - a, 0)
         l += max(a - b, 0)
     return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
+
+
+def swing_numbers(closes: list[float]) -> dict:
+    if len(closes) < 201:
+        return {}
+    return {"price": round(closes[-1], 2), "sma50": round(sum(closes[-50:]) / 50, 2),
+            "sma200": round(sum(closes[-200:]) / 200, 2), "rsi2": round(_rsi(closes, 2) or 0, 1),
+            "high20": round(max(closes[-20:]), 2)}
 
 
 def swing_signal(closes: list[float]) -> tuple[str | None, str]:
@@ -440,12 +474,23 @@ def build_swing(ticker: str, price: float, closes: list[float], chain: list, exp
     k2 = sh.strike
     qty = max(1, math.floor(cap / (natural * 100)))
     lv = levels("bull_call", mid, qty=qty, width=width, sleeve="swing")
+    n = swing_numbers(closes)
+    signal = [
+        {"check": "Above the 200-day average", "ok": True, "saw": f"{n['price']} vs {n['sma200']}"},
+        {"check": "Sharp dip (2-day RSI under 10)" if sig == "dip" else "New 20-day high, above the 50-day",
+         "ok": True, "saw": (f"2-day RSI {n['rsi2']}" if sig == "dip"
+                             else f"{n['price']} vs 20-day high {n['high20']}, 50-day {n['sma50']}")},
+        {"check": "About 45 days out", "ok": True, "saw": f"{expiration} ({dte} days)"},
+        {"check": "Spread fits the $150 budget", "ok": True,
+         "saw": f"{qty} x ${natural * 100:.0f} at the ask (cap ${cap:.0f})"},
+        {"check": "Both legs liquid", "ok": True, "saw": legs_summary([lg, sh])},
+    ]
     hold_until = (today + _dt.timedelta(days=SWING_HOLD_DAYS)).isoformat()
     return {"sleeve": "swing", "ticker": ticker, "sector": "index", "direction": "bullish", "structure": "bull_call",
             "expiration": expiration, "dte": dte, "kind": "debit", "earnings": "none", "hold_until": hold_until,
             "legs": {"long": k1, "short": k2}, "order_legs": [_leg(lg, "long"), _leg(sh, "short")],
             "width": width, "price": mid, "natural": natural, "qty": qty, **lv,
             "pop": None, "liquidity_ok": True, "liquidity": legs_summary([lg, sh]),
-            "technicals": why, "ta_score": None,
+            "technicals": why, "ta_score": None, "signal": signal,
             "reason": (f"{ticker} {price:.2f}: {why}. Buy the {k1:g} call, sell the {k2:g}, {expiration} "
                        f"({dte} days). Stop -50% of the debit, target +100%, out by {hold_until}.")}, "ok"

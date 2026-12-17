@@ -89,6 +89,28 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid #161F2B;vertical-align:middl
 .rules b{color:var(--ink)}
 @media (max-width:900px){.tl,.tr{transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#dOverlay{position:fixed;inset:0;background:rgba(4,7,11,.62);z-index:50}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:51;overflow-y:auto;padding:0 20px 40px;box-shadow:-20px 0 60px rgba(0,0,0,.45)}
+#drawer .dtop{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px;border-bottom:1px solid var(--line);z-index:1}
+#drawer h2{margin:0;font-size:18px}
+#dClose{background:#1A2330;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer}
+.dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 6px;font-size:13px;color:var(--mute)}
+.dhead .sw{width:10px;height:10px;border-radius:50%}
+.dbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.dbig>div{background:#0D131C;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.dbig span{font-size:11px;color:var(--mute)}.dbig b{font-size:20px}
+.dsec{margin-top:18px}.dsec h3{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--main);margin:0 0 8px}
+.dsec p{margin:0 0 6px;font-size:13.5px;line-height:1.5}
+.dsub{color:var(--mute);font-size:12px}
+.dkv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:13px}.dkv span{color:var(--mute)}.dkv b{text-align:right;font-weight:600}
+.dchk{display:flex;flex-direction:column;gap:8px;font-size:13px}.dchk>div{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start}
+.dk{display:inline-flex;width:18px;height:18px;border-radius:5px;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.dk.y{background:rgba(92,200,255,.16);color:var(--blue)}.dk.x{background:rgba(255,161,74,.18);color:var(--orange)}.dk.n{background:#1A2330;color:var(--mute)}
+.dtbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.dtbl th{text-align:left;color:var(--mute);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--line)}.dtbl td{padding:6px;border-bottom:1px solid #161F2B;vertical-align:top}
+.dtl{display:flex;flex-direction:column;gap:10px;font-size:13px}.dtl>div{display:grid;grid-template-columns:118px 1fr;gap:8px}.dtl .mono{color:var(--mute);font-size:11.5px}
+[data-d]{cursor:pointer}[data-d]:hover{background:rgba(92,200,255,.05)}[data-d]:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.dhint{font-size:11.5px;color:var(--mute);margin:0 0 8px}
+@media (max-width:640px){#drawer{width:100vw;padding:0 14px 40px;border-left:0}.dbig b{font-size:17px}.dtl>div{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -240,6 +262,11 @@ td{padding:11px 12px 11px 0;border-bottom:1px solid #161F2B;vertical-align:middl
 <footer style="font-size:12px;color:var(--mute);text-align:center">Paper trading in a Tradier sandbox. Real-money trades are placed manually. Analysis only, not financial advice.</footer>
 </div>
 
+<div id="dOverlay" hidden onclick="closeDetail()"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="dtop"><h2 id="dTitle"></h2><button id="dClose" type="button" onclick="closeDetail()">Close</button></div>
+  <div id="dBody"></div>
+</aside>
 <script>
 const AG = {"Scanner":"#5CC8FF","Greeks analyst":"#F5C451","Risk and journal":"#FF8FC2","Main agent":"#B69CFF","Telegram":"#9AE6B4"};
 const EYES = {"Scanner":[-7,-5],"Greeks analyst":[7,-5],"Risk and journal":[-7,4],"Main agent":[0,6],"Telegram":[7,2]};
@@ -473,7 +500,7 @@ function posBar(p) {
   if (p.status === "pending") return `<div style="font-size:12px;margin-bottom:8px"><b class="mono">${esc(p.ticker)}</b> entry order working at ${money(p.credit, 2)}</div>`;
   const pos = p.pnl == null ? 50 : Math.max(0, Math.min(100, (p.pnl - p.stop) / (p.target - p.stop) * 100));
   const col = (p.pnl || 0) >= 0 ? "var(--blue)" : "var(--orange)";
-  return `<div style="margin-bottom:10px"><div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><b>${esc(p.ticker)}</b><span style="color:${col}">${signed(p.pnl)}</span></div>
+  return `<div style="margin-bottom:10px" data-d="pos:${p.id}"><div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><b>${esc(p.ticker)}</b><span style="color:${col}">${signed(p.pnl)}</span></div>
     <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#4A2E1A,#1A2330 60%,#173447);position:relative;margin-top:6px"><div style="position:absolute;left:calc(${pos}% - 5px);top:-4px;width:10px;height:14px;border-radius:3px;background:${col}"></div></div>
     <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:3px"><span>stop ${signed(p.stop)}</span><span>target ${signed(p.target)}</span></div>${spark(p)}</div>`;
 }
@@ -493,8 +520,8 @@ function ladderLine(p) {
 }
 
 function posTable(list) {
-  return `<table><thead><tr><th>Position</th><th>Strategy</th><th>Status</th><th>Entry</th><th>DTE</th><th>To short strike</th><th style="min-width:180px">P&L between stop and target</th></tr></thead><tbody>${list.map((p) =>
-    `<tr><td><div style="font-weight:600">${esc(p.label)}</div><div style="font-size:12px;color:var(--mute)">${p.structure === "stock" ? "out by " + esc(p.expiration) + " · stop " + money(p.stop_price, 2) : "exp " + esc(p.expiration) + " · x" + p.qty} · max loss ${money(p.max_loss)}</div>${ladderLine(p)}</td>
+  return `<p class="dhint">Tap a position for the full story: why it was taken, every check, the fills and the exit plan.</p><table><thead><tr><th>Position</th><th>Strategy</th><th>Status</th><th>Entry</th><th>DTE</th><th>To short strike</th><th style="min-width:180px">P&L between stop and target</th></tr></thead><tbody>${list.map((p) =>
+    `<tr data-d="pos:${p.id}" tabindex="0" role="button" aria-label="Details for ${esc(p.label)}"><td><div style="font-weight:600">${esc(p.label)}</div><div style="font-size:12px;color:var(--mute)">${p.structure === "stock" ? "out by " + esc(p.expiration) + " · stop " + money(p.stop_price, 2) : "exp " + esc(p.expiration) + " · x" + p.qty} · max loss ${money(p.max_loss)}</div>${ladderLine(p)}</td>
     <td><span style="color:${(SLV[p.sleeve || "credit"] || {}).color}">●</span> ${esc((SLV[p.sleeve || "credit"] || {}).label || "")}</td>
     <td><span class="chip" style="background:${p.status === "open" ? "rgba(92,200,255,.14)" : "#1A2330"};color:${p.status === "open" ? "var(--blue)" : "#C3CEDA"}">${esc(p.status)}${p.mode === "paper" ? " · paper" : ""}</span></td>
     <td class="mono">${money(p.credit, 2)}${p.structure === "stock" ? "" : p.kind === "debit" ? " db" : " cr"}</td><td class="mono">${p.dte == null ? "n/a" : p.dte}</td><td class="mono">${p.distance_pct == null ? "n/a" : p.distance_pct + "%"}</td><td>${posBar(p)}</td></tr>`).join("")}</tbody></table>`;
@@ -517,9 +544,9 @@ function scanner(s) {
   const c = s.candidates || [];
   $("scanAt").textContent = s.scanned_at ? time(s.scanned_at) : "";
   $("scanAt2").textContent = s.scanned_at ? "last scan " + time(s.scanned_at) + " ET" : "no scan yet";
-  $("scanRows").innerHTML = c.length ? c.slice(0, 7).map((r) => `<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;height:24px;padding:0 4px"><b>${esc(r.ticker)}</b><span style="color:var(--mute)">IVR ${r.iv_rank == null ? "--" : Math.round(r.iv_rank)}</span><span style="color:${r.status === "ready" ? "var(--blue)" : r.status === "blocked" ? "var(--orange)" : "#C3CEDA"}">${esc(r.status)}</span></div>`).join("") : `<div class="empty">Waiting for the first scan.</div>`;
+  $("scanRows").innerHTML = c.length ? c.slice(0, 7).map((r) => `<div data-d="cand:${esc(r.ticker)}" style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;height:24px;padding:0 4px"><b>${esc(r.ticker)}</b><span style="color:var(--mute)">IVR ${r.iv_rank == null ? "--" : Math.round(r.iv_rank)}</span><span style="color:${r.status === "ready" ? "var(--blue)" : r.status === "blocked" ? "var(--orange)" : "#C3CEDA"}">${esc(r.status)}</span></div>`).join("") : `<div class="empty">Waiting for the first scan.</div>`;
   $("scanner").innerHTML = c.length ? `<table><thead><tr><th>Ticker</th><th>Technicals</th><th>IV rank</th><th>Exp. move</th><th>Status</th><th>Why</th></tr></thead><tbody>${c.map((r) =>
-    `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td>${taCell(r)}</td><td class="mono">${r.iv_rank == null ? "n/a" : Math.round(r.iv_rank)}${r.iv_source === "HV proxy" ? '<span style="color:var(--mute);font-size:10px"> HV</span>' : ""}</td><td class="mono">${r.em_pct == null ? "n/a" : "±" + r.em_pct + "%"}</td><td>${statusChip(r.status)}</td><td style="color:var(--mute);font-size:12px">${esc(r.note)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No scan yet.</div>`;
+    `<tr data-d="cand:${esc(r.ticker)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td>${taCell(r)}</td><td class="mono">${r.iv_rank == null ? "n/a" : Math.round(r.iv_rank)}${r.iv_source === "HV proxy" ? '<span style="color:var(--mute);font-size:10px"> HV</span>' : ""}</td><td class="mono">${r.em_pct == null ? "n/a" : "±" + r.em_pct + "%"}</td><td>${statusChip(r.status)}</td><td style="color:var(--mute);font-size:12px">${esc(r.note)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No scan yet.</div>`;
 }
 
 function tickets(s) {
@@ -527,12 +554,14 @@ function tickets(s) {
   const best = t.find((x) => x.status === "proposed" || x.status === "placed") || t[0];
   $("ticketPanel").querySelector(".ttl span").textContent = best ? "● BEST TICKET · " + ((SLV[best.sleeve || "credit"] || {}).label || "").toUpperCase() : "● BEST TICKET";
   if (!best) {
+    delete $("ticketBody").dataset.d;
     $("ticketStatus").innerHTML = `<span style="color:var(--mute)">none</span>`;
     $("ticketBody").innerHTML = `<div style="font-size:13px">Nothing passed the rules on the last scan. No trade is a fine outcome.</div><div class="mono" style="margin-top:10px;font-size:10px;letter-spacing:.06em;color:var(--main)">MAIN AGENT GATE</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:5px">${[1,2,3,4,5,6,7].map((n) => `<div class="mono" style="height:24px;border-radius:6px;background:#1A2330;color:#8796A8;font-size:11px;display:flex;align-items:center;justify-content:center">${n}</div>`).join("")}</div>`;
     $("tickets").innerHTML = `<div class="empty">No tickets on the last scan.</div>`; return;
   }
   const gate = (best.gate || []).map((g, i) => `<div class="mono" title="${esc(g.check + ": " + g.detail)}" style="height:24px;border-radius:6px;background:${g.passed ? "rgba(182,156,255,.24)" : "rgba(255,161,74,.22)"};color:${g.passed ? "var(--main)" : "var(--orange)"};font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">${g.passed ? "✓" : "!"}</div>`).join("");
   $("ticketStatus").innerHTML = statusChip(best.status);
+  $("ticketBody").dataset.d = "tix:" + tixKey(best);
   const f = [[(best.kind || "credit").toUpperCase(), money(pxOf(best), 2)], ["MAX LOSS", money(best.max_loss)], ["DTE", best.dte], ["POP", pop(best)]];
   $("ticketBody").innerHTML = `<div class="mono" style="font-weight:600;font-size:13px;margin-bottom:8px">${esc(best.ticker)} ${esc(NAMES[best.structure] || best.structure)}</div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${f.map(([k, v]) => `<div style="background:rgba(245,196,81,.12);border-radius:8px;padding:6px 8px"><div class="mono" style="font-size:9.5px;color:var(--mute)">${k}</div><div class="mono" style="font-weight:600">${esc(v)}</div></div>`).join("")}</div>
@@ -550,12 +579,12 @@ function ticketList(list) {
     const meta = x.structure === "stock"
       ? `${x.shares} shares at ${money(x.price, 2)} · stop ${money(x.stop_price, 2)} · target ${money(x.target_price, 2)} · max loss ${money(x.max_loss)}`
       : `exp ${esc(x.expiration)} · ${esc(x.kind || "credit")} ${money(pxOf(x), 2)} · x${x.qty} · max loss ${money(x.max_loss)} · POP ${pop(x)}`;
-    return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #161F2B"><div style="min-width:0;flex:1"><b>${esc(x.ticker)} ${esc(NAMES[x.structure] || x.structure)}</b> <span class="mono" style="color:var(--mute);font-size:12px">${meta}</span><div style="font-size:12px;color:var(--mute)">${esc(failed || x.reason)}</div>${liq}</div>${statusChip(x.status)}</div>`;
+    return `<div data-d="tix:${esc(tixKey(x))}" tabindex="0" role="button" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #161F2B"><div style="min-width:0;flex:1"><b>${esc(x.ticker)} ${esc(NAMES[x.structure] || x.structure)}</b> <span class="mono" style="color:var(--mute);font-size:12px">${meta}</span><div style="font-size:12px;color:var(--mute)">${esc(failed || x.reason)}</div>${liq}</div>${statusChip(x.status)}</div>`;
   }).join("");
 }
 
 function closedTable(c) {
-  return c.length ? `<table><thead><tr><th>Closed</th><th>Trade</th><th>Exit</th><th>P&L</th></tr></thead><tbody>${c.map((p) => `<tr><td class="mono">${esc(time(p.closed_at))}</td><td>${esc(p.label)}${p.mode === "paper" ? ' <span style="color:var(--mute);font-size:11px">paper</span>' : ""}</td><td>${esc(p.exit_reason || "")}</td><td class="mono" style="font-weight:600;color:${p.realized >= 0 ? "var(--blue)" : "var(--orange)"}">${signed(p.realized, 2)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No closed trades yet.</div>`;
+  return c.length ? `<table><thead><tr><th>Closed</th><th>Trade</th><th>Exit</th><th>P&L</th></tr></thead><tbody>${c.map((p) => `<tr${p.id != null ? ` data-d="closed:${p.id}" tabindex="0" role="button" aria-label="Details for ${esc(p.label)}"` : ""}><td class="mono">${esc(time(p.closed_at))}</td><td>${esc(p.label)}${p.mode === "paper" ? ' <span style="color:var(--mute);font-size:11px">paper</span>' : ""}</td><td>${esc(p.exit_reason || "")}</td><td class="mono" style="font-weight:600;color:${p.realized >= 0 ? "var(--blue)" : "var(--orange)"}">${signed(p.realized, 2)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No closed trades yet.</div>`;
 }
 
 function renderTabs() {
@@ -571,7 +600,7 @@ function renderTabs() {
 
 function watchCard(s) {
   const w = (s.momentum || {}).watchlist || [];
-  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Today's watchlist</h2><span class="mono" style="font-size:12px;color:var(--mute)">built 8:30 AM · opening range 9:30 to 10:00</span></div><div class="tbl">${w.length ? `<table><thead><tr><th>Ticker</th><th>Why it's on the list</th><th>Last</th><th>Range high</th><th>Range low</th><th>VWAP</th><th>Status</th></tr></thead><tbody>${w.map((r) => `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td style="font-size:12px">${esc(r.source)}</td><td class="mono">${r.last == null ? "n/a" : money(r.last, 2)}</td><td class="mono">${r.or_high == null ? "n/a" : money(r.or_high, 2)}</td><td class="mono">${r.or_low == null ? "n/a" : money(r.or_low, 2)}</td><td class="mono">${r.vwap == null ? "n/a" : money(r.vwap, 2)}</td><td style="font-size:12px;color:var(--mute)">${esc(r.note || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">The watchlist is built at 8:30 AM on market days.</div>`}</div></section>`;
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Today's watchlist</h2><span class="mono" style="font-size:12px;color:var(--mute)">built 8:30 AM · opening range 9:30 to 10:00</span></div><div class="tbl">${w.length ? `<table><thead><tr><th>Ticker</th><th>Why it's on the list</th><th>Last</th><th>Range high</th><th>Range low</th><th>VWAP</th><th>Status</th></tr></thead><tbody>${w.map((r) => `<tr data-d="watch:${esc(r.ticker)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td style="font-size:12px">${esc(r.source)}</td><td class="mono">${r.last == null ? "n/a" : money(r.last, 2)}</td><td class="mono">${r.or_high == null ? "n/a" : money(r.or_high, 2)}</td><td class="mono">${r.or_low == null ? "n/a" : money(r.or_low, 2)}</td><td class="mono">${r.vwap == null ? "n/a" : money(r.vwap, 2)}</td><td style="font-size:12px;color:var(--mute)">${esc(r.note || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">The watchlist is built at 8:30 AM on market days.</div>`}</div></section>`;
 }
 
 function renderSleeve(k) {
@@ -588,18 +617,18 @@ function renderSleeve(k) {
   if (k === "swing") {
     const zn = (s.swing || {}).notes || {};
     const ks = Object.keys(zn);
-    why = `<section class="card"><h2>What SPY and QQQ looked like at 3:30 PM</h2><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked from 3:30 to 3:50 PM on market days.</div>`}</div></section>`;
+    why = `<section class="card"><h2>What SPY and QQQ looked like at 3:30 PM</h2><p class="dhint">Tap a ticker for the numbers behind the decision.</p><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr data-d="swing:${esc(t)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked from 3:30 to 3:50 PM on market days.</div>`}</div></section>`;
   } else if (k === "zerodte") {
     const zn = (s.zerodte || {}).notes || {};
     const ks = Object.keys(zn);
-    why = `<section class="card"><h2>What SPY and QQQ looked like</h2><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked every minute from 10:00 to 11:30 AM on market days.</div>`}</div></section>`;
+    why = `<section class="card"><h2>What SPY and QQQ looked like</h2><p class="dhint">Tap a ticker for the levels and every check.</p><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr data-d="orb:${esc(t)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked every minute from 10:00 to 11:30 AM on market days.</div>`}</div></section>`;
   } else if (k === "momentum") {
     const m = s.momentum || {rows: [], swept: {}}, sw = m.swept || {};
     why = `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>Volume sweep</h2><span class="mono" style="font-size:12px;color:var(--mute)">${sw.quoted || 0} stocks swept · ${sw.spikes || 0} volume spikes</span></div><div class="tbl">${(m.rows || []).length ? `<table><thead><tr><th>Ticker</th><th>Last</th><th>Day</th><th>Volume vs normal</th><th>$ traded</th><th>Bid/ask</th><th>Status</th><th>Why</th></tr></thead><tbody>${m.rows.map((r) => `<tr><td class="mono" style="font-weight:600">${esc(r.ticker)}</td><td class="mono">${money(r.last, 2)}</td><td class="mono" style="color:var(--blue)">+${(r.change_pct || 0).toFixed(1)}%</td><td class="mono">${r.rel_volume}x</td><td class="mono">$${((r.dollar_volume || 0) / 1e6).toFixed(1)}M</td><td class="mono">${r.spread_pct == null ? "n/a" : r.spread_pct + "%"}</td><td>${statusChip(r.status)}</td><td style="font-size:12px;color:var(--mute)">${esc(r.note)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No stock passed the volume screen on the last sweep.</div>`}</div></section>`;
   } else {
     const keys = k === "debit" ? [["debit", "Debit spread"], ["butterfly", "Butterfly"]] : [[k, meta.label]];
     const rows = (s.candidates || []).filter((c) => c.notes && keys.some(([kk]) => c.notes[kk]));
-    why = `<section class="card"><h2>What each ticker looked like</h2><div class="tbl">${rows.length ? `<table><thead><tr><th>Ticker</th><th>Technicals</th><th>IV rank</th><th>Volume vs normal</th>${keys.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map((c) => `<tr><td class="mono" style="font-weight:600">${esc(c.ticker)}</td><td>${taCell(c)}</td><td class="mono">${c.iv_rank == null ? "n/a" : Math.round(c.iv_rank)}</td><td class="mono">${c.rel_volume == null ? "n/a" : c.rel_volume + "x"}</td>${keys.map(([kk]) => `<td style="font-size:12px;color:${c.notes[kk] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(c.notes[kk] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<div class="empty">Shows after the next after-close scan.</div>`}</div></section>`;
+    why = `<section class="card"><h2>What each ticker looked like</h2><div class="tbl">${rows.length ? `<table><thead><tr><th>Ticker</th><th>Technicals</th><th>IV rank</th><th>Volume vs normal</th>${keys.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows.map((c) => `<tr data-d="cand:${esc(c.ticker)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(c.ticker)}</td><td>${taCell(c)}</td><td class="mono">${c.iv_rank == null ? "n/a" : Math.round(c.iv_rank)}</td><td class="mono">${c.rel_volume == null ? "n/a" : c.rel_volume + "x"}</td>${keys.map(([kk]) => `<td style="font-size:12px;color:${c.notes[kk] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(c.notes[kk] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<div class="empty">Shows after the next after-close scan.</div>`}</div></section>`;
   }
   $("tab-sleeve").innerHTML = `
     <section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:12px;height:12px;border-radius:50%;background:${meta.color}"></span><h2 style="margin:0">${esc(meta.label)}</h2></div><div class="rules">${meta.rules}</div></section>
@@ -659,11 +688,186 @@ function tick() {
   step++;
 }
 
+// ---------- detail panel: tap anything for the full story ----------
+let DKEY = null;
+const tixKey = (x) => [x.ticker, x.structure, x.expiration || "", pxOf(x) ?? ""].join("|");
+const ok = (b) => b == null ? `<span class="dk n">·</span>` : b ? `<span class="dk y">✓</span>` : `<span class="dk x">✕</span>`;
+const sec = (title, body) => body ? `<section class="dsec"><h3>${esc(title)}</h3>${body}</section>` : "";
+const kv = (rows) => `<div class="dkv">${rows.filter((r) => r && r[1] != null && r[1] !== "").map(([k, v]) => `<span>${esc(k)}</span><b class="mono">${esc(v)}</b>`).join("")}</div>`;
+const checks = (list, keyC = "check", keyS = "saw", keyOk = "ok") => (list && list.length) ? `<div class="dchk">${list.map((g) => `<div>${ok(g[keyOk] ?? g.passed)}<div><div>${esc(g[keyC] ?? g.check)}</div><div class="dsub">${esc(g[keyS] ?? g.detail ?? "")}</div></div></div>`).join("")}</div>` : "";
+const etTime = (iso) => iso ? time(iso) + " ET" : null;
+const f2 = (x) => x == null ? "n/a" : Number(x).toFixed(2);
+
+function bigSpark(id) {
+  const arr = ((S.pnl_history || {}).series || {})[String(id)] || [];
+  if (arr.length < 2) return "";
+  const vs = arr.map((a) => a[1]), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), w = 520, h = 120, L = 44;
+  const X = (i) => L + i / (arr.length - 1) * (w - L - 6), Y = (v) => h - 16 - (v - lo) / ((hi - lo) || 1) * (h - 28);
+  const col = vs.at(-1) >= 0 ? "#5CC8FF" : "#FFA14A";
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="P&L today from ${esc(signed(vs[0], 2))} to ${esc(signed(vs.at(-1), 2))}">
+    <line x1="${L}" x2="${w}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#2A3646" stroke-dasharray="2 3"/>
+    <text x="${L - 6}" y="${(Y(hi) + 4).toFixed(1)}" text-anchor="end" fill="#94A3B3" font-size="10.5" font-family="JetBrains Mono">${esc(signed(hi))}</text>
+    <text x="${L - 6}" y="${(Y(lo) + 4).toFixed(1)}" text-anchor="end" fill="#94A3B3" font-size="10.5" font-family="JetBrains Mono">${esc(signed(lo))}</text>
+    <polyline points="${arr.map((a, i) => `${X(i).toFixed(1)},${Y(a[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${L}" y="${h - 2}" fill="#94A3B3" font-size="10.5" font-family="JetBrains Mono">${esc(arr[0][0])}</text>
+    <text x="${w - 6}" y="${h - 2}" text-anchor="end" fill="#94A3B3" font-size="10.5" font-family="JetBrains Mono">${esc(arr.at(-1)[0])} · ${esc(signed(vs.at(-1), 2))}</text></svg>`;
+}
+
+const FILLWORD = {live: "Priced off live quotes (real bid/ask)", repriced: "Re-priced to the order's limit", null: "Sandbox fill (older trade)"};
+function exitPlan(p, d) {
+  const sl = p.sleeve || "credit";
+  const rows = [];
+  if (p.structure === "stock") {
+    rows.push(["Stop", money(p.stop_price, 2)], ["Cap / target", money(p.target_price, 2)], ["Time limit", sl === "momentum" ? "3:50 PM same day" : p.expiration]);
+  } else {
+    rows.push(["Stop (P&L)", signed(d.stop_at ?? p.stop, 2)], ["Target (P&L)", signed(d.target_at ?? p.target, 2)]);
+    if (sl === "zerodte") rows.push(["Time exit", "3:30 PM today"]);
+    if (sl === "swing") rows.push(["Time exit", d.hold_until || "about 20 trading days"]);
+    if (d.exit_dte != null && d.exit_dte >= 0) rows.push(["DTE exit", d.exit_dte + " days left"]);
+  }
+  if (p.tp_stage != null && (p.tp_stage || p.next_tp != null)) rows.push(["Take-profit stage", `${p.tp_stage || 0} of 3`]);
+  if (d.banked) rows.push(["Banked from partial sells", signed(d.banked, 2)]);
+  return kv(rows);
+}
+
+function dPosition(p, isClosed) {
+  const d = p.detail || {};
+  const meta = SLV[p.sleeve || "credit"] || {};
+  const pnl = isClosed ? p.realized : p.pnl;
+  const head = `<div class="dhead"><span class="sw" style="background:${meta.color}"></span><span>${esc(meta.label || "")}</span>${statusChip(isClosed ? "closed" : p.status)}${p.mode === "paper" ? '<span class="chip" style="background:#1A2330;color:#C3CEDA">paper</span>' : ""}</div>
+    <div class="dbig"><div><span>${isClosed ? "Realized P&L" : "P&L now"}</span><b class="mono" style="color:${(pnl || 0) >= 0 ? "var(--blue)" : "var(--orange)"}">${esc(signed(pnl, 2))}</b></div><div><span>Max loss</span><b class="mono">${esc(money(p.max_loss))}</b></div><div><span>${p.structure === "stock" ? "Shares" : "Contracts"}</span><b class="mono">${esc(p.structure === "stock" ? (p.shares || p.qty) : p.qty)}${d.orig_qty && d.orig_qty !== (p.shares || p.qty) ? " of " + d.orig_qty : ""}</b></div></div>`;
+  const legs = (d.legs || []).length ? `<table class="dtbl"><thead><tr><th>Side</th><th>Type</th><th>Strike</th><th>Contract</th></tr></thead><tbody>${d.legs.map((l) => `<tr><td>${esc(l.side === "long" ? "Buy" : "Sell")}</td><td>${esc(l.type)}</td><td class="mono">${esc(l.strike)}</td><td class="mono" style="font-size:11px">${esc(l.occ || "")}</td></tr>`).join("")}</tbody></table>` : "";
+  const slip = d.slippage == null ? null : d.slippage === 0 ? "filled at the plan" : d.slippage < 0 ? `${money(-d.slippage, 2)} better than the plan` : `${money(d.slippage, 2)} worse than the plan`;
+  const unit = p.structure === "stock" ? "a share" : (p.kind === "credit" ? "credit" : "debit");
+  const fills = kv([["Ticket built", etTime(d.ticket_at)], ["Opened", etTime(d.opened_at)], ["Planned price", d.planned == null ? null : `${money(d.planned, 2)} ${unit}`],
+    ["Filled at", d.fill == null ? null : `${money(d.fill, 2)} ${unit}`], ["Fill vs plan", slip], ["How it filled", FILLWORD[d.fill_model] || d.fill_model],
+    ["Expiration", p.structure === "stock" ? null : p.expiration], ["Width", d.width ? "$" + d.width : null], ["Max profit", d.max_profit == null ? null : money(d.max_profit)],
+    ["Underlying now", isClosed || d.underlying == null ? null : money(d.underlying, 2)], ["Close it now for", isClosed || d.value_now == null ? null : money(d.value_now, 2)]]);
+  const closedRows = isClosed ? kv([["Closed", etTime(p.closed_at)], ["Why it closed", p.exit_reason], ["Closed at", d.close_price == null ? null : money(d.close_price, 2)], ["Realized", signed(p.realized, 2)]]) : "";
+  const tl = (d.events || []).length ? `<div class="dtl">${d.events.map((e) => `<div><span class="mono">${esc(time(e.at))}</span><div>${esc(e.text)}<div class="dsub">${esc(e.agent)}</div></div></div>`).join("")}</div>` : "";
+  return head + (isClosed ? "" : sec("P&L today", bigSpark(p.id))) +
+    sec("Why the bot took it", (d.why ? `<p>${esc(d.why)}</p>` : `<p class="dsub">No setup notes were saved for this trade.</p>`) + (d.technicals ? `<p class="dsub">${esc(d.technicals)}</p>` : "")) +
+    sec("Setup checks", checks(d.signal)) +
+    sec("Risk checks before the order", checks(d.gate)) +
+    (isClosed ? sec("How it ended", closedRows) : "") +
+    sec("Order and fill", fills + legs) +
+    sec("Exit plan", exitPlan(p, d)) +
+    sec("Liquidity at entry", d.liquidity ? `<p class="mono dsub">${esc(d.liquidity)}</p>` : "") +
+    sec("Timeline", tl);
+}
+
+function dTicket(t) {
+  const meta = SLV[t.sleeve || "credit"] || {};
+  const failed = (t.gate || []).filter((g) => !g.passed);
+  return `<div class="dhead"><span class="sw" style="background:${meta.color}"></span><span>${esc(meta.label || "")}</span>${statusChip(t.status)}</div>
+    <div class="dbig"><div><span>${esc((t.kind || "credit") === "credit" ? "Credit" : "Cost")}</span><b class="mono">${esc(money(pxOf(t), 2))}</b></div><div><span>Max loss</span><b class="mono">${esc(money(t.max_loss))}</b></div><div><span>Size</span><b class="mono">x${esc(t.qty)}</b></div></div>` +
+    sec(failed.length ? "Why it wasn't placed" : "Status", failed.length ? checks(failed) : `<p>${t.status === "placed" ? "Placed in the paper account." : "Passed every check."}</p>`) +
+    sec("The setup", `<p>${esc(t.reason || "")}</p>` + (t.technicals ? `<p class="dsub">${esc(t.technicals)}</p>` : "")) +
+    sec("Setup checks", checks(t.signal)) +
+    sec("Risk checks", checks(t.gate)) +
+    sec("Order details", kv([["Expiration", t.expiration], ["Days to expiration", t.dte], ["Mid price", money(pxOf(t), 2)], ["At the ask", t.natural == null ? null : money(t.natural, 2)],
+      ["Stop (P&L)", t.stop_at == null ? null : signed(t.stop_at, 2)], ["Target (P&L)", t.target_at == null ? null : signed(t.target_at, 2)], ["Max profit", t.max_profit == null ? null : money(t.max_profit)],
+      ["Chance of profit", pop(t)], ["Strikes", t.legs ? Object.entries(t.legs).map(([k, v]) => `${k} ${v}`).join(", ") : null]])) +
+    sec("Liquidity", t.liquidity ? `<p class="mono dsub">${esc(t.liquidity)}</p>` : "");
+}
+
+function dCand(c) {
+  const t = c.ta || {};
+  const fac = (t.factors || []).length ? `<table class="dtbl"><thead><tr><th>Factor</th><th>What it saw</th><th>Points</th></tr></thead><tbody>${t.factors.map((f) => `<tr><td>${esc(f.factor)}</td><td class="dsub">${esc(f.saw)}</td><td class="mono" style="color:${f.bull > 0 ? "var(--blue)" : f.bear > 0 ? "var(--orange)" : "var(--mute)"}">${f.bull ? (f.bull > 0 ? "+" : "") + f.bull + " bull" : f.bear ? (f.bear > 0 ? "+" : "") + f.bear + " bear" : "0"}</td></tr>`).join("")}</tbody></table>` : "";
+  const notes = Object.entries(c.notes || {});
+  return `<div class="dhead">${statusChip(c.status)}<span style="color:${BIASC[t.bias] || "var(--mute)"};font-weight:600">${esc(t.bias || c.bias || "")}</span></div>` +
+    sec("Scanner verdict", `<p>${esc(c.note || "")}</p>`) +
+    sec("Numbers", kv([["Bullish points", t.bull], ["Bearish points", t.bear], ["Range checks", t.range == null ? null : `${t.range} of ${t.range_max}`], ["RSI (14)", t.rsi == null ? null : Math.round(t.rsi)],
+      ["ADX (trend strength)", t.adx == null ? null : Math.round(t.adx)], ["vs SPY (20 days)", t.rs_vs_spy == null ? null : t.rs_vs_spy + "%"], ["IV rank", c.iv_rank == null ? null : Math.round(c.iv_rank) + (c.iv_source === "HV proxy" ? " (from realized vol)" : "")],
+      ["Expected move", c.em_pct == null ? null : "±" + c.em_pct + "%"], ["Volume vs normal", c.rel_volume == null ? null : c.rel_volume + "x"], ["Candle", t.candle], ["Liquidity sweep", t.sweep]])) +
+    sec("Technical checklist", fac) +
+    sec("Range checks", checks(t.range_checks, "check", "saw", "ok")) +
+    sec("What each strategy decided", notes.length ? kv(notes.map(([k, v]) => [k, v])) : "");
+}
+
+function dOrb(tk) {
+  const z = S.zerodte || {}, d = (z.detail || {})[tk] || {}, note = (z.notes || {})[tk];
+  const has = (x) => x != null;
+  const up = [["Price above the opening range high", has(d.price) && has(d.or_high) ? d.price > d.or_high : null, `${f2(d.price)} vs ${f2(d.or_high)}`],
+    ["Above VWAP", has(d.price) && has(d.vwap) ? d.price > d.vwap : null, `VWAP ${f2(d.vwap)}`],
+    ["15-minute close above its 20 EMA", has(d.m15_close) ? d.m15_close > d.m15_ema : null, `${f2(d.m15_close)} vs ${f2(d.m15_ema)}`],
+    ["Daily close above its 20-day average", has(d.daily_close) ? d.daily_close > d.daily_avg : null, `${f2(d.daily_close)} vs ${f2(d.daily_avg)}`]];
+  const dn = [["Price below the opening range low", has(d.price) && has(d.or_low) ? d.price < d.or_low : null, `${f2(d.price)} vs ${f2(d.or_low)}`],
+    ["Below VWAP", has(d.price) && has(d.vwap) ? d.price < d.vwap : null, `VWAP ${f2(d.vwap)}`],
+    ["15-minute close below its 20 EMA", has(d.m15_close) ? d.m15_close < d.m15_ema : null, `${f2(d.m15_close)} vs ${f2(d.m15_ema)}`],
+    ["Daily close below its 20-day average", has(d.daily_close) ? d.daily_close < d.daily_avg : null, `${f2(d.daily_close)} vs ${f2(d.daily_avg)}`]];
+  const asList = (a) => a.map(([check, okv, saw]) => ({check, ok: okv, saw}));
+  return `<div class="dhead"><span class="sw" style="background:${SLV.zerodte.color}"></span><span>SPY/QQQ ORB</span>${d.at ? `<span class="dsub">checked ${esc(d.at)}</span>` : ""}</div>` +
+    sec("Latest decision", `<p>${esc(note || "Checked every minute from 10:00 to 11:30 AM.")}</p>`) +
+    sec("Levels", kv([["Price", f2(d.price)], ["Opening range high", f2(d.or_high)], ["Opening range low", f2(d.or_low)], ["VWAP", f2(d.vwap)], ["15-min close / 20 EMA", has(d.m15_close) ? `${f2(d.m15_close)} / ${f2(d.m15_ema)}` : null], ["Daily close / 20-day avg", has(d.daily_close) ? `${f2(d.daily_close)} / ${f2(d.daily_avg)}` : null]])) +
+    sec("Needed for a call spread (all four)", checks(asList(up))) +
+    sec("Needed for a put spread (all four)", checks(asList(dn)));
+}
+
+function dSwing(tk) {
+  const z = S.swing || {}, d = (z.detail || {})[tk] || {}, note = (z.notes || {})[tk];
+  const has = (x) => x != null;
+  const list = [{check: "Above the 200-day average (required)", ok: has(d.price) ? d.price > d.sma200 : null, saw: `${f2(d.price)} vs ${f2(d.sma200)}`},
+    {check: "Sharp dip: 2-day RSI under 10", ok: has(d.rsi2) ? d.rsi2 < 10 : null, saw: `2-day RSI ${d.rsi2 ?? "n/a"}`},
+    {check: "Or a new 20-day high above the 50-day", ok: has(d.price) ? d.price >= d.high20 && d.price > d.sma50 : null, saw: `${f2(d.price)} vs high ${f2(d.high20)}, 50-day ${f2(d.sma50)}`}];
+  return `<div class="dhead"><span class="sw" style="background:${SLV.swing.color}"></span><span>Swing call spreads</span>${d.at ? `<span class="dsub">checked ${esc(d.at)}</span>` : ""}</div>` +
+    sec("Latest decision", `<p>${esc(note || "Checked from 3:30 to 3:50 PM on market days.")}</p>`) +
+    sec("Numbers", kv([["Price", f2(d.price)], ["50-day average", f2(d.sma50)], ["200-day average", f2(d.sma200)], ["2-day RSI", d.rsi2], ["20-day high", f2(d.high20)]])) +
+    sec("What it needs", checks(list));
+}
+
+function dWatch(tk) {
+  const r = ((S.momentum || {}).watchlist || []).find((x) => x.ticker === tk) || {};
+  return `<div class="dhead"><span class="sw" style="background:${SLV.momentum.color}"></span><span>Momentum watchlist</span></div>` +
+    sec("Why it's on the list", `<p>${esc(r.source || "")}</p>`) +
+    sec("Levels", kv([["Last", r.last == null ? null : money(r.last, 2)], ["Opening range high", r.or_high == null ? null : money(r.or_high, 2)], ["Opening range low", r.or_low == null ? null : money(r.or_low, 2)], ["VWAP", r.vwap == null ? null : money(r.vwap, 2)]])) +
+    sec("Latest decision", `<p>${esc(r.note || "")}</p>`);
+}
+
+function detailFor(key) {
+  const [kind, ...rest] = key.split(":"), id = rest.join(":");
+  if (kind === "pos") { const p = (S.positions || []).find((x) => String(x.id) === id); return p && [p.label, dPosition(p, false)]; }
+  if (kind === "closed") { const p = (S.closed || []).find((x) => String(x.id) === id); return p && [p.label, dPosition(p, true)]; }
+  if (kind === "tix") { const t = (S.tickets || []).find((x) => tixKey(x) === id); return t && [`${t.ticker} ${NAMES[t.structure] || t.structure}`, dTicket(t)]; }
+  if (kind === "cand") { const c = (S.candidates || []).find((x) => x.ticker === id); return c && [`${c.ticker} scan`, dCand(c)]; }
+  if (kind === "orb") return [`${id} opening range breakout`, dOrb(id)];
+  if (kind === "swing") return [`${id} swing check`, dSwing(id)];
+  if (kind === "watch") return [`${id} watchlist`, dWatch(id)];
+  return null;
+}
+function openDetail(key, focus = true) {
+  const d = S && detailFor(key);
+  if (!d) { closeDetail(); return; }
+  const fresh = key !== DKEY;
+  DKEY = key;
+  $("dTitle").textContent = d[0];
+  $("dBody").innerHTML = d[1];
+  $("drawer").hidden = false; $("dOverlay").hidden = false;
+  if (fresh) $("drawer").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  if (focus) $("dClose").focus();
+}
+function closeDetail() {
+  if (!DKEY) return;
+  DKEY = null;
+  $("drawer").hidden = true; $("dOverlay").hidden = true;
+  document.body.style.overflow = "";
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-d]");
+  if (el && !e.target.closest("#drawer")) openDetail(el.dataset.d);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDetail();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-d]")) { e.preventDefault(); openDetail(e.target.dataset.d); }
+});
+
 function render(s) {
   S = s;
   $("updated").textContent = `UPDATED ${time(s.updated).toUpperCase()} ET`;
   $("modePill").textContent = s.mode === "paper" ? "PAPER MODE" : "ALERTS ONLY";
   kpis(s); chart(s); risk(s); positions(s); scanner(s); tickets(s); journal(s); scorecard(s); feed(s); renderTabs();
+  if (DKEY) openDetail(DKEY, false);
   if (step === 0) tick();
 }
 

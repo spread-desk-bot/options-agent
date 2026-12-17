@@ -53,7 +53,8 @@ MIGRATIONS = {
                   ("target_at", "REAL"), ("exit_dte", "INTEGER"), ("shares", "INTEGER"), ("stop_price", "REAL"),
                   ("target_price", "REAL"), ("hold_until", "TEXT"), ("width", "REAL"),
                   ("stop_order_id", "TEXT"), ("fill_model", "TEXT"), ("tp_stage", "INTEGER"),
-                  ("orig_qty", "INTEGER"), ("r_unit", "REAL"), ("peak", "REAL"), ("realized_partial", "REAL")],
+                  ("orig_qty", "INTEGER"), ("r_unit", "REAL"), ("peak", "REAL"), ("realized_partial", "REAL"),
+                  ("ticket_id", "INTEGER")],
     "tickets": [("occ", "TEXT"), ("sleeve", "TEXT DEFAULT 'credit'"), ("data", "TEXT")],
 }
 ACTIVE = ("pending", "open", "closing")
@@ -110,6 +111,7 @@ class Position:
     r_unit: float | None = None      # initial risk per share or per contract
     peak: float | None = None        # best price (stocks) or best P&L per contract (options) so far
     realized_partial: float | None = None  # P&L already banked by partial sells
+    ticket_id: int | None = None     # the ticket (setup, checks, prices) that opened it
 
     @property
     def order_legs(self) -> list[dict]:
@@ -299,6 +301,38 @@ class Journal:
     def event(self, agent: str, text: str) -> None:
         self.db.execute("INSERT INTO events(at,agent,text) VALUES(?,?,?)", (now_iso(), agent, text))
         self.db.commit()
+
+    def ticket_for(self, p) -> dict | None:
+        """The ticket behind a position: its own link, or for older positions the closest earlier
+        ticket on the same ticker and structure."""
+        r = None
+        if p.ticket_id:
+            r = self.db.execute("SELECT * FROM tickets WHERE id=?", (p.ticket_id,)).fetchone()
+        if r is None and p.opened_at:
+            r = self.db.execute("SELECT * FROM tickets WHERE ticker=? AND structure=? AND created_at<=? "
+                                "ORDER BY created_at DESC LIMIT 1", (p.ticker, p.structure, p.opened_at)).fetchone()
+        if r is None:
+            return None
+        d = json.loads(r["data"]) if r["data"] else {}
+        d.pop("order_legs", None)
+        d["gate"] = json.loads(r["gate"] or "[]")
+        d["ticket_created_at"] = r["created_at"]
+        d["ticket_status"] = r["status"]
+        return d
+
+    def events_for(self, p, n: int = 30) -> list[dict]:
+        """Journal lines about one position, from a minute before it opened to a minute after it closed."""
+        import datetime as _dt
+        def shift(iso, mins):
+            try:
+                return (_dt.datetime.fromisoformat(iso) + _dt.timedelta(minutes=mins)).isoformat()
+            except (TypeError, ValueError):
+                return iso
+        start = shift(p.opened_at, -2) or "0"
+        end = shift(p.closed_at, 2) if p.closed_at else "9999"
+        rows = self.db.execute("SELECT at,agent,text FROM events WHERE text LIKE ? AND at>=? AND at<=? "
+                               "ORDER BY id DESC LIMIT ?", (f"%{p.ticker}%", start, end, n)).fetchall()
+        return [dict(r) for r in rows]
 
     def events(self, n: int = 25) -> list[dict]:
         return [dict(r) for r in self.db.execute("SELECT at,agent,text FROM events ORDER BY id DESC LIMIT ?", (n,))]

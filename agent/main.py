@@ -368,6 +368,7 @@ class Desk:
                     self.j.set_ticket_status(old["id"], "blocked")
                     notes.append(f"{old['ticker']}: blocked at entry ({failed}).")
                     continue
+                t["ticket_id"] = old["id"]
                 notes.append(self.paper.enter(t))
                 self.j.set_ticket_status(old["id"], "placed")
             except Exception as e:
@@ -566,7 +567,7 @@ class Desk:
     def zerodte_tickets(self, now) -> list[dict]:
         """SPY/QQQ opening range breakout with the daily and 15-minute trends agreeing
         (see strats.build_zerodte). One entry per ticker per day."""
-        out, notes = [], {}
+        out, notes, detail = [], {}, {}
         day = now.date().isoformat()
         if "zerodte" not in ACTIVE_SLEEVES:
             return out
@@ -582,26 +583,32 @@ class Desk:
                 if day not in (self.md.expirations(tk) or []):
                     notes[tk] = "No contract expiring today"
                     continue
-                key = f"orb_daily:{day}:{tk}"
+                key = f"orb_daily2:{day}:{tk}"
                 cached = self.j.get(key)
                 if cached is None:
-                    up = strats.daily_trend(self.md.daily_history(tk, days=60), day)
-                    self.j.set(key, json.dumps(up))
+                    dc, da = strats.daily_numbers(self.md.daily_history(tk, days=60), day)
+                    self.j.set(key, json.dumps([dc, da]))
                 else:
-                    up = json.loads(cached)
+                    dc, da = json.loads(cached)
+                up = None if dc is None else dc > da
                 start = (now - dt.timedelta(days=6)).strftime("%Y-%m-%d") + " 09:30"
                 b15 = self.md.timesales(tk, start, f"{day} {now:%H:%M}", interval="15min")
-                m15 = strats.m15_trend(b15, now)
+                mc, me = strats.m15_numbers(b15, now)
+                m15 = None if mc is None else mc > me
                 bars = self.md.timesales(tk, f"{day} 09:30", f"{day} {now:%H:%M}")
                 price = self.price(tk)
+                hi, lo, vwap, _ = momentum.opening_range(bars)
+                ctx = {"daily_close": dc, "daily_avg": da, "m15_close": mc, "m15_ema": me}
+                detail[tk] = {"price": price, "or_high": hi, "or_low": lo, "vwap": vwap, **ctx,
+                              "at": now.strftime("%I:%M %p").lstrip("0")}
                 chain = self.md.chain(tk, day)
-                t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now)
+                t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now, ctx=ctx)
                 notes[tk] = "Ticket built" if t else why
                 if t:
                     out.append(t)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
-        self._zdte = {"date": day, "notes": notes}
+        self._zdte = {"date": day, "notes": notes, "detail": detail}
         return out
 
     def swing_tickets(self, now) -> list[dict]:
@@ -620,6 +627,9 @@ class Desk:
                 closes = [float(b["close"]) for b in daily if str(b.get("date", ""))[:10] < day]
                 price = self.price(tk)
                 closes.append(price)
+                detail = json.loads(self.j.get(f"swing_detail:{day}") or "{}")
+                detail[tk] = {**strats.swing_numbers(closes), "at": now.strftime("%I:%M %p").lstrip("0")}
+                self.j.set(f"swing_detail:{day}", json.dumps(detail))
                 sig, why = strats.swing_signal(closes)
                 if not sig:
                     notes[tk] = why
@@ -723,6 +733,7 @@ class Desk:
                 if not risk.gate_passed(gate):
                     continue
                 tid = self.j.add_ticket(t, "proposed", gate)
+                t["ticket_id"] = tid
                 try:
                     out.append(self.paper.enter(t))
                     self.j.set_ticket_status(tid, "placed")
@@ -885,6 +896,31 @@ class Desk:
         except Exception:
             return {}
 
+    def _detail(self, p, c=None, events: int = 20) -> dict:
+        """Everything behind one position for the website's detail view: the setup and checks that
+        opened it, the fills, the exit plan and its journal lines."""
+        try:
+            tk = self.j.ticket_for(p) or {}
+        except Exception:
+            tk = {}
+        fill = p.credit
+        planned = p.limit_price
+        slip = None
+        if fill is not None and planned:
+            slip = round((fill - planned) if (p.kind or "credit") != "credit" else (planned - fill), 2)
+        return {
+            "opened_at": p.opened_at, "closed_at": p.closed_at, "planned": planned, "fill": fill,
+            "fill_model": p.fill_model, "slippage": slip, "close_price": p.close_debit,
+            "legs": [{k: x.get(k) for k in ("occ", "type", "strike", "side")} for x in (p.order_legs or [])],
+            "max_profit": p.max_profit, "stop_at": p.stop_at, "target_at": p.target_at, "exit_dte": p.exit_dte,
+            "hold_until": p.hold_until, "width": p.width, "orig_qty": p.orig_qty,
+            "banked": p.realized_partial, "underlying": c.price if c else None, "value_now": c.debit if c else None,
+            "why": tk.get("reason"), "technicals": tk.get("technicals"), "liquidity": tk.get("liquidity"),
+            "pop": tk.get("pop"), "signal": tk.get("signal"), "gate": tk.get("gate"),
+            "ticket_at": tk.get("ticket_created_at"), "ta_score": tk.get("ta_score"),
+            "events": self.j.events_for(p, events),
+        }
+
     def write_state(self, checks, candidates, tickets, slot: str = "", momentum_rows=None,
                     open_pnl_now: float | None = None) -> None:
         """Snapshot for the website. Runs that don't scan keep the last scan's results."""
@@ -909,7 +945,8 @@ class Desk:
                 "tp_stage": p.tp_stage or 0, "orig_qty": p.orig_qty, "banked": p.realized_partial or 0,
                 "next_tp": (lambda lv: lv[p.tp_stage or 0] if lv and (p.tp_stage or 0) < len(lv) else None)(
                     ladder.stage_levels(p) if p.r_unit else []),
-                "next_tp_pct": ladder.next_pct(p) if p.r_unit else None})
+                "next_tp_pct": ladder.next_pct(p) if p.r_unit else None,
+                "detail": self._detail(p, c)})
         curve = self.j.equity_curve()
         if candidates:
             cands = [{"ticker": c.ticker, "status": c.status, "bias": c.bias, "iv_rank": c.iv_rank,
@@ -941,7 +978,7 @@ class Desk:
         mom["watch_date"] = today_iso
         zn = getattr(self, "_zdte", None) or {}
         if zn.get("date") == today_iso:
-            zerodte = {"notes": zn.get("notes", {}), "date": today_iso}
+            zerodte = {"notes": zn.get("notes", {}), "detail": zn.get("detail", {}), "date": today_iso}
         else:
             pz = prev.get("zerodte") or {}
             zerodte = pz if pz.get("date") == today_iso else {"notes": {}, "date": today_iso}
@@ -1004,14 +1041,21 @@ class Desk:
             "tickets": tix,
             "momentum": mom,
             "zerodte": zerodte,
-            "swing": {"date": today_iso, "notes": json.loads(self.j.get(f"swing_notes:{today_iso}") or "{}")},
+            "swing": {"date": today_iso, "notes": json.loads(self.j.get(f"swing_notes:{today_iso}") or "{}"),
+                      "detail": json.loads(self.j.get(f"swing_detail:{today_iso}") or "{}")},
             "active_sleeves": sorted(ACTIVE_SLEEVES),
             "equity_intraday": ei,
             "pnl_history": ph,
             "stats": self.j.stats(),
-            "closed": [{"label": p.label(), "closed_at": p.closed_at, "realized": p.realized,
-                        "exit_reason": p.exit_reason, "credit": p.credit, "debit": p.close_debit, "mode": p.mode,
-                        "sleeve": p.sleeve or "credit"} for p in closed[:40]],
+            "closed": [{"id": p.id, "ticker": p.ticker, "label": p.label(), "closed_at": p.closed_at,
+                        "realized": p.realized, "exit_reason": p.exit_reason, "credit": p.credit,
+                        "debit": p.close_debit, "mode": p.mode, "sleeve": p.sleeve or "credit",
+                        "structure": p.structure, "kind": p.kind, "qty": p.qty, "shares": p.shares,
+                        "max_loss": p.max_loss, "expiration": p.expiration, "stop_price": p.stop_price,
+                        "target_price": p.target_price, "stop": p.stop_at, "target": p.target_at,
+                        "tp_stage": p.tp_stage,
+                        "detail": self._detail(p, None, events=12) if i < 25 else None}
+                       for i, p in enumerate(closed[:40])],
             "equity_curve": curve,
             "events": self.j.events(25),
         }
