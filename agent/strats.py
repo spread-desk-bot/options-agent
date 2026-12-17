@@ -528,9 +528,10 @@ def build_bearcall(ticker: str, price: float, closes: list[float], chain: list, 
     if not sig:
         return None, why
     calls = {round(o.strike, 2): o for o in chain if o.option_type == "call"}
-    otm = [k for k in sorted(calls) if k > price]
+    # Only strikes with a call exactly $1 above (far-out QQQ strikes can be $5 apart).
+    otm = [k for k in sorted(calls) if k > price and round(k + BEAR_WIDTH, 2) in calls]
     if not otm:
-        return None, "No calls above the price"
+        return None, "No $1-wide call spread above the price"
     with_delta = [k for k in otm if calls[k].delta is not None]
     if with_delta:
         ks = min(with_delta, key=lambda k: abs(abs(calls[k].delta) - BEAR_SHORT_DELTA))
