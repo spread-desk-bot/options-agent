@@ -279,7 +279,7 @@ let S = null, step = 0, paused = false;
 const SLV = {
   zerodte: {label: "SPY/QQQ ORB", color: "#8c69cb", rules: "<b>Opening range breakout, only when every timeframe agrees.</b> From 10:00 to 11:30 AM the bot watches SPY and QQQ. It buys only when three things line up in the same direction: the 5-minute price closes outside the 9:30 to 10:00 opening range and on that side of VWAP, the 15-minute close is on that side of its 20 EMA, and yesterday's daily close is on that side of its 20-day average. Up means a $1-wide call spread, down means a $1-wide put spread, both expiring today. Exit: stop at -50% of the debit, no profit cap (the backtest's best exit), out by 3:30 PM. One trade per ticker per day, one open at a time. Budget $150 (about 32% of the account): as many $1 spreads as fit, usually 3, so a stop-out costs about $70. Backtest (Oct to Dec 2026, a falling market): 14 trades each on SPY and QQQ, 64% wins, +0.38R a trade, almost all of them puts."},
   swing: {label: "Swing call spreads", color: "#c48e00", rules: "<b>Ride SPY and QQQ's uptrend on the dips and the breakouts.</b> At 3:30 PM the bot checks SPY and QQQ. Only when the price is above its 200-day average, it buys a call spread about 45 days out (long strike just under the price, short strike $2 to $3 above it, about $110 to $160) on either a sharp dip (2-day RSI under 10) or a new 20-day high with the price above its 50- and 200-day averages. Exit: stop at -50% of the debit, target +100%, or after about 20 trading days. Bullish only: bearish swing trades lost money in every version tested. One at a time, budget $150 (about 32% of the account), usually 1 spread. Backtest since 2005 on a pricing model: +0.15R to +0.22R a trade."},
-  credit: {label: "Credit spreads (paused)", color: "#009fdc", rules: "<b>Sells premium when IV is high.</b> Bull puts in uptrends, bear calls in downtrends, iron condors when it's flat and IV rank is 50+. Short strike at 0.20 to 0.30 delta, beyond the nearest weekly support or resistance and at least 0.6x the expected move away. Credit at least 25% of the width. Exits: take profit at 50% of the credit; stop when down 1x the credit (the spread costs twice what we collected) or 50% of max loss, whichever comes first; once it's up 25% of the credit the stop moves to breakeven (and 40% is closed if there are 3+ contracts); out by 21 DTE."},
+  credit: {label: "Bear call spreads", color: "#009fdc", rules: "<b>The bearish side: sell calls when QQQ or IWM bounces hard inside a downtrend.</b> At 3:30 PM the bot checks QQQ and IWM. When the price is below its 200-day average and the 2-day RSI is over 90 (overbought), it sells a call near 25 delta about 30 days out and buys the call $1 above it. Exit: take profit at 50% of the credit, stop at a loss equal to the credit, or close after about 15 trading days or at 7 days to expiration. One at a time, about 20% of the account. Backtest since 2005 on a pricing model: QQQ +$4.30 and IWM +$5.90 per $100 risked, winning 71% and 75% of the time. It didn't work on SPY, so SPY isn't traded."},
   debit: {label: "Debit spreads (paused)", color: "#7d8a99", rules: "<b>Buys defined-risk premium when IV is cheap.</b> Bull call or bear put debit spreads when a trend has 1.5x+ normal volume and IV rank is under 50; the debit can be at most half the width. Call butterflies when it's sideways with IV rank 30+, debit at most 30% of the wing. Exits: stop at -50% of the debit, then scaled take-profits: sell 40% at +25% of the debit, 20% at +50%, 20% at +75%, stop stepping up each time (stages never past 35/60/85% of max profit; cap at 95%); out by 21 or 7 DTE. Risk 15% per trade, up to 2 at once."},
   options: {label: "Calls and puts (paused)", color: "#b7447e", rules: "<b>Cheap directional bets with a hard cap.</b> Calls in uptrends, puts in downtrends, only with 1.5x+ normal volume and IV rank under 50. Strike at 0.30 to 0.45 delta. The option price is capped by the 10% risk limit (about $0.50 at a $500 account). Exits: stop at half the premium, target a double, out by 14 DTE."},
   momentum: {label: "Momentum (paused)", color: "#5bb47d", rules: "<b>Catch the move early, not after it.</b> At 8:30 the bot builds a watchlist: yesterday's strongest closers plus today's pre-market gappers ($1 to $10, real volume, tight bid/ask, no earnings). From 9:30 to 10:00 it marks each name's opening range. From 10:00 to 11:30 it buys only a clean break above that range high, above VWAP, with volume running hot and the price no more than 3% past the break. Nothing is held overnight: anything still open sells at 3:50 PM. Stop under the opening range low (4% to 10% risk), checked every minute on live prices. <b>Scaled exits:</b> sell 40% when the stock is up 10% and move the stop to breakeven, 20% at +20% (stop to +10%), 20% at +30% (stop to +20%), and the last 20% rides with a stop 10% under its high, up to +50% or 3:50 PM. Options use the same 40/20/20 split at +25%, +50% and +75% of the premium paid. Risk 5% per trade, position capped at 25% of the account."},
@@ -614,7 +614,11 @@ function renderSleeve(k) {
     ["Win rate", st.win_rate == null ? "n/a" : st.win_rate + "%", st.avg_win == null ? "no closed trades yet" : `avg win ${money(st.avg_win, 2)} · avg loss ${st.avg_loss == null ? "n/a" : money(st.avg_loss, 2)}`],
     ["Risk per trade", money(sl.cap), `${Math.round((sl.risk_pct || 0) * 100)}% of the account · ${money(sl.at_risk)} at risk now`]];
   let why = "";
-  if (k === "swing") {
+  if (k === "credit") {
+    const zn = (s.bear || {}).notes || {};
+    const ks = Object.keys(zn);
+    why = `<section class="card"><h2>What QQQ and IWM looked like at 3:30 PM</h2><p class="dhint">Tap a ticker for the numbers behind the decision.</p><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr data-d="bear:${esc(t)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked from 3:30 to 3:50 PM on market days.</div>`}</div></section>`;
+  } else if (k === "swing") {
     const zn = (s.swing || {}).notes || {};
     const ks = Object.keys(zn);
     why = `<section class="card"><h2>What SPY and QQQ looked like at 3:30 PM</h2><p class="dhint">Tap a ticker for the numbers behind the decision.</p><div class="tbl">${ks.length ? `<table><thead><tr><th>Ticker</th><th>Last check</th></tr></thead><tbody>${ks.map((t) => `<tr data-d="swing:${esc(t)}" tabindex="0" role="button"><td class="mono" style="font-weight:600">${esc(t)}</td><td style="font-size:12px;color:${zn[t] === "Ticket built" ? "var(--blue)" : "var(--mute)"}">${esc(zn[t])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Checked from 3:30 to 3:50 PM on market days.</div>`}</div></section>`;
@@ -816,6 +820,17 @@ function dSwing(tk) {
     sec("What it needs", checks(list));
 }
 
+function dBear(tk) {
+  const z = S.bear || {}, d = (z.detail || {})[tk] || {}, note = (z.notes || {})[tk];
+  const has = (x) => x != null;
+  const list = [{check: "Below the 200-day average (downtrend)", ok: has(d.price) ? d.price < d.sma200 : null, saw: `${f2(d.price)} vs ${f2(d.sma200)}`},
+    {check: "Overbought: 2-day RSI over 90", ok: has(d.rsi2) ? d.rsi2 > 90 : null, saw: `2-day RSI ${d.rsi2 ?? "n/a"}`}];
+  return `<div class="dhead"><span class="sw" style="background:${SLV.credit.color}"></span><span>Bear call spreads</span>${d.at ? `<span class="dsub">checked ${esc(d.at)}</span>` : ""}</div>` +
+    sec("Latest decision", `<p>${esc(note || "Checked from 3:30 to 3:50 PM on market days.")}</p>`) +
+    sec("Numbers", kv([["Price", f2(d.price)], ["50-day average", f2(d.sma50)], ["200-day average", f2(d.sma200)], ["2-day RSI", d.rsi2]])) +
+    sec("What it needs (both)", checks(list));
+}
+
 function dWatch(tk) {
   const r = ((S.momentum || {}).watchlist || []).find((x) => x.ticker === tk) || {};
   return `<div class="dhead"><span class="sw" style="background:${SLV.momentum.color}"></span><span>Momentum watchlist</span></div>` +
@@ -833,6 +848,7 @@ function detailFor(key) {
   if (kind === "orb") return [`${id} opening range breakout`, dOrb(id)];
   if (kind === "swing") return [`${id} swing check`, dSwing(id)];
   if (kind === "watch") return [`${id} watchlist`, dWatch(id)];
+  if (kind === "bear") return [`${id} bear call check`, dBear(id)];
   return null;
 }
 function openDetail(key, focus = true) {

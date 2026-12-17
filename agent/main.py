@@ -275,8 +275,9 @@ class Desk:
             c.sleeve_notes = {}
             if c.status == "blocked":
                 continue
-            if "credit" not in ACTIVE_SLEEVES:
-                c.sleeve_notes["credit"] = "Credit spreads are paused (no edge in the backtest)"
+            if True:
+                # The scanner's general credit spreads showed no edge; only the QQQ/IWM bear call setup trades.
+                c.sleeve_notes["credit"] = "Only the QQQ/IWM bear call setup trades credit spreads now"
             elif c.status == "ready":
                 t, why = analyst.build_ticket(c, risk.trade_cap(equity, "credit"))
                 if t:
@@ -574,7 +575,8 @@ class Desk:
         if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
             self._zdte = {"date": day, "notes": {tk: "Trades only 10:00 to 11:30 AM" for tk in strats.ZDTE_TICKERS}}
             return out
-        cap = risk.trade_cap(self.j.book_equity(), "zerodte")
+        # Size to the budget, or to what's left under the total-risk limit if that's smaller.
+        cap = min(risk.trade_cap(self.j.book_equity(), "zerodte"), self._room())
         for tk in strats.ZDTE_TICKERS:
             try:
                 if self.j.get(f"orb_taken:{day}:{tk}"):
@@ -613,44 +615,57 @@ class Desk:
 
     def swing_tickets(self, now) -> list[dict]:
         """Near the close: SPY/QQQ call spreads about 45 days out on a dip or a 20-day high in an uptrend."""
+        return self._daily_setup(now, "swing", strats.SWING_TICKERS, strats.SWING_WINDOW, strats.SWING_DTE, 45,
+                                 strats.swing_signal, strats.build_swing, "swing")
+
+    def bear_tickets(self, now) -> list[dict]:
+        """Near the close: QQQ/IWM bear call spreads about 30 days out when overbought in a downtrend."""
+        return self._daily_setup(now, "credit", strats.BEAR_TICKERS, strats.BEAR_WINDOW, strats.BEAR_DTE, 30,
+                                 strats.bear_signal, strats.build_bearcall, "bear")
+
+    def _daily_setup(self, now, sleeve, tickers, window, dte_range, aim, signal_fn, build_fn, tag) -> list[dict]:
         out = []
-        if "swing" not in ACTIVE_SLEEVES:
-            return out
-        if not (strats.SWING_WINDOW[0] <= (now.hour, now.minute) <= strats.SWING_WINDOW[1]):
+        if sleeve not in ACTIVE_SLEEVES or not (window[0] <= (now.hour, now.minute) <= window[1]):
             return out
         day = now.date().isoformat()
-        cap = risk.trade_cap(self.j.book_equity(), "swing")
-        notes = json.loads(self.j.get(f"swing_notes:{day}") or "{}")
-        for tk in strats.SWING_TICKERS:
+        cap = min(risk.trade_cap(self.j.book_equity(), sleeve), self._room())
+        notes = json.loads(self.j.get(f"{tag}_notes:{day}") or "{}")
+        detail = json.loads(self.j.get(f"{tag}_detail:{day}") or "{}")
+        for tk in tickers:
             try:
                 daily = self.md.daily_history(tk, days=420)
                 closes = [float(b["close"]) for b in daily if str(b.get("date", ""))[:10] < day]
                 price = self.price(tk)
                 closes.append(price)
-                detail = json.loads(self.j.get(f"swing_detail:{day}") or "{}")
                 detail[tk] = {**strats.swing_numbers(closes), "at": now.strftime("%I:%M %p").lstrip("0")}
-                self.j.set(f"swing_detail:{day}", json.dumps(detail))
-                sig, why = strats.swing_signal(closes)
+                sig, why = signal_fn(closes)
                 if not sig:
                     notes[tk] = why
                     continue
                 exps = []
                 for e in self.md.expirations(tk) or []:
                     d = (dt.date.fromisoformat(e) - now.date()).days
-                    if strats.SWING_DTE[0] <= d <= strats.SWING_DTE[1]:
-                        exps.append((abs(d - 45), e, d))
+                    if dte_range[0] <= d <= dte_range[1]:
+                        exps.append((abs(d - aim), e, d))
                 if not exps:
-                    notes[tk] = "No expiration 35 to 60 days out"
+                    notes[tk] = f"No expiration {dte_range[0]} to {dte_range[1]} days out"
                     continue
                 _, exp, dte = min(exps)
-                t, why = strats.build_swing(tk, price, closes, self.md.chain(tk, exp), exp, dte, cap, now.date())
+                t, why = build_fn(tk, price, closes, self.md.chain(tk, exp), exp, dte, cap, now.date())
                 notes[tk] = "Ticket built" if t else why
                 if t:
                     out.append(t)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
-        self.j.set(f"swing_notes:{day}", json.dumps(notes))
+        self.j.set(f"{tag}_notes:{day}", json.dumps(notes))
+        self.j.set(f"{tag}_detail:{day}", json.dumps(detail))
         return out
+
+    def _room(self) -> float:
+        """Dollars of risk still allowed under the total-risk limit."""
+        eq = self.j.book_equity()
+        used = sum(p.max_loss or 0 for p in self.j.open_positions())
+        return max(0.0, TOTAL_RISK_PCT * eq - used)
 
     def live_scan(self) -> None:
         """Full scan during market hours. Only new setups reach Telegram, and in paper
@@ -670,7 +685,7 @@ class Desk:
             except Exception as e:
                 print(f"Momentum sweep skipped: {e}")
         ztix = self.zerodte_tickets(now)
-        stix = self.swing_tickets(now)
+        stix = self.swing_tickets(now) + self.bear_tickets(now)
         tickets = self.build_tickets(candidates, extra=mtix + ztix + stix, record=False)
         today = now.date().isoformat()
         self.j.set("last_full_scan", now.isoformat(timespec="seconds"))
@@ -1052,6 +1067,8 @@ class Desk:
             "zerodte": zerodte,
             "swing": {"date": today_iso, "notes": json.loads(self.j.get(f"swing_notes:{today_iso}") or "{}"),
                       "detail": json.loads(self.j.get(f"swing_detail:{today_iso}") or "{}")},
+            "bear": {"date": today_iso, "notes": json.loads(self.j.get(f"bear_notes:{today_iso}") or "{}"),
+                     "detail": json.loads(self.j.get(f"bear_detail:{today_iso}") or "{}")},
             "active_sleeves": sorted(ACTIVE_SLEEVES),
             "equity_intraday": ei,
             "pnl_history": ph,

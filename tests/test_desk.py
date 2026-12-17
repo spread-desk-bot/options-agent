@@ -130,12 +130,8 @@ def test_gate_blocks_third_position_and_correlation(journal):
     opens = journal.open_positions()
     checks = risk.gate(_ticket(), opens, 548)
     by = {c["check"][:2]: c["passed"] for c in checks}
-    assert by["1."] is True
+    assert by["1."] is False  # the credit sleeve holds one position at a time now
     assert by["3."] is False  # IWM and QQQ are both index + bullish
-    journal.add_position(ticker="PLTR", structure="bear_call", direction="bearish", sector="ai_software",
-                         expiration="2027-01-15", short_call=205, long_call=206, credit=0.36, qty=1, max_loss=64)
-    checks = risk.gate(_ticket(sector="financials", ticker="XLF"), journal.open_positions(), 548)
-    assert checks[0]["passed"] is False
     assert a == 1
 
 

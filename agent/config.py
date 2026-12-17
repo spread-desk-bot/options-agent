@@ -64,7 +64,8 @@ RULES = Rules()
 
 # Strategy sleeves. Each trades only its own setups, with its own risk per trade and slots.
 SLEEVES: dict[str, dict] = {
-    "credit": {"label": "Credit spreads", "risk_pct": RULES.risk_per_trade_pct, "max_positions": 2},
+    # Only the backtested setup: QQQ/IWM bear call spreads when overbought in a downtrend.
+    "credit": {"label": "Bear call spreads", "risk_pct": _env_float("CREDIT_RISK_PCT", 0.20), "max_positions": 1},
     "debit": {"label": "Debit spreads and butterflies", "risk_pct": _env_float("DEBIT_RISK_PCT", 0.15),
               "max_positions": 2},
     "options": {"label": "Calls and puts", "risk_pct": _env_float("OPTIONS_RISK_PCT", 0.10), "max_positions": 2},
@@ -78,7 +79,7 @@ SLEEVES: dict[str, dict] = {
 }
 # Which sleeves open new trades. Open positions in other sleeves are still managed to their exits.
 # Backtest (Dec 2026): momentum, bearish swings and single-stock spreads showed no edge.
-ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,swing").replace(" ", "").split(","))
+ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,swing,credit").replace(" ", "").split(","))
 TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.65)  # max loss of everything open, as a share of the account
 
 

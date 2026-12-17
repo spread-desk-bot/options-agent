@@ -171,8 +171,9 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
         if now.date() > dt.date.fromisoformat(position.expiration) or (now.hour, now.minute) >= (15, 30):
             alerts.append(("time", f"{position.label()}: 3:30 PM, closing the same-day trade."))
 
-    if getattr(position, "sleeve", None) == "swing" and position.hold_until and today.isoformat() >= position.hold_until:
-        alerts.append(("time", f"{position.label()} reached its 20-trading-day limit. Closing it."))
+    if (getattr(position, "sleeve", None) in ("swing", "credit") and position.hold_until
+            and today.isoformat() >= position.hold_until):
+        alerts.append(("time", f"{position.label()} reached its time limit. Closing it."))
 
     dte = (dt.date.fromisoformat(position.expiration) - today).days
     if dte <= exit_dte:

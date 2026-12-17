@@ -104,3 +104,26 @@ def test_swing_signal_and_ticket():
 def test_credit_stop_is_one_times_credit():
     lv = levels("bull_put", 0.30, qty=1, width=1.0)
     assert lv["stop_at"] == -30.0 and lv["target_at"] == 15.0
+
+
+def test_bear_call_signal_and_ticket():
+    down = [300 - i * 0.3 for i in range(230)]
+    pop = down[:-3] + [down[-3] + 2, down[-3] + 4, down[-3] + 6]
+    sig, why = strats.bear_signal(pop)
+    assert sig == "overbought", why
+    assert strats.bear_signal(down)[0] is None                      # not overbought
+    assert strats.bear_signal([100 + i * 0.2 for i in range(230)])[0] is None   # uptrend
+    price = pop[-1]
+    ch = []
+    for k in range(int(price) - 3, int(price) + 15):
+        dist = k - price
+        delta = max(0.02, 0.5 - dist * 0.04) if dist > 0 else 0.6
+        mid = max(0.03, 2.0 - dist * 0.17)
+        ch.append(OptionQuote(f"IWM{k}C", "call", float(k), "2027-01-16", round(mid - 0.01, 2), round(mid + 0.01, 2),
+                              5000, 2000, delta, -0.01, 0.1, 0.02, 0.25))
+    t, why = strats.build_bearcall("IWM", price, pop, ch, "2027-01-16", 30, 95.0, dt.date(2026, 12, 17))
+    assert t is not None, why
+    assert t["structure"] == "bear_call" and t["sleeve"] == "credit" and t["kind"] == "credit"
+    assert t["legs"]["long"] - t["legs"]["short"] == 1.0 and t["legs"]["short"] > price
+    assert t["max_loss"] <= 95.0 and t["exit_dte"] == 7 and t["hold_until"] == "2027-01-07"
+    assert t["stop_at"] == -round(t["price"] * 100 * t["qty"], 2)     # stop at a loss equal to the credit

@@ -494,3 +494,88 @@ def build_swing(ticker: str, price: float, closes: list[float], chain: list, exp
             "technicals": why, "ta_score": None, "signal": signal,
             "reason": (f"{ticker} {price:.2f}: {why}. Buy the {k1:g} call, sell the {k2:g}, {expiration} "
                        f"({dte} days). Stop -50% of the debit, target +100%, out by {hold_until}.")}, "ok"
+
+
+# ---------- Bear call spreads on QQQ / IWM: the bearish swing side ----------
+BEAR_TICKERS = ("QQQ", "IWM")
+BEAR_DTE = (21, 45)              # aim for about 30 days out
+BEAR_WIDTH = 1.0
+BEAR_SHORT_DELTA = 0.25
+BEAR_MIN_CREDIT = 0.15
+BEAR_HOLD_DAYS = 21              # calendar days, about 15 trading days
+BEAR_EXIT_DTE = 7
+BEAR_WINDOW = ((15, 30), (15, 50))
+
+
+def bear_signal(closes: list[float]) -> tuple[str | None, str]:
+    """Overbought inside a downtrend: below the 200-day average with a 2-day RSI over 90."""
+    if len(closes) < 201:
+        return None, "Not enough history"
+    c = closes[-1]
+    s200 = sum(closes[-200:]) / 200
+    r2 = _rsi(closes, 2) or 0
+    if c >= s200:
+        return None, f"Above its 200-day average ({s200:.2f}), no bearish setup"
+    if r2 <= 90:
+        return None, f"Downtrend, but not overbought (2-day RSI {r2:.0f}, needs over 90)"
+    return "overbought", f"2-day RSI {r2:.0f} (overbought) below the 200-day average {s200:.2f}"
+
+
+def build_bearcall(ticker: str, price: float, closes: list[float], chain: list, expiration: str, dte: int,
+                   cap: float, today) -> tuple[dict | None, str]:
+    import datetime as _dt
+    sig, why = bear_signal(closes)
+    if not sig:
+        return None, why
+    calls = {round(o.strike, 2): o for o in chain if o.option_type == "call"}
+    otm = [k for k in sorted(calls) if k > price]
+    if not otm:
+        return None, "No calls above the price"
+    with_delta = [k for k in otm if calls[k].delta is not None]
+    if with_delta:
+        ks = min(with_delta, key=lambda k: abs(abs(calls[k].delta) - BEAR_SHORT_DELTA))
+    else:
+        ks = min(otm, key=lambda k: abs(k - price * 1.04))
+    kl = round(ks + BEAR_WIDTH, 2)
+    if kl not in calls:
+        return None, f"No {kl:g} call to buy above the {ks:g}"
+    sh, lg = calls[ks], calls[kl]
+    ok, w1 = leg_check(sh, False)
+    ok2, w2 = leg_check(lg, True)
+    if not (ok and ok2):
+        return None, f"Liquidity: {w1 or w2}"
+    credit = round(sh.mid - lg.mid, 2)
+    natural = round(sh.bid - lg.ask, 2)
+    if credit < BEAR_MIN_CREDIT:
+        return None, f"Credit ${credit:.2f} is under ${BEAR_MIN_CREDIT:.2f}"
+    if natural <= 0 or natural < 0.6 * credit:
+        return None, "Bid/ask too wide"
+    risk_each = (BEAR_WIDTH - credit) * 100
+    qty = math.floor(cap / risk_each) if risk_each > 0 else 0
+    if qty < 1:
+        return None, f"Risk ${risk_each:.0f} a spread, over the ${cap:.0f} cap"
+    lv = levels("bear_call", credit, qty=qty, width=BEAR_WIDTH, sleeve="credit")
+    lv["exit_dte"] = BEAR_EXIT_DTE
+    hold_until = (today + _dt.timedelta(days=BEAR_HOLD_DAYS)).isoformat()
+    s200 = sum(closes[-200:]) / 200
+    r2 = _rsi(closes, 2) or 0
+    signal = [
+        {"check": "Below the 200-day average (downtrend)", "ok": True, "saw": f"{price:.2f} vs {s200:.2f}"},
+        {"check": "Overbought: 2-day RSI over 90", "ok": True, "saw": f"2-day RSI {r2:.0f}"},
+        {"check": "Short call near 25 delta", "ok": True,
+         "saw": f"{ks:g} call, delta {abs(sh.delta):.2f}" if sh.delta is not None else f"{ks:g} call"},
+        {"check": "About 30 days out", "ok": True, "saw": f"{expiration} ({dte} days)"},
+        {"check": f"Credit at least ${BEAR_MIN_CREDIT:.2f}", "ok": True, "saw": f"${credit:.2f} mid, ${natural:.2f} at the bid"},
+        {"check": "Risk fits the budget", "ok": True, "saw": f"{qty} x ${risk_each:.0f} (cap ${cap:.0f})"},
+        {"check": "Both legs liquid", "ok": True, "saw": legs_summary([sh, lg])},
+    ]
+    return {"sleeve": "credit", "ticker": ticker, "sector": "index", "direction": "bearish", "structure": "bear_call",
+            "expiration": expiration, "dte": dte, "kind": "credit", "earnings": "none", "hold_until": hold_until,
+            "legs": {"short": ks, "long": kl}, "order_legs": [_leg(sh, "short"), _leg(lg, "long")],
+            "width": BEAR_WIDTH, "price": credit, "natural": natural, "qty": qty, **lv,
+            "pop": round(1 - abs(sh.delta), 2) if sh.delta is not None else None,
+            "liquidity_ok": True, "liquidity": legs_summary([sh, lg]), "technicals": why, "ta_score": None,
+            "signal": signal,
+            "reason": (f"{ticker} {price:.2f}: {why}. Sell the {ks:g} call, buy the {kl:g}, {expiration} ({dte} days) "
+                       f"for ${credit:.2f}. Take profit at 50% of the credit, stop at a loss equal to the credit, "
+                       f"out by {hold_until} or {BEAR_EXIT_DTE} days to expiration.")}, "ok"
