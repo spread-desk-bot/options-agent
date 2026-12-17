@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-17T15:36-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T15:39-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 46,
+    "message_id": 47,
     "chat_type": "private",
-    "at": "2026-12-17T15:36:19-05:00"
+    "at": "2026-12-17T15:39:22-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": 0,
-  "equity": 525.83,
+  "open_pnl": -0.5,
+  "equity": 525.33,
   "at_risk": 77.0,
   "positions": [
     {
@@ -29,7 +29,7 @@
       "ticker": "IWM",
       "label": "IWM 275/276 bear call",
       "structure": "bear_call",
-      "status": "pending",
+      "status": "open",
       "sleeve": "credit",
       "kind": "credit",
       "mode": "paper",
@@ -43,13 +43,13 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
-      "distance_pct": null,
+      "pnl": -0.5,
+      "distance_pct": 4.0,
       "tp_stage": 0,
-      "orig_qty": null,
+      "orig_qty": 1,
       "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
+      "next_tp": 5.75,
+      "next_tp_pct": 25,
       "detail": {
         "opened_at": "2026-12-17T20:36:19+00:00",
         "closed_at": null,
@@ -78,10 +78,10 @@
         "exit_dte": 21,
         "hold_until": "2027-01-07",
         "width": 1.0,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "orig_qty": 1,
+        "banked": 0.0,
+        "underlying": 264.5,
+        "value_now": 0.235,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -169,6 +169,11 @@
         "ta_score": null,
         "events": [
           {
+            "at": "2026-12-17T20:39:22+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): IWM 275/276 bear call at $0.23 at the limit"
+          },
+          {
             "at": "2026-12-17T20:36:19+00:00",
             "agent": "Main agent",
             "text": "Live scan placed a paper order: IWM bear call (bear call spreads)"
@@ -190,7 +195,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": -0.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -200,9 +205,9 @@
         "breakeven_win_rate": null,
         "profit_factor": null,
         "total": 0,
-        "slippage_avg": null,
-        "slippage_total": null,
-        "fills": 0,
+        "slippage_avg": 0.0,
+        "slippage_total": 0.0,
+        "fills": 1,
         "excluded": 1
       },
       "realized": -16.0
@@ -4420,12 +4425,31 @@
       [
         "15:36",
         525.83
+      ],
+      [
+        "15:37",
+        525.83
+      ],
+      [
+        "15:38",
+        525.83
+      ],
+      [
+        "15:39",
+        525.33
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-17",
-    "series": {}
+    "series": {
+      "10": [
+        [
+          "15:39",
+          -0.5
+        ]
+      ]
+    }
   },
   "stats": {
     "trades": 7,
@@ -4436,9 +4460,9 @@
     "breakeven_win_rate": 34.6,
     "profit_factor": 2.52,
     "total": 54.04,
-    "slippage_avg": -1.07,
+    "slippage_avg": -0.93,
     "slippage_total": -7.48,
-    "fills": 7,
+    "fills": 8,
     "excluded": 2
   },
   "closed": [
@@ -5678,6 +5702,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-17T20:39:22+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): IWM 275/276 bear call at $0.23 at the limit"
+    },
+    {
       "at": "2026-12-17T20:36:19+00:00",
       "agent": "Scanner",
       "text": "Live scan: 1 new setup(s)"
@@ -5796,11 +5825,6 @@
       "at": "2026-12-17T13:30:31+00:00",
       "agent": "Scanner",
       "text": "Momentum watchlist: 0 name(s) from yesterday's strong closes; gappers join at the open"
-    },
-    {
-      "at": "2026-12-16T21:15:36+00:00",
-      "agent": "Telegram",
-      "text": "After-close review sent"
     }
   ]
 }
