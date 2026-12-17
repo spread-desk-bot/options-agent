@@ -978,7 +978,16 @@ class Desk:
         mom["watch_date"] = today_iso
         zn = getattr(self, "_zdte", None) or {}
         if zn.get("date") == today_iso:
-            zerodte = {"notes": zn.get("notes", {}), "detail": zn.get("detail", {}), "date": today_iso}
+            pz = prev.get("zerodte") or {}
+            keep = pz.get("detail", {}) if pz.get("date") == today_iso else {}
+            notes = dict(zn.get("notes", {}))
+            if not zn.get("detail") and keep:
+                # Outside the window: keep the last levels so the detail view still shows them.
+                old = pz.get("notes", {})
+                notes = {tk: f"Window closed. Last check {keep[tk].get('at', '')}: {old.get(tk, '')}"
+                         if tk in keep and not str(old.get(tk, "")).startswith("Window closed") else old.get(tk, v)
+                         for tk, v in notes.items()}
+            zerodte = {"notes": notes, "detail": zn.get("detail") or keep, "date": today_iso}
         else:
             pz = prev.get("zerodte") or {}
             zerodte = pz if pz.get("date") == today_iso else {"notes": {}, "date": today_iso}
