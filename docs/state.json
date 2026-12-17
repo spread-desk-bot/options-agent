@@ -1,27 +1,27 @@
 {
-  "updated": "2026-12-17T09:31-05:00",
+  "updated": "2026-12-17T09:39-05:00",
   "slot": "check",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 38,
+    "message_id": 39,
     "chat_type": "private",
-    "at": "2026-12-17T09:19:26-05:00"
+    "at": "2026-12-17T09:39:29-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 95.17,
+    "cap": 96.13,
     "max_positions": 9,
     "total_risk_pct": 0.6,
     "start_date": "2026-12-11"
   },
-  "book_equity": 475.87,
-  "open_pnl": 4.72,
-  "equity": 480.59,
+  "book_equity": 480.67,
+  "open_pnl": -0.43,
+  "equity": 480.24,
   "at_risk": 100.22,
   "positions": [
     {
@@ -43,8 +43,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": -3.5,
-      "distance_pct": 5.1,
+      "pnl": -4.0,
+      "distance_pct": 5.0,
       "tp_stage": 0,
       "orig_qty": 1,
       "banked": 0,
@@ -70,7 +70,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 4.41,
-      "pnl": -3.48,
+      "pnl": -3.69,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 41,
@@ -81,7 +81,7 @@
     {
       "id": 6,
       "ticker": "FLNC",
-      "label": "FLNC x20 shares",
+      "label": "FLNC x12 shares",
       "structure": "stock",
       "status": "open",
       "sleeve": "momentum",
@@ -90,30 +90,30 @@
       "expiration": "2026-12-23",
       "dte": null,
       "credit": 5.9,
-      "qty": 20,
-      "shares": 20,
+      "qty": 12,
+      "shares": 12,
       "max_loss": 9.2,
       "stop": -9.2,
       "target": 18.2,
-      "stop_price": 5.44,
+      "stop_price": 5.9,
       "target_price": 8.85,
-      "pnl": 11.7,
+      "pnl": 7.26,
       "distance_pct": null,
-      "tp_stage": 0,
+      "tp_stage": 1,
       "orig_qty": 20,
-      "banked": 0,
-      "next_tp": 6.49,
-      "next_tp_pct": 10
+      "banked": 4.8,
+      "next_tp": 7.08,
+      "next_tp_pct": 20
     }
   ],
   "sleeves": {
     "credit": {
       "label": "Credit spreads",
       "risk_pct": 0.2,
-      "cap": 95.17,
+      "cap": 96.13,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": -3.5,
+      "open_pnl": -4.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -133,7 +133,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 71.38,
+      "cap": 72.1,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -156,7 +156,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 47.59,
+      "cap": 48.07,
       "max_positions": 2,
       "at_risk": 0,
       "open_pnl": 0,
@@ -179,10 +179,10 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 23.79,
+      "cap": 24.03,
       "max_positions": 2,
       "at_risk": 18.22,
-      "open_pnl": 8.22,
+      "open_pnl": 3.57,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -192,8 +192,8 @@
         "breakeven_win_rate": null,
         "profit_factor": null,
         "total": -12.92,
-        "slippage_avg": -0.27,
-        "slippage_total": -0.8,
+        "slippage_avg": -0.16,
+        "slippage_total": -0.48,
         "fills": 3,
         "excluded": 1
       },
@@ -202,7 +202,7 @@
     "zerodte": {
       "label": "0DTE",
       "risk_pct": 0.1,
-      "cap": 47.59,
+      "cap": 48.07,
       "max_positions": 1,
       "at_risk": 0,
       "open_pnl": 0,
@@ -2742,6 +2742,38 @@
       [
         "09:31",
         480.59
+      ],
+      [
+        "09:32",
+        478.35
+      ],
+      [
+        "09:33",
+        478.99
+      ],
+      [
+        "09:34",
+        479.09
+      ],
+      [
+        "09:35",
+        478.59
+      ],
+      [
+        "09:36",
+        476.67
+      ],
+      [
+        "09:37",
+        477.27
+      ],
+      [
+        "09:38",
+        476.58
+      ],
+      [
+        "09:39",
+        480.24
       ]
     ]
   },
@@ -2884,6 +2916,38 @@
         [
           "09:31",
           -3.5
+        ],
+        [
+          "09:32",
+          -5.0
+        ],
+        [
+          "09:33",
+          -5.0
+        ],
+        [
+          "09:34",
+          -5.0
+        ],
+        [
+          "09:35",
+          -4.5
+        ],
+        [
+          "09:36",
+          -5.5
+        ],
+        [
+          "09:37",
+          -5.0
+        ],
+        [
+          "09:38",
+          -6.5
+        ],
+        [
+          "09:39",
+          -4.0
         ]
       ],
       "4": [
@@ -3022,6 +3086,38 @@
         [
           "09:31",
           -3.48
+        ],
+        [
+          "09:32",
+          -3.28
+        ],
+        [
+          "09:33",
+          -3.48
+        ],
+        [
+          "09:34",
+          -3.48
+        ],
+        [
+          "09:35",
+          -3.28
+        ],
+        [
+          "09:36",
+          -4.1
+        ],
+        [
+          "09:37",
+          -4.1
+        ],
+        [
+          "09:38",
+          -3.69
+        ],
+        [
+          "09:39",
+          -3.69
         ]
       ],
       "6": [
@@ -3160,6 +3256,38 @@
         [
           "09:31",
           11.7
+        ],
+        [
+          "09:32",
+          10.76
+        ],
+        [
+          "09:33",
+          11.6
+        ],
+        [
+          "09:34",
+          11.7
+        ],
+        [
+          "09:35",
+          10.5
+        ],
+        [
+          "09:36",
+          10.4
+        ],
+        [
+          "09:37",
+          10.5
+        ],
+        [
+          "09:38",
+          10.9
+        ],
+        [
+          "09:39",
+          7.26
         ]
       ]
     }
@@ -3173,8 +3301,8 @@
     "breakeven_win_rate": 60.7,
     "profit_factor": 0.65,
     "total": -11.92,
-    "slippage_avg": -0.13,
-    "slippage_total": -0.8,
+    "slippage_avg": -0.08,
+    "slippage_total": -0.48,
     "fills": 6,
     "excluded": 1
   },
@@ -3263,6 +3391,16 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-17T14:39:29+00:00",
+      "agent": "Risk and journal",
+      "text": "TP1 hit on FLNC x20 shares: sold 8 (40%), stop up to $5.90."
+    },
+    {
+      "at": "2026-12-17T14:39:29+00:00",
+      "agent": "Risk and journal",
+      "text": "TP1: sold 8 of FLNC x20 shares at $6.50, +4.80"
+    },
     {
       "at": "2026-12-17T13:30:31+00:00",
       "agent": "Telegram",
@@ -3377,16 +3515,6 @@
       "at": "2026-12-16T15:29:18+00:00",
       "agent": "Risk and journal",
       "text": "ATPC x76 shares: back to its planned stop 1.44 and target 1.92"
-    },
-    {
-      "at": "2026-12-16T15:25:20+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper close settled: SPY 693/694 bull call at $0.45, +2"
-    },
-    {
-      "at": "2026-12-16T15:25:19+00:00",
-      "agent": "Risk and journal",
-      "text": "Re-priced SPY 693/694 bull call to its live-price entry $0.43 (the sandbox had filled it on delayed prices)"
     }
   ]
 }
