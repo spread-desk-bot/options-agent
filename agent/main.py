@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import sys
+import re
 from zoneinfo import ZoneInfo
 
 from . import ladder, analyst, momentum, risk, scanner, strats, writer
@@ -377,12 +378,17 @@ class Desk:
             self._outbox_tried = True
             text = "\n\n".join(["(Delayed, Telegram was unreachable)"] + pending + [text])
             pending = []
+        stamp = now_et().isoformat(timespec="seconds")
         try:
-            self.tg.send(text)
+            receipt = self.tg.send(text) or {}
             self.j.set("tg_outbox", "[]")
         except Exception as e:
             print(f"Telegram unreachable, message kept for the next run: {e}")
             self.j.set("tg_outbox", json.dumps((pending + [text])[-20:]))
+            receipt = {"status": "failed", "error": re.sub(r"bot[0-9]+:[\w-]+", "bot***", str(e))[:200]}
+        receipt["at"] = stamp
+        print(f"Telegram receipt: {receipt}")
+        self.j.set("tg_last", json.dumps(receipt))
 
     def handle_messages(self) -> None:
         if not self.tg.enabled:
@@ -468,6 +474,10 @@ class Desk:
     def auto(self) -> None:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
+        if not self.j.get("tg_test:2026-12-17"):
+            self.j.set("tg_test:2026-12-17", now.isoformat(timespec="seconds"))
+            self.notify("Test from your trading bot: if you can read this, Telegram alerts are working.")
+            self.mark_changes()
         slot = due_slot(now)
         if slot and self.trading_day(now.date()) and not self.j.get(f"ran:{slot}:{now.date().isoformat()}"):
             print(f"{slot} is due at {now:%H:%M} ET, running it.")
@@ -898,6 +908,7 @@ class Desk:
             "slot": slot,
             "mode": self.mode,
             "data_feed": "delayed" if self.delayed_data else "live",
+            "telegram": json.loads(self.j.get("tg_last") or "null"),
             "settings": {"starting_capital": RULES.starting_capital, "goal": 1000, "goal_days": 182,
                          "risk_pct": RULES.risk_per_trade_pct, "cap": risk.trade_cap(eq),
                          "max_positions": sum(c["max_positions"] for c in SLEEVES.values()),

@@ -37,13 +37,18 @@ class Telegram:
                 time.sleep(2 * (attempt + 1))
         return {}
 
-    def send(self, text: str) -> None:
+    def send(self, text: str) -> dict:
+        """Returns a short delivery receipt (no token or chat id in it) for the dashboard."""
         if not self.enabled:
             print("[telegram disabled] would send:\n" + text + "\n")
-            return
+            return {"status": "disabled", "token_set": bool(self.token), "chat_set": bool(self.chat_id)}
+        last = {}
         for i in range(0, len(text), 3900):  # Telegram caps messages at 4096 characters
-            self._call("sendMessage", chat_id=self.chat_id, text=text[i:i + 3900],
-                       disable_web_page_preview=True)
+            last = self._call("sendMessage", chat_id=self.chat_id, text=text[i:i + 3900],
+                              disable_web_page_preview=True)
+        res = last.get("result") or {}
+        return {"status": "sent" if last.get("ok") else "not ok", "message_id": res.get("message_id"),
+                "chat_type": (res.get("chat") or {}).get("type")}
 
     def updates(self, offset: int | None) -> list[dict]:
         if not self.token:
