@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.tradier import Tradier, _as_list  # noqa: E402
 from agent.config import WATCHLIST  # noqa: E402
 
-RATE_PER_MIN = 65   # leaves room for the live bot on the same token (Tradier allows 120 a minute)
+RATE_PER_MIN = int(os.environ.get("RATE_PER_MIN", "65"))   # leaves room for the live bot on the same token (Tradier allows 120 a minute)
 _last = [0.0]
 CALLS = {"n": 0, "errors": 0}
 ERRORS: list[str] = []
@@ -85,6 +85,82 @@ def timesales(T, sym, start, end, interval):
 def occ(root, day: str, kind: str, strike: float) -> str:
     y, m, d = day.split("-")
     return f"{root}{y[2:]}{m}{d}{kind}{int(round(strike * 1000)):08d}"
+
+
+ETFS = ["IWM", "DIA", "XLK", "XLF", "XLE"]
+
+
+def intraday_for(T, syms, days, man, data):
+    for s in syms:
+        data["intraday"][s] = {}
+        for iv in ["1min", "5min", "15min"]:
+            got = {}
+            for day in reversed(days):
+                bars = timesales(T, s, f"{day} 09:30", f"{day} 16:00", iv)
+                if bars:
+                    got[day] = bars
+                elif len(got) > 3:
+                    break
+            data["intraday"][s][iv] = got
+        man["steps"][f"intraday_{s}"] = {iv: sorted(v)[:1] + [len(v)] for iv, v in data["intraday"][s].items()}
+
+
+def options_for(T, syms, data, man):
+    for s in syms:
+        five = data["intraday"][s]["5min"]
+        data["options"][s] = {}
+        served = 0
+        for i, day in enumerate(sorted(five, reverse=True)):
+            bars = five[day]
+            lo = min(b[3] for b in bars)
+            hi = max(b[2] for b in bars)
+            got = {}
+            for k in range(int(lo) - 1, int(hi) + 3):
+                for kind in "CP":
+                    b = timesales(T, occ(s, day, kind, k), f"{day} 09:30", f"{day} 16:00", "5min")
+                    if b:
+                        got[f"{kind}{k}"] = b
+            if got:
+                served += 1
+                data["options"][s][day] = got
+            if i >= 2 and served == 0:
+                break
+        man["steps"][f"options_{s}"] = {"days": len(data["options"][s])}
+
+
+def main_etf():
+    t0 = time.time()
+    T = Tradier(os.environ["TRADIER_DATA_TOKEN"], env="production", data_only=True)
+    today = dt.date.today()
+    data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
+            "daily": {}, "intraday": {}, "options": {}}
+    man = {"steps": {}}
+    for s in ETFS:
+        data["daily"][s] = history(T, s, "2005-01-01")
+    days = [d[0] for d in data["daily"]["IWM"] if d[0] >= (today - dt.timedelta(days=95)).isoformat()]
+    intraday_for(T, ETFS, days, man, data)
+    options_for(T, ["IWM"], data, man)
+    finish(data, man, t0)
+
+
+def finish(data, man, t0):
+    man["calls"] = CALLS
+    man["errors"] = ERRORS
+    man["minutes"] = round((time.time() - t0) / 60, 1)
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+    raw = gzip.compress(json.dumps(data, separators=(",", ":")).encode())
+    key = Fernet.generate_key()
+    pub = serialization.load_pem_public_key(Path("backtest/bt_pub.pem").read_bytes())
+    wrapped = pub.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    out = Path("bt-out")
+    out.mkdir(exist_ok=True)
+    (out / "bundle.key").write_bytes(base64.b64encode(wrapped))
+    (out / "bundle.enc").write_bytes(Fernet(key).encrypt(raw))
+    man["bundle_mb"] = round(len(raw) / 1e6, 2)
+    (out / "manifest.json").write_text(json.dumps(man, indent=1))
+    print(json.dumps(man, indent=1)[:4000])
 
 
 def main():
@@ -229,4 +305,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main_etf() if os.environ.get("MODE") == "etf" else main()
