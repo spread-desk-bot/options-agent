@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-17T10:01-05:00",
-  "slot": "scan",
+  "updated": "2026-12-17T10:02-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 39,
+    "message_id": 40,
     "chat_type": "private",
-    "at": "2026-12-17T09:39:29-05:00"
+    "at": "2026-12-17T10:02:31-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,9 +20,9 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 480.67,
-  "open_pnl": -5.12,
-  "equity": 475.55,
-  "at_risk": 93.9,
+  "open_pnl": -3.4,
+  "equity": 477.27,
+  "at_risk": 140.9,
   "positions": [
     {
       "id": 1,
@@ -43,8 +43,8 @@
       "target": 9.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": -8.5,
-      "distance_pct": 4.4,
+      "pnl": -7.0,
+      "distance_pct": 4.3,
       "tp_stage": 0,
       "orig_qty": 1,
       "banked": 0,
@@ -70,7 +70,7 @@
       "target": 18.04,
       "stop_price": 2.72,
       "target_price": 4.41,
-      "pnl": -3.28,
+      "pnl": -3.48,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": 41,
@@ -97,13 +97,40 @@
       "target": 34.68,
       "stop_price": 5.66,
       "target_price": 8.79,
-      "pnl": 6.66,
+      "pnl": 7.08,
       "distance_pct": null,
       "tp_stage": 1,
       "orig_qty": 20,
       "banked": 4.8,
       "next_tp": 7.08,
       "next_tp_pct": 20
+    },
+    {
+      "id": 9,
+      "ticker": "SPY",
+      "label": "SPY 712/713 bull call",
+      "structure": "bull_call",
+      "status": "pending",
+      "sleeve": "zerodte",
+      "kind": "debit",
+      "mode": "paper",
+      "expiration": "2026-12-17",
+      "dte": 0,
+      "credit": 0.47,
+      "qty": 1,
+      "shares": null,
+      "max_loss": 47.0,
+      "stop": -23.5,
+      "target": 23.5,
+      "stop_price": null,
+      "target_price": null,
+      "pnl": null,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": null,
+      "banked": 0,
+      "next_tp": null,
+      "next_tp_pct": null
     }
   ],
   "sleeves": {
@@ -113,7 +140,7 @@
       "cap": 96.13,
       "max_positions": 2,
       "at_risk": 82.0,
-      "open_pnl": -8.5,
+      "open_pnl": -7.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -182,7 +209,7 @@
       "cap": 24.03,
       "max_positions": 2,
       "at_risk": 11.9,
-      "open_pnl": 3.38,
+      "open_pnl": 3.6,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -204,7 +231,7 @@
       "risk_pct": 0.1,
       "cap": 48.07,
       "max_positions": 1,
-      "at_risk": 0,
+      "at_risk": 47.0,
       "open_pnl": 0,
       "stats": {
         "trades": 3,
@@ -2438,25 +2465,25 @@
       {
         "ticker": "WIMI",
         "source": "Gapped up 261% at the open",
-        "last": 1.3509,
+        "last": 1.2815,
         "or_high": 1.61,
         "or_low": 1.28,
-        "vwap": 1.42,
+        "vwap": 1.41,
         "note": "Waiting for a break above 1.61"
       },
       {
         "ticker": "CIFR",
         "source": "Gapped up 4% at the open",
-        "last": 7.955,
+        "last": 8.0,
         "or_high": 8.09,
         "or_low": 6.86,
-        "vwap": 7.64,
+        "vwap": 7.65,
         "note": "Waiting for a break above 8.09"
       },
       {
         "ticker": "USAR",
         "source": "Gapped up 7% at the open",
-        "last": 5.055,
+        "last": 5.075,
         "or_high": 5.19,
         "or_low": 4.75,
         "vwap": 5.02,
@@ -2465,7 +2492,7 @@
       {
         "ticker": "MARA",
         "source": "Gapped up 6% at the open",
-        "last": 4.875,
+        "last": 4.915,
         "or_high": 4.92,
         "or_low": 4.59,
         "vwap": 4.78,
@@ -2474,7 +2501,7 @@
       {
         "ticker": "QBTS",
         "source": "Gapped up 5% at the open",
-        "last": 9.3602,
+        "last": 9.385,
         "or_high": 9.43,
         "or_low": 9.04,
         "vwap": 9.29,
@@ -2483,7 +2510,7 @@
       {
         "ticker": "CLSK",
         "source": "Gapped up 8% at the open",
-        "last": 5.05,
+        "last": 5.11,
         "or_high": 5.23,
         "or_low": 4.77,
         "vwap": 5.06,
@@ -2492,16 +2519,16 @@
       {
         "ticker": "ABSI",
         "source": "Gapped up 7% at the open",
-        "last": 7.87,
+        "last": 8.08,
         "or_high": 8.8783,
         "or_low": 7.87,
-        "vwap": 8.36,
+        "vwap": 8.35,
         "note": "Waiting for a break above 8.88"
       },
       {
         "ticker": "ONDS",
         "source": "Gapped up 5% at the open",
-        "last": 4.055,
+        "last": 4.05,
         "or_high": 4.13,
         "or_low": 3.91,
         "vwap": 4.03,
@@ -2510,7 +2537,7 @@
       {
         "ticker": "XPON",
         "source": "Gapped up 28% at the open",
-        "last": 1.5295,
+        "last": 1.515,
         "or_high": 1.69,
         "or_low": 1.24,
         "vwap": 1.52,
@@ -2519,10 +2546,10 @@
       {
         "ticker": "PPCB",
         "source": "Gapped up 52% at the open",
-        "last": 5.0566,
+        "last": 5.05,
         "or_high": 5.52,
         "or_low": 4.3,
-        "vwap": 4.9,
+        "vwap": 4.91,
         "note": "Waiting for a break above 5.52"
       }
     ],
@@ -2530,8 +2557,8 @@
   },
   "zerodte": {
     "notes": {
-      "SPY": "Inside the 704.86 to 711.03 opening range or against VWAP/trend",
-      "QQQ": "Inside the 650.19 to 657.96 opening range or against VWAP/trend"
+      "SPY": "Ticket built",
+      "QQQ": "Ticket built"
     },
     "date": "2026-12-17"
   },
@@ -2788,7 +2815,11 @@
       ],
       [
         "10:01",
-        475.55
+        475.87
+      ],
+      [
+        "10:02",
+        477.27
       ]
     ]
   },
@@ -3046,7 +3077,11 @@
         ],
         [
           "10:01",
-          -8.5
+          -8.0
+        ],
+        [
+          "10:02",
+          -7.0
         ]
       ],
       "4": [
@@ -3301,6 +3336,10 @@
         [
           "10:01",
           -3.28
+        ],
+        [
+          "10:02",
+          -3.48
         ]
       ],
       "6": [
@@ -3554,7 +3593,11 @@
         ],
         [
           "10:01",
-          6.66
+          6.48
+        ],
+        [
+          "10:02",
+          7.08
         ]
       ]
     }
@@ -3658,6 +3701,16 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-12-17T15:02:31+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: SPY bull call (0dte)"
+    },
+    {
+      "at": "2026-12-17T15:02:31+00:00",
+      "agent": "Main agent",
+      "text": "Paper order placed: SPY 712/713 bull call at $0.47 debit"
+    },
     {
       "at": "2026-12-17T14:45:37+00:00",
       "agent": "Scanner",
@@ -3772,16 +3825,6 @@
       "at": "2026-12-16T15:36:18+00:00",
       "agent": "Main agent",
       "text": "Paper buy placed: FLNC x20 shares at $5.94"
-    },
-    {
-      "at": "2026-12-16T15:36:16+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper close (stop): ATPC x76 shares sold at the bid $1.43, -13"
-    },
-    {
-      "at": "2026-12-16T15:36:15+00:00",
-      "agent": "Risk and journal",
-      "text": "STOP HIT on ATPC x76 shares: 1.43 at or under the 1.44 stop. Sell it."
     }
   ]
 }
