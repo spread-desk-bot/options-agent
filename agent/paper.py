@@ -216,7 +216,7 @@ class Paper:
                                   limit_price=price, kind=kind, legs_json=json.dumps(legs),
                                   occ=json.dumps(t.get("occ") or {}), entry_net=lv["entry_net"],
                                   stop_at=lv["stop_at"], target_at=lv["target_at"], exit_dte=lv["exit_dte"],
-                                  width=width, fill_model="live", **(strikes or {}))
+                                  width=width, fill_model="live", hold_until=t.get("hold_until"), **(strikes or {}))
         label = self._label(pid, t["ticker"])
         self.j.event("Main agent", f"Paper order placed: {label} at ${price:.2f} {kind}")
         return (f"PAPER ORDER #{pid}: {label}, exp {t['expiration']}, x{qty}, limit ${price:.2f} {kind} "

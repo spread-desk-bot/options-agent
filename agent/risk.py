@@ -35,7 +35,8 @@ def gate(ticket: dict, open_positions: list, book_equity: float, liquidity_ok: b
                    "detail": f"${ticket['max_loss']:.0f} vs ${cap:.0f} cap ({cfg['risk_pct'] * 100:.0f}%)"})
 
     clash = [p for p in mine if p.sector == ticket["sector"] and p.direction == ticket["direction"]]
-    same = [p for p in open_positions if p.ticker == ticket["ticker"]]
+    # The same ticker in a different strategy is fine (an intraday ORB next to a 45-day swing).
+    same = [p for p in mine if p.ticker == ticket["ticker"]]
     checks.append({"check": "3. Not correlated", "passed": not clash and not same,
                    "detail": (f"Same sector and direction as {clash[0].label()}" if clash else
                               f"Already holding {same[0].label()}" if same else
@@ -169,6 +170,9 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
         now = dt.datetime.now(ZoneInfo("America/New_York"))
         if now.date() > dt.date.fromisoformat(position.expiration) or (now.hour, now.minute) >= (15, 30):
             alerts.append(("time", f"{position.label()}: 3:30 PM, closing the same-day trade."))
+
+    if getattr(position, "sleeve", None) == "swing" and position.hold_until and today.isoformat() >= position.hold_until:
+        alerts.append(("time", f"{position.label()} reached its 20-trading-day limit. Closing it."))
 
     dte = (dt.date.fromisoformat(position.expiration) - today).days
     if dte <= exit_dte:

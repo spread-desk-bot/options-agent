@@ -12,7 +12,8 @@ CREDIT = {"stop_pct_of_max_loss": RULES.stop_loss_pct_of_max_loss,
 DEBIT = {"stop_pct_of_debit": 0.50, "target_pct_of_max_profit": 0.50, "exit_dte": 21}
 FLY = {"stop_pct_of_debit": 0.50, "target_pct_of_debit": 0.50, "exit_dte": 7}
 LONG = {"stop_pct_of_premium": 0.50, "target_pct_of_premium": 1.00, "exit_dte": 14}
-ZERO_DTE = {"stop_pct_of_debit": 0.50, "target_pct_of_debit": 0.50, "exit_dte": -1}  # time exit is 3:30 PM
+ZERO_DTE = {"stop_pct_of_debit": 0.50, "cap_pct_of_max_profit": 0.95, "exit_dte": -1}  # time exit is 3:30 PM
+SWING = {"stop_pct_of_debit": 0.50, "target_pct_of_debit": 1.00, "cap_pct_of_max_profit": 0.95, "exit_dte": 10}
 
 CREDIT_STRUCTS = {"bull_put", "bear_call", "iron_condor"}
 
@@ -31,10 +32,21 @@ def levels(structure: str, entry: float, qty: int = 1, width: float = 0.0,
     """entry is the absolute fill per unit: credit received, debit paid, option premium or share price."""
     if sleeve == "zerodte" and structure in DEBIT_STRUCTS:
         max_loss = round(entry * 100 * qty, 2)
-        return {"max_loss": max_loss, "max_profit": round((width - entry) * 100 * qty, 2),
+        max_profit = round((width - entry) * 100 * qty, 2)
+        # No profit target (the backtest's best exit): the spread rides to 3:30 PM unless it's
+        # nearly at full value.
+        return {"max_loss": max_loss, "max_profit": max_profit,
                 "stop_at": round(-ZERO_DTE["stop_pct_of_debit"] * max_loss, 2),
-                "target_at": round(ZERO_DTE["target_pct_of_debit"] * max_loss, 2),
+                "target_at": round(ZERO_DTE["cap_pct_of_max_profit"] * max_profit, 2),
                 "exit_dte": ZERO_DTE["exit_dte"], "entry_net": -entry}
+    if sleeve == "swing" and structure in DEBIT_STRUCTS:
+        max_loss = round(entry * 100 * qty, 2)
+        max_profit = round((width - entry) * 100 * qty, 2)
+        return {"max_loss": max_loss, "max_profit": max_profit,
+                "stop_at": round(-SWING["stop_pct_of_debit"] * max_loss, 2),
+                "target_at": round(min(SWING["target_pct_of_debit"] * max_loss,
+                                       SWING["cap_pct_of_max_profit"] * max_profit), 2),
+                "exit_dte": SWING["exit_dte"], "entry_net": -entry}
     if structure in CREDIT_STRUCTS:
         max_loss = round((width - entry) * 100 * qty, 2)
         return {"max_loss": max_loss, "max_profit": round(entry * 100 * qty, 2),

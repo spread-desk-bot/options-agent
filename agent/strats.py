@@ -248,29 +248,72 @@ def build_long_option(c, cap: float) -> tuple[dict | None, str]:
 
 # ---------------- 0DTE debit spreads (SPY / QQQ) ----------------
 ZDTE_TICKERS = ("SPY", "QQQ")
-ZDTE_WINDOW = ((10, 0), (13, 30))
+ZDTE_WINDOW = ((10, 0), (11, 30))      # backtest: earlier entries held up better than afternoon ones
 ZDTE_MAX_DEBIT_TO_WIDTH = 0.60
 ZDTE_WIDTH = 1.0
 
 
-def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_bias: str | None, chain: list,
-                  expiration: str, cap: float, now) -> tuple[dict | None, str]:
-    """Same-day debit vertical after a break of the 30-minute opening range in the direction of
-    VWAP and the daily trend."""
+def _ema(xs: list[float], n: int) -> list[float]:
+    if not xs:
+        return []
+    k = 2 / (n + 1)
+    out = [xs[0]]
+    for x in xs[1:]:
+        out.append(x * k + out[-1] * (1 - k))
+    return out
+
+
+def daily_trend(daily: list[dict], today: str) -> bool | None:
+    """True if yesterday's close was above its 20-day average, False if below (prior days only)."""
+    closes = [float(b["close"]) for b in daily if str(b.get("date", ""))[:10] < today]
+    if len(closes) < 20:
+        return None
+    return closes[-1] > sum(closes[-20:]) / 20
+
+
+def m15_trend(bars_15m: list[dict], now) -> bool | None:
+    """True if the last finished 15-minute close is above the 15-minute 20 EMA, False if below.
+    Bars carry their start time; only bars finished by now count."""
+    stamp = now.strftime("%Y-%m-%dT%H:%M")
+    done = []
+    for b in bars_15m:
+        t = str(b["time"])[:16].replace(" ", "T")
+        h, m = int(t[11:13]), int(t[14:16]) + 15
+        end = f"{t[:11]}{h + m // 60:02d}:{m % 60:02d}"
+        if end <= stamp:
+            done.append(float(b["close"]))
+    if len(done) < 20:
+        return None
+    e = _ema(done, 20)
+    return done[-1] > e[-1]
+
+
+def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool | None, m15_up: bool | None,
+                  chain: list, expiration: str, cap: float, now) -> tuple[dict | None, str]:
+    """SPY/QQQ opening range breakout, only with the trend agreeing on three timeframes:
+    the 5-minute price outside the 30-minute opening range and on that side of VWAP, the
+    15-minute close on that side of its 20 EMA, and the daily close on that side of its 20-day
+    average. Buys a same-day $1-wide debit spread. Stop -50%, no profit cap, out by 3:30 PM."""
     from .momentum import opening_range
     if not (ZDTE_WINDOW[0] <= (now.hour, now.minute) <= ZDTE_WINDOW[1]):
-        return None, "Outside the 10:00 AM to 1:30 PM window"
+        return None, "Trades only 10:00 to 11:30 AM"
     if expiration != now.date().isoformat():
         return None, "No contract expiring today"
     hi, lo, vwap, done = opening_range(bars_5m)
     if not done or hi is None or vwap is None:
         return None, "Opening range still forming"
-    if price > hi and price > vwap and daily_bias != "bearish":
+    if daily_up is None or m15_up is None:
+        return None, "Not enough daily or 15-minute history for the trend check"
+    if price > hi and price > vwap:
         bull = True
-    elif price < lo and price < vwap and daily_bias != "bullish":
+    elif price < lo and price < vwap:
         bull = False
     else:
-        return None, f"Inside the {lo:.2f} to {hi:.2f} opening range or against VWAP/trend"
+        return None, f"Inside the {lo:.2f} to {hi:.2f} opening range or on the wrong side of VWAP"
+    if daily_up != bull:
+        return None, f"Broke {'up' if bull else 'down'} but the daily trend is {'up' if daily_up else 'down'}"
+    if m15_up != bull:
+        return None, f"Broke {'up' if bull else 'down'} but the 15-minute trend is {'up' if m15_up else 'down'}"
     kind = "call" if bull else "put"
     opts = {round(o.strike, 2): o for o in chain if o.option_type == kind}
     strikes = sorted(opts)
@@ -304,8 +347,10 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_bias: st
         if qty < 1:
             last = f"Spread costs ${natural * 100:.0f}, over the ${cap:.0f} cap"
             continue
+        qty = 1
         structure = "bull_call" if bull else "bear_put"
         lv = levels(structure, mid, qty=qty, width=ZDTE_WIDTH, sleeve="zerodte")
+        trend = "up" if bull else "down"
         t = {"sleeve": "zerodte", "ticker": ticker, "sector": "index", "direction": "bullish" if bull else "bearish",
              "structure": structure, "expiration": expiration, "dte": 0, "kind": "debit", "earnings": "none",
              "legs": {"long": lg.strike, "short": sh.strike}, "order_legs": [_leg(lg, "long"), _leg(sh, "short")],
@@ -313,11 +358,94 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_bias: st
              "pop": round(abs(lg.delta) - (mid / ZDTE_WIDTH) * (abs(lg.delta) - abs(sh.delta)), 2)
              if lg.delta is not None and sh.delta is not None else None,
              "liquidity_ok": True, "liquidity": legs_summary([lg, sh]),
-             "technicals": f"Broke the 30-min range {'high' if bull else 'low'} {hi if bull else lo:.2f}, "
-                           f"{'above' if bull else 'below'} VWAP {vwap:.2f}, daily trend {daily_bias or 'mixed'}",
+             "technicals": (f"5-min broke the opening range {'high' if bull else 'low'} {hi if bull else lo:.2f}, "
+                            f"{'above' if bull else 'below'} VWAP {vwap:.2f}; 15-min trend {trend}; daily trend {trend}"),
              "ta_score": None,
              "reason": (f"{ticker} {price:.2f} broke its opening range {'high' if bull else 'low'} "
-                        f"{hi if bull else lo:.2f} and is {'above' if bull else 'below'} VWAP. Buy the {lg.strike:g} "
-                        f"{kind}, sell the {sh.strike:g}, expiring today. +50% / -50% of the debit, out by 3:30 PM.")}
+                        f"{hi if bull else lo:.2f} with the 5-minute, 15-minute and daily trends all {trend}. "
+                        f"Buy the {lg.strike:g} {kind}, sell the {sh.strike:g}, expiring today. Stop at -50% of "
+                        f"the debit, no profit cap, out by 3:30 PM.")}
         return t, "ok"
     return None, last
+
+
+# ---------- Swing call spreads on SPY / QQQ ----------
+SWING_TICKERS = ("SPY", "QQQ")
+SWING_DTE = (35, 60)            # aim for about 45 days out
+SWING_OFFSET = 0.0              # long strike just under the price, short $2 to $3 above it (backtested as -0%/+0.4%)
+SWING_WIDTH = (2.0, 6.0)
+SWING_HOLD_DAYS = 28            # calendar days, about 20 trading days
+SWING_WINDOW = ((15, 30), (15, 50))
+
+
+def _rsi(closes: list[float], n: int) -> float | None:
+    if len(closes) < n + 1:
+        return None
+    g = l = 0.0
+    for a, b in zip(closes[-n - 1:-1], closes[-n:]):
+        g += max(b - a, 0)
+        l += max(a - b, 0)
+    return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
+
+
+def swing_signal(closes: list[float]) -> tuple[str | None, str]:
+    """closes end with today's price. Returns (signal name or None, explanation)."""
+    if len(closes) < 201:
+        return None, "Not enough history"
+    c = closes[-1]
+    s50, s200 = sum(closes[-50:]) / 50, sum(closes[-200:]) / 200
+    if c <= s200:
+        return None, f"Below its 200-day average ({s200:.2f}), no bullish swing"
+    r2 = _rsi(closes, 2)
+    if r2 is not None and r2 < 10:
+        return "dip", f"2-day RSI {r2:.0f} (a sharp dip) above the 200-day average"
+    if c >= max(closes[-20:]) and c > s50 > s200:
+        return "breakout", "New 20-day high in an uptrend (above the 50- and 200-day averages)"
+    return None, f"Uptrend, but no dip (2-day RSI {r2:.0f}) or 20-day high today"
+
+
+def build_swing(ticker: str, price: float, closes: list[float], chain: list, expiration: str, dte: int,
+                cap: float, today) -> tuple[dict | None, str]:
+    import datetime as _dt
+    sig, why = swing_signal(closes)
+    if not sig:
+        return None, why
+    calls = {round(o.strike, 2): o for o in chain if o.option_type == "call"}
+    strikes = sorted(calls)
+    lows = [k for k in strikes if k <= price * (1 - SWING_OFFSET)]
+    if not lows:
+        return None, "No strikes around the price"
+    k1 = lows[-1]
+    pick, last = None, f"No ${SWING_WIDTH[0]:g} to ${SWING_WIDTH[1]:g} wide spread around {price:.2f}"
+    # Narrowest spread whose short strike is above the price (about $2 to $3 on SPY/QQQ) that passes.
+    for k2 in [k for k in strikes if k > price and SWING_WIDTH[0] <= k - k1 <= SWING_WIDTH[1]]:
+        lg, sh = calls[k1], calls[k2]
+        ok, w1 = leg_check(lg, True)
+        ok2, w2 = leg_check(sh, False)
+        mid, natural, width = round(lg.mid - sh.mid, 2), round(lg.ask - sh.bid, 2), k2 - k1
+        if not (ok and ok2):
+            last = f"Liquidity: {w1 or w2}"
+        elif mid <= 0 or mid >= 0.8 * width:
+            last = f"Debit ${mid:.2f} doesn't fit a ${width:g} spread"
+        elif natural > LIQ.max_debit_natural_to_mid * mid:
+            last = "Bid/ask too wide"
+        elif natural * 100 > cap:
+            last = f"Spread costs ${natural * 100:.0f}, over the ${cap:.0f} cap"
+            break     # wider ones only cost more
+        else:
+            pick = (lg, sh, mid, natural, width)
+            break
+    if not pick:
+        return None, last
+    lg, sh, mid, natural, width = pick
+    k2 = sh.strike
+    lv = levels("bull_call", mid, qty=1, width=width, sleeve="swing")
+    hold_until = (today + _dt.timedelta(days=SWING_HOLD_DAYS)).isoformat()
+    return {"sleeve": "swing", "ticker": ticker, "sector": "index", "direction": "bullish", "structure": "bull_call",
+            "expiration": expiration, "dte": dte, "kind": "debit", "earnings": "none", "hold_until": hold_until,
+            "legs": {"long": k1, "short": k2}, "order_legs": [_leg(lg, "long"), _leg(sh, "short")],
+            "width": width, "price": mid, "natural": natural, "qty": 1, **lv,
+            "pop": None, "liquidity_ok": True, "liquidity": legs_summary([lg, sh]),
+            "technicals": why, "ta_score": None,
+            "reason": (f"{ticker} {price:.2f}: {why}. Buy the {k1:g} call, sell the {k2:g}, {expiration} "
+                       f"({dte} days). Stop -50% of the debit, target +100%, out by {hold_until}.")}, "ok"

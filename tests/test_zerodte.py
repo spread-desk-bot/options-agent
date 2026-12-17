@@ -28,30 +28,77 @@ def chain(price):
     return out
 
 
-def test_zerodte_bull_break_builds_a_small_debit_spread():
+def test_orb_bull_break_needs_both_trends_up():
     bars = bars5([(600.5, 599.0, 600.0, 1e6)] * 6 + [(601.2, 600.4, 601.0, 1.5e6)])
     now = dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET)
-    t, why = strats.build_zerodte("SPY", 601.0, bars, "bullish", chain(601.0), DAY, 49.0, now)
+    t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0, now)
     assert t is not None, why
-    assert t["structure"] == "bull_call" and t["sleeve"] == "zerodte"
+    assert t["structure"] == "bull_call" and t["sleeve"] == "zerodte" and t["qty"] == 1
     assert t["legs"]["short"] - t["legs"]["long"] == 1.0
     assert t["price"] <= 0.60 and t["max_loss"] <= 49.0
-    assert t["exit_dte"] == -1 and t["target_at"] == -t["stop_at"]
+    assert t["exit_dte"] == -1 and t["target_at"] > -t["stop_at"]      # no +50% cap any more
+    t, why = strats.build_zerodte("SPY", 601.0, bars, False, True, chain(601.0), DAY, 49.0, now)
+    assert t is None and "daily trend is down" in why
+    t, why = strats.build_zerodte("SPY", 601.0, bars, True, False, chain(601.0), DAY, 49.0, now)
+    assert t is None and "15-minute trend is down" in why
+    t, why = strats.build_zerodte("SPY", 601.0, bars, None, True, chain(601.0), DAY, 49.0, now)
+    assert t is None and "history" in why
 
 
-def test_zerodte_waits_inside_range_and_outside_window():
+def test_orb_waits_inside_range_and_outside_window():
     bars = bars5([(600.5, 599.0, 600.0, 1e6)] * 7)
-    t, why = strats.build_zerodte("SPY", 600.2, bars, "bullish", chain(600.2), DAY, 49.0,
+    t, why = strats.build_zerodte("SPY", 600.2, bars, True, True, chain(600.2), DAY, 49.0,
                                   dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET))
     assert t is None and "range" in why
-    t, why = strats.build_zerodte("SPY", 601.0, bars, "bullish", chain(601.0), DAY, 49.0,
-                                  dt.datetime(2026, 12, 16, 14, 0, tzinfo=ET))
-    assert t is None and "window" in why
+    t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 11, 45, tzinfo=ET))
+    assert t is None and "11:30" in why
 
 
-def test_zerodte_levels_have_no_dte_exit():
+def test_orb_levels_stop_half_no_target():
     lv = levels("bull_call", 0.40, qty=1, width=1.0, sleeve="zerodte")
-    assert lv["stop_at"] == -20.0 and lv["target_at"] == 20.0 and lv["exit_dte"] == -1
+    assert lv["stop_at"] == -20.0 and lv["target_at"] == 57.0 and lv["exit_dte"] == -1
+
+
+def test_trend_helpers():
+    daily = [{"date": f"2026-11-{d:02d}", "close": 100 + d} for d in range(1, 26)]
+    assert strats.daily_trend(daily, "2026-12-01") is True
+    assert strats.daily_trend(daily[:10], "2026-12-01") is None
+    down = [{"date": f"2026-11-{d:02d}", "close": 200 - d} for d in range(1, 26)]
+    assert strats.daily_trend(down, "2026-12-01") is False
+    # 15-minute: a steady rise, the bar still forming at 10:40 doesn't count
+    bars = []
+    for day in ("2026-12-14", "2026-12-15", "2026-12-16"):
+        for k in range(26):
+            m = 9 * 60 + 30 + 15 * k
+            bars.append({"time": f"{day}T{m // 60:02d}:{m % 60:02d}:00", "close": 500 + len(bars) * 0.1})
+    now = dt.datetime(2026, 12, 16, 10, 40, tzinfo=ET)
+    assert strats.m15_trend(bars, now) is True
+    assert strats.m15_trend(bars[:10], now) is None
+
+
+def test_swing_signal_and_ticket():
+    up = [100 + i * 0.2 for i in range(230)]
+    dip = up[:-3] + [up[-3] - 3, up[-3] - 6, up[-3] - 8]
+    sig, why = strats.swing_signal(dip)
+    assert sig == "dip", why
+    sig, why = strats.swing_signal(up)
+    assert sig == "breakout", why
+    down = [200 - i * 0.2 for i in range(230)]
+    assert strats.swing_signal(down)[0] is None
+    price = up[-1]
+    ch = []
+    for k in range(int(price) - 6, int(price) + 7):
+        mid = max(0.05, (price - k) + 2.0) if k < price else max(0.05, 2.0 - 0.5 * (k - price))
+        ch.append(OptionQuote(f"SPY{k}C", "call", float(k), "2027-02-01", round(mid - 0.02, 2), round(mid + 0.02, 2),
+                              5000, 2000, 0.5, 0.01, -0.01, 0.1, 0.2))
+    t, why = strats.build_swing("SPY", price, up, ch, "2027-02-01", 45, 175.0, dt.date(2026, 12, 17))
+    assert t is not None, why
+    assert t["sleeve"] == "swing" and t["structure"] == "bull_call"
+    assert 2.0 <= t["width"] <= 6.0 and t["legs"]["long"] < price < t["legs"]["short"]
+    assert t["stop_at"] == -round(t["max_loss"] / 2, 2) and t["hold_until"] == "2027-01-14"
+    t, why = strats.build_swing("SPY", price, up, ch, "2027-02-01", 45, 50.0, dt.date(2026, 12, 17))
+    assert t is None and "cap" in why
 
 
 def test_credit_stop_is_one_times_credit():

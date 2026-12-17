@@ -137,3 +137,9 @@ Analysis only, not financial advice.
 
 ### Scaled exits by % gain (Dec 16)
 Take-profits are now set by how much the trade is up, not by its initial risk. Stocks sell 40% at +10%, 20% at +20% and 20% at +30%, with the stop stepping to breakeven, then +10%, then +20%. The last 20% trails 10% under its high, capped at +50%. Options use the same split at +25%, +50% and +75% of the premium paid; spread stages never go past 35/60/85% of max profit. Open positions from the old R ladder were moved over on the next run.
+
+### Strategy rebuild from the backtests (Dec 17)
+The backtester in `backtest/` pulls Tradier history (daily since 2005, 40 days of 5- and 15-minute bars, 20 days of 1-minute bars) and tests every strategy with a range of rule changes. What changed in the bot:
+- **SPY/QQQ ORB** replaces the old 0DTE rules: 10:00 to 11:30 AM, only when the 5-minute break past the 30-minute opening range (on the VWAP side), the 15-minute trend (close vs 20 EMA) and the daily trend (close vs 20-day average) all agree. $1-wide same-day debit spread, stop -50%, no profit cap, out by 3:30 PM, one per ticker per day.
+- **Swing call spreads** on SPY/QQQ: above the 200-day average, on a 2-day RSI under 10 or a 20-day high in an uptrend. About 45 days out, long strike just under the price, $2 to $3 wide. Stop -50%, target +100%, out after about 20 trading days.
+- **Paused** (no edge in the tests): momentum stocks, credit spreads, debit spreads and calls/puts on single stocks, bearish swing trades. `ACTIVE_SLEEVES` turns sleeves back on.

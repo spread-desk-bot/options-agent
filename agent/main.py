@@ -17,14 +17,15 @@ from zoneinfo import ZoneInfo
 
 from . import ladder, analyst, momentum, risk, scanner, strats, writer
 from .levels import credit_stop
-from .config import DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
+from .config import ACTIVE_SLEEVES, DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
 from .journal import Journal
 from .paper import Paper
 from .telegram import HELP, Telegram, parse
 from .tradier import Tradier
 
 ET = ZoneInfo("America/New_York")
-SLEEVE_ORDER = ["credit", "debit", "options", "momentum", "zerodte"]
+SLEEVE_ORDER = ["zerodte", "swing", "credit", "debit", "options", "momentum"]
+NO_LADDER = {"zerodte", "swing"}   # backtested with fixed exits; the ladder made these worse
 STATUS_ORDER = {"proposed": 0, "queued": 1, "blocked": 2}
 
 
@@ -206,6 +207,8 @@ class Desk:
     def _ladder(self, p, c, chain, px, earn, act):
         """Scaled exits (ladder.py): bank part of the position at each stage and move the stop up."""
         notes = []
+        if (p.sleeve or "credit") in NO_LADDER:
+            return p, c, notes
         first = ladder.init(p)
         if first:
             self.j.update_position(p.id, **first)
@@ -266,7 +269,9 @@ class Desk:
             c.sleeve_notes = {}
             if c.status == "blocked":
                 continue
-            if c.status == "ready":
+            if "credit" not in ACTIVE_SLEEVES:
+                c.sleeve_notes["credit"] = "Credit spreads are paused (no edge in the backtest)"
+            elif c.status == "ready":
                 t, why = analyst.build_ticket(c, risk.trade_cap(equity, "credit"))
                 if t:
                     built.append(t)
@@ -278,6 +283,9 @@ class Desk:
             for key, sleeve, fn in (("debit", "debit", strats.build_debit),
                                     ("butterfly", "debit", strats.build_butterfly),
                                     ("options", "options", strats.build_long_option)):
+                if sleeve not in ACTIVE_SLEEVES:
+                    c.sleeve_notes[key] = "Paused (no edge in the backtest)"
+                    continue
                 t, why = fn(c, risk.trade_cap(equity, sleeve))
                 c.sleeve_notes[key] = "Ticket built" if t else why
                 if t:
@@ -309,6 +317,8 @@ class Desk:
         sleeve, st = old.get("sleeve", "credit"), old["structure"]
         if sleeve == "momentum":
             return momentum.revalidate(self.md, old, equity)
+        if sleeve in ("zerodte", "swing"):
+            return None, "Intraday setups are only taken when they trigger"
         c = scanner.scan_ticker(self.md, self.j, old["ticker"])
         if c.status == "blocked":
             return None, c.note
@@ -547,31 +557,83 @@ class Desk:
     def delayed_data(self) -> bool:
         return bool(self.md) and getattr(self.md, "env", "sandbox") == "sandbox"
 
-    def zerodte_tickets(self, candidates, now) -> list[dict]:
-        """Same-day SPY/QQQ debit spreads after an opening-range break (see strats.build_zerodte)."""
+    def zerodte_tickets(self, now) -> list[dict]:
+        """SPY/QQQ opening range breakout with the daily and 15-minute trends agreeing
+        (see strats.build_zerodte). One entry per ticker per day."""
         out, notes = [], {}
-        if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
-            self._zdte = {"date": now.date().isoformat(),
-                          "notes": {tk: "Trades only 10:00 AM to 1:30 PM" for tk in strats.ZDTE_TICKERS}}
-            return out
         day = now.date().isoformat()
+        if "zerodte" not in ACTIVE_SLEEVES:
+            return out
+        if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
+            self._zdte = {"date": day, "notes": {tk: "Trades only 10:00 to 11:30 AM" for tk in strats.ZDTE_TICKERS}}
+            return out
         cap = risk.trade_cap(self.j.book_equity(), "zerodte")
         for tk in strats.ZDTE_TICKERS:
             try:
+                if self.j.get(f"orb_taken:{day}:{tk}"):
+                    notes[tk] = "Already traded today"
+                    continue
                 if day not in (self.md.expirations(tk) or []):
                     notes[tk] = "No contract expiring today"
                     continue
+                key = f"orb_daily:{day}:{tk}"
+                cached = self.j.get(key)
+                if cached is None:
+                    up = strats.daily_trend(self.md.daily_history(tk, days=60), day)
+                    self.j.set(key, json.dumps(up))
+                else:
+                    up = json.loads(cached)
+                start = (now - dt.timedelta(days=6)).strftime("%Y-%m-%d") + " 09:30"
+                b15 = self.md.timesales(tk, start, f"{day} {now:%H:%M}", interval="15min")
+                m15 = strats.m15_trend(b15, now)
                 bars = self.md.timesales(tk, f"{day} 09:30", f"{day} {now:%H:%M}")
                 price = self.price(tk)
-                bias = next((c.bias for c in candidates if c.ticker == tk), None)
                 chain = self.md.chain(tk, day)
-                t, why = strats.build_zerodte(tk, price, bars, bias, chain, day, cap, now)
+                t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now)
                 notes[tk] = "Ticket built" if t else why
                 if t:
                     out.append(t)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
         self._zdte = {"date": day, "notes": notes}
+        return out
+
+    def swing_tickets(self, now) -> list[dict]:
+        """Near the close: SPY/QQQ call spreads about 45 days out on a dip or a 20-day high in an uptrend."""
+        out = []
+        if "swing" not in ACTIVE_SLEEVES:
+            return out
+        if not (strats.SWING_WINDOW[0] <= (now.hour, now.minute) <= strats.SWING_WINDOW[1]):
+            return out
+        day = now.date().isoformat()
+        cap = risk.trade_cap(self.j.book_equity(), "swing")
+        notes = json.loads(self.j.get(f"swing_notes:{day}") or "{}")
+        for tk in strats.SWING_TICKERS:
+            try:
+                daily = self.md.daily_history(tk, days=420)
+                closes = [float(b["close"]) for b in daily if str(b.get("date", ""))[:10] < day]
+                price = self.price(tk)
+                closes.append(price)
+                sig, why = strats.swing_signal(closes)
+                if not sig:
+                    notes[tk] = why
+                    continue
+                exps = []
+                for e in self.md.expirations(tk) or []:
+                    d = (dt.date.fromisoformat(e) - now.date()).days
+                    if strats.SWING_DTE[0] <= d <= strats.SWING_DTE[1]:
+                        exps.append((abs(d - 45), e, d))
+                if not exps:
+                    notes[tk] = "No expiration 35 to 60 days out"
+                    continue
+                _, exp, dte = min(exps)
+                t, why = strats.build_swing(tk, price, closes, self.md.chain(tk, exp), exp, dte, cap, now.date())
+                notes[tk] = "Ticket built" if t else why
+                if t:
+                    out.append(t)
+            except Exception as e:
+                notes[tk] = f"Data error: {str(e)[:80]}"
+        self.j.set(f"swing_notes:{day}", json.dumps(notes))
         return out
 
     def live_scan(self) -> None:
@@ -585,13 +647,15 @@ class Desk:
         self.j.snapshot_equity(open_pnl)
         candidates = scanner.scan(self.md, self.j, limit=0)
         mrows, mtix = None, []
-        try:
-            mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(), self.earnings,
-                                        mode="live", now=now)
-        except Exception as e:
-            print(f"Momentum sweep skipped: {e}")
-        ztix = self.zerodte_tickets(candidates, now)
-        tickets = self.build_tickets(candidates, extra=mtix + ztix, record=False)
+        if "momentum" in ACTIVE_SLEEVES:
+            try:
+                mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(),
+                                            self.earnings, mode="live", now=now)
+            except Exception as e:
+                print(f"Momentum sweep skipped: {e}")
+        ztix = self.zerodte_tickets(now)
+        stix = self.swing_tickets(now)
+        tickets = self.build_tickets(candidates, extra=mtix + ztix + stix, record=False)
         today = now.date().isoformat()
         self.j.set("last_full_scan", now.isoformat(timespec="seconds"))
         acted, notes = self.act_on(tickets, now)
@@ -616,14 +680,12 @@ class Desk:
         checks, alerts, open_pnl = self.monitor(act=True)
         out += alerts
         mtix = []
-        try:
-            mtix = momentum.fast_breakouts(self.md, self.j, self.j.book_equity(), self.earnings, now)
-        except Exception as e:
-            print(f"Watchlist check skipped: {e}")
-        prev = self._prev_state()
-        biases = [types.SimpleNamespace(ticker=c.get("ticker"), bias=c.get("bias"))
-                  for c in prev.get("candidates", []) if c.get("ticker") in strats.ZDTE_TICKERS]
-        ztix = self.zerodte_tickets(biases, now)
+        if "momentum" in ACTIVE_SLEEVES:
+            try:
+                mtix = momentum.fast_breakouts(self.md, self.j, self.j.book_equity(), self.earnings, now)
+            except Exception as e:
+                print(f"Watchlist check skipped: {e}")
+        ztix = self.zerodte_tickets(now)
         tickets = self.build_tickets([], extra=mtix + ztix, record=False) if (mtix or ztix) else []
         acted, notes = self.act_on(tickets, now)
         out += notes
@@ -658,6 +720,8 @@ class Desk:
                 try:
                     out.append(self.paper.enter(t))
                     self.j.set_ticket_status(tid, "placed")
+                    if t.get("sleeve") == "zerodte":
+                        self.j.set(f"orb_taken:{today}:{t['ticker']}", now.isoformat())
                     self.j.event("Main agent", f"Live scan placed a paper order: {label}")
                 except Exception as e:
                     out.append(f"{t['ticker']}: couldn't place the paper order ({e}).")
@@ -666,6 +730,8 @@ class Desk:
                 out.append("NEW SETUP\n" + analyst.ticket_text(t))
                 self.j.event("Main agent", f"Live scan found a new setup: {label}")
             self.j.set(key, now.isoformat())
+            if t.get("sleeve") == "zerodte":
+                self.j.set(f"orb_taken:{today}:{t['ticker']}", now.isoformat())
             acted += 1
         return acted, out
 
@@ -715,11 +781,13 @@ class Desk:
         if slot == "close" and self.md:
             candidates = scanner.scan(self.md, self.j, limit=0)
             mtix = []
-            try:
-                mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(), self.earnings)
-            except Exception as e:
-                mrows = []
-                parts.append(f"Momentum sweep skipped: {str(e)[:120]}")
+            if "momentum" in ACTIVE_SLEEVES:
+                try:
+                    mrows, mtix = momentum.scan(self.md, self.j, self.sec.finnhub_key, self.j.book_equity(),
+                                                self.earnings)
+                except Exception as e:
+                    mrows = []
+                    parts.append(f"Momentum sweep skipped: {str(e)[:120]}")
             tickets = self.build_tickets(candidates, extra=mtix)
             counts = {k: sum(1 for c in candidates if c.status == k) for k in ("ready", "watch", "blocked")}
             swept = json.loads(self.j.get("momentum_swept") or "{}")
@@ -738,7 +806,7 @@ class Desk:
             parts.append(f"SCANNER\n{len(candidates)} option tickers · {counts['ready']} credit-ready · "
                          f"{counts['blocked']} blocked\nMomentum sweep: {swept.get('quoted', 0)} stocks, "
                          f"{swept.get('spikes', 0)} volume spikes")
-            for sleeve in SLEEVE_ORDER:
+            for sleeve in [x for x in SLEEVE_ORDER if x in ACTIVE_SLEEVES and x not in ("zerodte", "swing")]:
                 mine = [x for x in tickets if x[0].get("sleeve") == sleeve]
                 best = [x for x in mine if x[2] == "proposed"][:2]
                 head = SLEEVES[sleeve]["label"].upper()
@@ -762,6 +830,10 @@ class Desk:
                          "prices and place the ones that still pass in your Tradier paper account.")
 
         if slot == "premarket":
+            parts.append("TODAY'S PLAN\nSPY/QQQ opening range breakout: 10:00 to 11:30 AM, only when the 5-minute "
+                         "break, the 15-minute trend and the daily trend all point the same way. Swing call "
+                         "spreads: checked at 3:30 PM for a dip or a 20-day high in an uptrend.")
+        if slot == "premarket" and "momentum" in ACTIVE_SLEEVES:
             names = momentum.build_watchlist(self.j, now.date())
             self.j.event("Scanner", f"Momentum watchlist: {len(names)} name(s) from yesterday's strong closes; "
                                     "gappers join at the open")
@@ -901,6 +973,7 @@ class Desk:
             sleeves[key] = {
                 "label": cfg["label"], "risk_pct": cfg["risk_pct"], "cap": risk.trade_cap(eq, key),
                 "max_positions": cfg["max_positions"], "at_risk": round(sum(p["max_loss"] for p in mine), 2),
+                "active": key in ACTIVE_SLEEVES,
                 "open_pnl": round(sum(p["pnl"] or 0 for p in mine), 2), "stats": self.j.stats(key),
                 "realized": round(sum(p.realized or 0 for p in closed if (p.sleeve or "credit") == key), 2)}
         state = {
@@ -911,7 +984,7 @@ class Desk:
             "telegram": json.loads(self.j.get("tg_last") or "null"),
             "settings": {"starting_capital": RULES.starting_capital, "goal": 1000, "goal_days": 182,
                          "risk_pct": RULES.risk_per_trade_pct, "cap": risk.trade_cap(eq),
-                         "max_positions": sum(c["max_positions"] for c in SLEEVES.values()),
+                         "max_positions": sum(c["max_positions"] for k, c in SLEEVES.items() if k in ACTIVE_SLEEVES),
                          "total_risk_pct": TOTAL_RISK_PCT,
                          "start_date": curve[0]["date"] if curve else dt.date.today().isoformat()},
             "book_equity": eq,
@@ -925,6 +998,8 @@ class Desk:
             "tickets": tix,
             "momentum": mom,
             "zerodte": zerodte,
+            "swing": {"date": today_iso, "notes": json.loads(self.j.get(f"swing_notes:{today_iso}") or "{}")},
+            "active_sleeves": sorted(ACTIVE_SLEEVES),
             "equity_intraday": ei,
             "pnl_history": ph,
             "stats": self.j.stats(),
