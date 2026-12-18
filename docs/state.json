@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-18T11:50-05:00",
-  "slot": "scan",
+  "updated": "2026-12-18T11:55-05:00",
+  "slot": "lunch",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -80,7 +80,7 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 268.055,
+        "underlying": 268.13,
         "value_now": 0.31,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
@@ -3468,6 +3468,26 @@
       [
         "11:50",
         517.83
+      ],
+      [
+        "11:51",
+        518.83
+      ],
+      [
+        "11:52",
+        517.33
+      ],
+      [
+        "11:53",
+        517.83
+      ],
+      [
+        "11:54",
+        517.33
+      ],
+      [
+        "11:55",
+        517.83
       ]
     ]
   },
@@ -4157,6 +4177,26 @@
         ],
         [
           "11:50",
+          -8.0
+        ],
+        [
+          "11:51",
+          -7.0
+        ],
+        [
+          "11:52",
+          -8.5
+        ],
+        [
+          "11:53",
+          -8.0
+        ],
+        [
+          "11:54",
+          -8.5
+        ],
+        [
+          "11:55",
           -8.0
         ]
       ]
@@ -5419,6 +5459,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-18T16:55:48+00:00",
+      "agent": "Risk and journal",
+      "text": "Lunch check: no stops or targets hit"
+    },
+    {
       "at": "2026-12-18T15:20:35+00:00",
       "agent": "Scanner",
       "text": "Live scan: 1 new setup(s)"
@@ -5537,11 +5582,6 @@
       "at": "2026-12-17T15:10:29+00:00",
       "agent": "Risk and journal",
       "text": "TP1 hit on SPY 712/713 bull call: too small to split, stop up to breakeven."
-    },
-    {
-      "at": "2026-12-17T15:03:32+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill (live prices): SPY 712/713 bull call at $0.40 at the market"
     }
   ]
 }
