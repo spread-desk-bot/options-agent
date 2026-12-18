@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-18T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 48,
+    "message_id": 49,
     "chat_type": "private",
-    "at": "2026-12-17T16:15:27-05:00"
+    "at": "2026-12-18T08:30:31-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": 0,
-  "equity": 525.83,
+  "open_pnl": 0.5,
+  "equity": 526.33,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 0.0,
+      "pnl": 0.5,
       "distance_pct": 3.8,
       "tp_stage": 0,
       "orig_qty": 1,
@@ -81,7 +81,7 @@
         "orig_qty": 1,
         "banked": 0.0,
         "underlying": 264.92,
-        "value_now": 0.23,
+        "value_now": 0.225,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -195,7 +195,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": 0.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2617,6 +2617,10 @@
       [
         "08:15",
         525.83
+      ],
+      [
+        "08:30",
+        526.33
       ]
     ]
   },
@@ -2647,6 +2651,10 @@
         [
           "08:15",
           0.0
+        ],
+        [
+          "08:30",
+          0.5
         ]
       ]
     }
@@ -3901,12 +3909,17 @@
     },
     {
       "date": "2026-12-18",
-      "equity": 525.83,
+      "equity": 526.33,
       "realized": 25.83,
-      "open_pnl": 0.0
+      "open_pnl": 0.5
     }
   ],
   "events": [
+    {
+      "at": "2026-12-18T13:30:31+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
     {
       "at": "2026-12-17T21:15:28+00:00",
       "agent": "Telegram",
@@ -4026,11 +4039,6 @@
       "at": "2026-12-17T14:40:40+00:00",
       "agent": "Risk and journal",
       "text": "Reset FLNC x12 shares stop to 5.66 (was too close to the fill)"
-    },
-    {
-      "at": "2026-12-17T14:39:29+00:00",
-      "agent": "Risk and journal",
-      "text": "TP1 hit on FLNC x20 shares: sold 8 (40%), stop up to $5.90."
     }
   ]
 }
