@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-21T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-21T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 52,
+    "message_id": 53,
     "chat_type": "private",
-    "at": "2026-12-18T16:15:28-05:00"
+    "at": "2026-12-21T08:30:32-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": -5.0,
-  "equity": 520.83,
+  "open_pnl": -4.0,
+  "equity": 521.83,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": -5.0,
+      "pnl": -4.0,
       "distance_pct": 3.1,
       "tp_stage": 0,
       "orig_qty": 1,
@@ -81,7 +81,7 @@
         "orig_qty": 1,
         "banked": 0.0,
         "underlying": 266.81,
-        "value_now": 0.28,
+        "value_now": 0.27,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -195,7 +195,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": -5.0,
+      "open_pnl": -4.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2629,6 +2629,10 @@
       [
         "08:15",
         520.83
+      ],
+      [
+        "08:30",
+        521.83
       ]
     ]
   },
@@ -2659,6 +2663,10 @@
         [
           "08:15",
           -5.0
+        ],
+        [
+          "08:30",
+          -4.0
         ]
       ]
     }
@@ -3925,12 +3933,17 @@
     },
     {
       "date": "2026-12-21",
-      "equity": 520.83,
+      "equity": 521.83,
       "realized": 25.83,
-      "open_pnl": -5.0
+      "open_pnl": -4.0
     }
   ],
   "events": [
+    {
+      "at": "2026-12-21T13:30:33+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
     {
       "at": "2026-12-18T21:15:28+00:00",
       "agent": "Telegram",
@@ -4050,11 +4063,6 @@
       "at": "2026-12-17T16:19:23+00:00",
       "agent": "Risk and journal",
       "text": "Paper close (paused): POWW x41 shares sold at the bid $2.90, -2"
-    },
-    {
-      "at": "2026-12-17T16:19:23+00:00",
-      "agent": "Risk and journal",
-      "text": "POWW x41 shares: its strategy is paused, closing it."
     }
   ]
 }
