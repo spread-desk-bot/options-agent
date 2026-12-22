@@ -143,6 +143,29 @@ def main_etf():
     finish(data, man, t0)
 
 
+def main_stocks():
+    """5- and 15-minute bars for the scanner's stocks, one request per ticker and interval."""
+    t0 = time.time()
+    T = Tradier(os.environ["TRADIER_DATA_TOKEN"], env="production", data_only=True)
+    today = dt.date.today()
+    data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
+            "daily": {}, "intraday": {}, "options": {}}
+    man = {"steps": {}}
+    syms = [s for s in WATCHLIST if s not in ("SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLK")]
+    for s in syms:
+        data["daily"][s] = history(T, s, "2018-01-01")
+        data["intraday"][s] = {}
+        for iv, back in (("5min", 60), ("15min", 60)):
+            bars = timesales(T, s, f"{(today - dt.timedelta(days=back)).isoformat()} 09:30",
+                             f"{today.isoformat()} 16:00", iv)
+            by = {}
+            for b in bars:
+                by.setdefault(b[0][:10], []).append(b)
+            data["intraday"][s][iv] = by
+        man["steps"][s] = {iv: len(v) for iv, v in data["intraday"][s].items()}
+    finish(data, man, t0)
+
+
 def finish(data, man, t0):
     man["calls"] = CALLS
     man["errors"] = ERRORS
@@ -305,4 +328,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main_etf() if os.environ.get("MODE") == "etf" else main()
+    mode = os.environ.get("MODE")
+    main_etf() if mode == "etf" else main_stocks() if mode == "stocks" else main()
