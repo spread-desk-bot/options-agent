@@ -155,7 +155,7 @@ def main_stocks():
     for s in syms:
         data["daily"][s] = history(T, s, "2018-01-01")
         data["intraday"][s] = {}
-        for iv, back in (("5min", 60), ("15min", 60)):
+        for iv, back in (("5min", 56), ("15min", 56)):
             bars = timesales(T, s, f"{(today - dt.timedelta(days=back)).isoformat()} 09:30",
                              f"{today.isoformat()} 16:00", iv)
             by = {}
