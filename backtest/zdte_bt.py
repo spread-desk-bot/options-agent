@@ -281,7 +281,15 @@ def run(bundle, sym, p):
             continue
         j = bisect.bisect_left(vdays, day) - 1
         v = vix[vdays[j]] if j >= 0 else 18.0
-        sigma = (v / 100) * VOL_MULT.get(sym, 1.3)
+        if sym in VOL_MULT:
+            sigma = (v / 100) * VOL_MULT[sym]
+        else:   # single stocks: 20-day realized volatility x 1.15 (implied usually sits a bit above)
+            idx = next((k for k, r in enumerate(daily) if r[0] == day), None)
+            if idx is None or idx < 21:
+                continue
+            rets = [math.log(daily[k][4] / daily[k - 1][4]) for k in range(idx - 20, idx)]
+            mu = sum(rets) / 20
+            sigma = 1.15 * math.sqrt(sum((x - mu) ** 2 for x in rets) / 19 * 252)
         # 15m bars: today's plus the previous days' (for a warm EMA)
         prev15 = [d for d in sorted(fifteen) if d < day][-2:]
         b15 = sum((fifteen[d] for d in prev15), []) + fifteen.get(day, [])
