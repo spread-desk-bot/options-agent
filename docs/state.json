@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T09:05-05:00",
+  "updated": "2026-12-22T09:06-05:00",
   "slot": "check",
   "mode": "paper",
   "data_feed": "live",
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": -1.0,
-  "equity": 524.83,
+  "open_pnl": -1.5,
+  "equity": 524.33,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": -1.0,
+      "pnl": -1.5,
       "distance_pct": 2.8,
       "tp_stage": 0,
       "orig_qty": 1,
@@ -81,7 +81,7 @@
         "orig_qty": 1,
         "banked": 0.0,
         "underlying": 267.59,
-        "value_now": 0.24,
+        "value_now": 0.245,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -195,7 +195,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": -1.0,
+      "open_pnl": -1.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2697,6 +2697,10 @@
       [
         "09:05",
         524.83
+      ],
+      [
+        "09:06",
+        524.33
       ]
     ]
   },
@@ -2759,6 +2763,10 @@
         [
           "09:05",
           -1.0
+        ],
+        [
+          "09:06",
+          -1.5
         ]
       ]
     }
@@ -4031,9 +4039,9 @@
     },
     {
       "date": "2026-12-22",
-      "equity": 524.83,
+      "equity": 524.33,
       "realized": 25.83,
-      "open_pnl": -1.0
+      "open_pnl": -1.5
     }
   ],
   "events": [
