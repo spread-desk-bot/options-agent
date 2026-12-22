@@ -73,7 +73,9 @@ SLEEVES: dict[str, dict] = {
                  "max_position_pct": 0.25},
     # Same-day SPY/QQQ opening range breakout. 10% so one $1-wide near-the-money spread fits at ~$500.
     # $150 each of the ~$475 account goes to the ORB and the swing spreads (about 32% apiece).
-    "zerodte": {"label": "SPY/QQQ ORB", "risk_pct": _env_float("ZERODTE_RISK_PCT", 0.32), "max_positions": 1},
+    # One SPY and one QQQ trade can be open together, each up to the budget (sized down to fit
+    # the total-risk limit when other trades are open).
+    "zerodte": {"label": "SPY/QQQ ORB", "risk_pct": _env_float("ZERODTE_RISK_PCT", 0.32), "max_positions": 2},
     # SPY/QQQ swing call spreads, about 45 days out. A $3-wide spread costs ~$150; the stop is -50%.
     "swing": {"label": "Swing call spreads", "risk_pct": _env_float("SWING_RISK_PCT", 0.32), "max_positions": 1},
 }

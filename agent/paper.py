@@ -94,7 +94,9 @@ def order_legs_of(t: dict) -> list[dict]:
     return out
 
 
-MIN_WORKING_S = 120   # a limit at the mid counts as filled only after it has worked 2 minutes
+MIN_WORKING_S = 120        # a limit at the mid counts as filled only after it has worked 2 minutes
+ORB_CHASE = 0.05          # ORB entries pay up to $0.05 over the mid
+ORB_ENTRY_TTL_S = 15 * 60  # an ORB entry not filled in 15 minutes is cancelled
 RESTING_STOPS = False  # the sandbox would fill them on delayed prices; the 1-minute live check is the stop
 
 
@@ -199,6 +201,10 @@ class Paper:
         qty = int(t["qty"])
         kind = t.get("kind") or ("credit" if structure in ("bull_put", "bear_call", "iron_condor") else "debit")
         raw = t.get("price", t.get("credit_mid"))
+        if t.get("sleeve") == "zerodte" and t.get("natural"):
+            # Breakouts run away from a limit at the mid (Dec 18 never filled and would have won):
+            # pay up to the ask, as long as it's within ORB_CHASE of the mid.
+            raw = min(t["natural"], raw + ORB_CHASE)
         price = round_credit(raw, tick) if kind == "credit" else round_debit(raw, tick)
         if len(legs) == 1:
             order = self.md.place_option(acct, t["ticker"], legs[0]["occ"], "buy_to_open", qty, price,
@@ -412,8 +418,10 @@ class Paper:
                     st = str(self.md.get_order(acct, p.open_order_id).get("status", "")).lower()
                 except Exception:
                     st = ""
-            if st in ("rejected", "error") or opened.astimezone(et).date() < et_today or late:
-                why = f"entry {st}" if st in ("rejected", "error") else "entry expired unfilled"
+            stale = p.sleeve == "zerodte" and (now - opened).total_seconds() >= ORB_ENTRY_TTL_S
+            if st in ("rejected", "error") or opened.astimezone(et).date() < et_today or late or stale:
+                why = (f"entry {st}" if st in ("rejected", "error") else
+                       "entry not filled in 15 minutes" if stale and not late else "entry expired unfilled")
                 if p.open_order_id and st not in DONE_BAD:
                     self._cancel_quiet(acct, p.open_order_id)
                 self.j.update_position(p.id, status="cancelled", exit_reason=why)

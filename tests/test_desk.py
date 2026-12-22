@@ -1,3 +1,4 @@
+import types
 """Offline tests: no network, fake market data."""
 import datetime as dt
 import math
@@ -226,7 +227,7 @@ def test_live_scan_sends_each_new_setup_once(journal, monkeypatch, tmp_path):
         finnhub_key = ""
 
     desk = object.__new__(m.Desk)
-    desk.j, desk.tg, desk.sec, desk.paper, desk.md = journal, TG(), Sec(), None, object()
+    desk.j, desk.tg, desk.sec, desk.paper, desk.md = journal, TG(), Sec(), None, types.SimpleNamespace(env="production")
     desk.mode = "alerts"
     ticket = {"ticker": "XLF", "structure": "bull_put", "direction": "bullish", "sector": "Financials",
               "expiration": "2027-01-15", "max_loss": 80, "sleeve": "credit", "price": 0.25, "width": 1,
@@ -242,7 +243,7 @@ def test_live_scan_sends_each_new_setup_once(journal, monkeypatch, tmp_path):
     assert len(sent) == 1 and "XLF ticket" in sent[0]
 
 
-def test_live_scan_skips_momentum_on_delayed_data(journal, monkeypatch, tmp_path):
+def test_no_new_trades_on_delayed_data(journal, monkeypatch, tmp_path):
     import agent.main as m
     sent = []
 
@@ -267,7 +268,7 @@ def test_live_scan_skips_momentum_on_delayed_data(journal, monkeypatch, tmp_path
     monkeypatch.setattr(desk, "handle_messages", lambda: None)
     monkeypatch.setattr(desk, "build_tickets", lambda *a, **k: [(dict(ticket), [], "proposed")])
     desk.live_scan()
-    assert sent == []
+    assert len(sent) == 1 and "Live price feed is down" in sent[0]
 
 
 def test_live_data_token_can_only_read_market_data():

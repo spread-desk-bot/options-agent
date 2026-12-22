@@ -51,8 +51,14 @@ def test_orb_waits_inside_range_and_outside_window():
                                   dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET))
     assert t is None and "range" in why
     t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 15, 10, tzinfo=ET))
+    assert t is None and "3:00 PM" in why
+    t, why = strats.build_zerodte("QQQ", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
                                   dt.datetime(2026, 12, 16, 11, 45, tzinfo=ET))
-    assert t is None and "11:30" in why
+    assert t is None and "11:30 AM" in why
+    t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 13, 45, tzinfo=ET))
+    assert t is not None, why                                     # SPY's window runs to 3:00
 
 
 def test_orb_levels_stop_half_no_target():

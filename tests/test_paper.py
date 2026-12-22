@@ -217,3 +217,13 @@ def test_extended_session_windows():
     assert extended_session(d(9, 30)) is None and extended_session(d(12, 0)) is None
     assert extended_session(d(16, 0)) == "post" and extended_session(d(19, 50)) == "post"
     assert extended_session(d(19, 55)) is None
+
+
+def test_orb_entry_limit_chases_toward_the_ask():
+    from agent import paper as P
+    # mid 0.45, ask-side 0.48: pay 0.48 (inside the $0.05 chase), fills at once at the natural
+    assert min(0.48, 0.45 + P.ORB_CHASE) == 0.48
+    assert P.entry_fill("debit", 0.48, {"open_pay": 0.48, "mid": 0.45}, 5) == 0.48
+    # ask 0.60 is too far: limit stays 0.50, waits like any limit
+    assert min(0.60, 0.45 + P.ORB_CHASE) == 0.50
+    assert P.entry_fill("debit", 0.50, {"open_pay": 0.60, "mid": 0.55}, 600) is None

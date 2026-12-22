@@ -248,7 +248,20 @@ def build_long_option(c, cap: float) -> tuple[dict | None, str]:
 
 # ---------------- 0DTE debit spreads (SPY / QQQ) ----------------
 ZDTE_TICKERS = ("SPY", "QQQ")
-ZDTE_WINDOW = ((10, 0), (11, 30))      # backtest: earlier entries held up better than afternoon ones
+# Backtest: SPY's edge held with entries until 3:00 PM (18 trades, +0.42R vs 14, +0.38R to 11:30);
+# QQQ's faded after 11:30, so it keeps the morning window.
+ZDTE_WINDOWS = {"SPY": ((10, 0), (15, 0)), "QQQ": ((10, 0), (11, 30))}
+ZDTE_WINDOW = ((10, 0), (15, 0))       # the widest of them, for the scan loop
+
+
+def zdte_window(ticker: str):
+    return ZDTE_WINDOWS.get(ticker, ((10, 0), (11, 30)))
+
+
+def window_text(ticker: str) -> str:
+    (h1, m1), (h2, m2) = zdte_window(ticker)
+    f = lambda h, m: f"{(h - 1) % 12 + 1}:{m:02d} {'AM' if h < 12 else 'PM'}"
+    return f"{f(h1, m1)} to {f(h2, m2)}"
 ZDTE_MAX_DEBIT_TO_WIDTH = 0.60
 ZDTE_WIDTH = 1.0
 
@@ -307,8 +320,9 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
     15-minute close on that side of its 20 EMA, and the daily close on that side of its 20-day
     average. Buys a same-day $1-wide debit spread. Stop -50%, no profit cap, out by 3:30 PM."""
     from .momentum import opening_range
-    if not (ZDTE_WINDOW[0] <= (now.hour, now.minute) <= ZDTE_WINDOW[1]):
-        return None, "Trades only 10:00 to 11:30 AM"
+    w = zdte_window(ticker)
+    if not (w[0] <= (now.hour, now.minute) <= w[1]):
+        return None, f"{ticker} trades only {window_text(ticker)}"
     if expiration != now.date().isoformat():
         return None, "No contract expiring today"
     hi, lo, vwap, done = opening_range(bars_5m)
@@ -372,7 +386,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
              "saw": f"close {f2(ctx.get('m15_close'))} vs 20 EMA {f2(ctx.get('m15_ema'))}"},
             {"check": f"Daily trend {trend}", "ok": True,
              "saw": f"yesterday {f2(ctx.get('daily_close'))} vs 20-day average {f2(ctx.get('daily_avg'))}"},
-            {"check": "Entry window 10:00 to 11:30 AM", "ok": True, "saw": now.strftime("%I:%M %p").lstrip("0")},
+            {"check": f"Entry window {window_text(ticker)}", "ok": True, "saw": now.strftime("%I:%M %p").lstrip("0")},
             {"check": "Debit at most 60% of the $1 width", "ok": True, "saw": f"${mid:.2f} mid, ${natural:.2f} at the ask"},
             {"check": "Both legs liquid", "ok": True, "saw": legs_summary([lg, sh])},
         ]

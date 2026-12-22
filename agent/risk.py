@@ -35,6 +35,8 @@ def gate(ticket: dict, open_positions: list, book_equity: float, liquidity_ok: b
                    "detail": f"${ticket['max_loss']:.0f} vs ${cap:.0f} cap ({cfg['risk_pct'] * 100:.0f}%)"})
 
     clash = [p for p in mine if p.sector == ticket["sector"] and p.direction == ticket["direction"]]
+    if ticket.get("sleeve") == "zerodte":
+        clash = []   # SPY and QQQ ORB trades may run together; one per ticker is enforced below
     # The same ticker in a different strategy is fine (an intraday ORB next to a 45-day swing).
     same = [p for p in mine if p.ticker == ticket["ticker"]]
     checks.append({"check": "3. Not correlated", "passed": not clash and not same,

@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import re
+import time
 from zoneinfo import ZoneInfo
 
 from . import ladder, analyst, momentum, risk, scanner, strats, writer
@@ -122,12 +123,18 @@ class Desk:
         self.data_problem = ""
         if self.sec.tradier_data_token:
             live = Tradier(self.sec.tradier_data_token, "production", data_only=True)
-            try:
-                live._get("/markets/quotes", symbols="SPY")  # check Tradier accepts the token for data
-                self.md = live
-            except Exception as e:
-                # Fall back to the delayed sandbox feed so a bad live token never stops the scans.
-                self.data_problem = f"Live price token was rejected, using delayed prices: {str(e)[:160]}"
+            err = None
+            for attempt in range(3):   # a network blip shouldn't drop the run onto delayed prices
+                try:
+                    live._get("/markets/quotes", symbols="SPY")  # check Tradier accepts the token for data
+                    self.md, err = live, None
+                    break
+                except Exception as e:
+                    err = e
+                    time.sleep(2 * (attempt + 1))
+            if err is not None:
+                # Positions are still watched on the delayed sandbox feed, but no new trade opens on it.
+                self.data_problem = f"Live price feed unavailable, using delayed prices: {str(err)[:160]}"
                 print(self.data_problem)
         if self.md and self.sec.finnhub_key:
             from .earnings import Earnings
@@ -581,7 +588,8 @@ class Desk:
         if "zerodte" not in ACTIVE_SLEEVES:
             return out
         if not (strats.ZDTE_WINDOW[0] <= (now.hour, now.minute) <= strats.ZDTE_WINDOW[1]):
-            self._zdte = {"date": day, "notes": {tk: "Trades only 10:00 to 11:30 AM" for tk in strats.ZDTE_TICKERS}}
+            self._zdte = {"date": day, "notes": {tk: f"Trades only {strats.window_text(tk)}"
+                                                 for tk in strats.ZDTE_TICKERS}}
             return out
         # Size to the budget, or to what's left under the total-risk limit if that's smaller.
         cap = min(risk.trade_cap(self.j.book_equity(), "zerodte"), self._room())
@@ -589,6 +597,10 @@ class Desk:
             try:
                 if self.j.get(f"orb_taken:{day}:{tk}"):
                     notes[tk] = "Already traded today"
+                    continue
+                w = strats.zdte_window(tk)
+                if not (w[0] <= (now.hour, now.minute) <= w[1]):
+                    notes[tk] = f"Window closed ({strats.window_text(tk)})"
                     continue
                 if day not in (self.md.expirations(tk) or []):
                     notes[tk] = "No contract expiring today"
@@ -743,7 +755,11 @@ class Desk:
             # Momentum stocks move too fast for 15-minute-delayed sandbox quotes: by the time
             # a spike shows up here it's often already over. They stay on the site, and the
             # after-close sweep (full daily bars) is still how momentum trades get picked.
-            if t.get("sleeve") in ("momentum", "zerodte") and self.delayed_data:
+            if self.delayed_data:
+                # Every entry is priced and timed off the live feed; never open a trade on delayed data.
+                if self.j.alert_once(f"delayed:{today}"):
+                    out.append("Live price feed is down, so no new trades open until it's back. "
+                               f"Open positions are still watched. ({getattr(self, 'data_problem', '') or 'no live token'})")
                 continue
             key = f"live:{today}:{ticket_key(t)}"
             if self.j.get(key):
@@ -871,7 +887,7 @@ class Desk:
                          "prices and place the ones that still pass in your Tradier paper account.")
 
         if slot == "premarket":
-            parts.append("TODAY'S PLAN\nSPY/QQQ opening range breakout: 10:00 to 11:30 AM, only when the 5-minute "
+            parts.append("TODAY'S PLAN\nSPY/QQQ opening range breakout: SPY 10:00 AM to 3:00 PM, QQQ 10:00 to 11:30 AM, only when the 5-minute "
                          "break, the 15-minute trend and the daily trend all point the same way. Swing call "
                          "spreads: checked at 3:30 PM for a dip or a 20-day high in an uptrend.")
         if slot == "premarket" and "momentum" in ACTIVE_SLEEVES:
@@ -973,7 +989,14 @@ class Desk:
                 "detail": self._detail(p, c)})
         curve = self.j.equity_curve()
         if candidates:
-            cands = [{"ticker": c.ticker, "status": c.status, "bias": c.bias, "iv_rank": c.iv_rank,
+            def shown(c):
+                # The scanner rates every ticker, but only QQQ/IWM bear calls, SPY/QQQ ORB and swing
+                # spreads trade. A "ready" chart on anything else is information, not a trade.
+                tradable = any(k in ACTIVE_SLEEVES for k in ("debit", "options", "momentum"))
+                if c.status == "ready" and not tradable:
+                    return "scan only"
+                return c.status
+            cands = [{"ticker": c.ticker, "status": shown(c), "bias": c.bias, "iv_rank": c.iv_rank,
                       "iv_source": c.iv_rank_source, "em_pct": c.em_pct, "note": c.note,
                       "rel_volume": c.rel_volume, "avg_volume": c.avg_volume,
                       "notes": getattr(c, "sleeve_notes", {}),
@@ -1104,7 +1127,7 @@ def paper_check(desk) -> int:
         print("No TRADIER_TOKEN set.")
         return 1
     from .paper import Paper, entry_legs
-    pp = Paper(desk.broker, desk.j, desk.sec.tradier_env)
+    pp = Paper(desk.broker, desk.j, desk.sec.tradier_env, live=desk.md)
     acct = pp.account()
     print(f"Sandbox account found: ...{acct[-4:]}")
     exp, dte = scanner.pick_expiration(desk.md.expirations("SPY"))
