@@ -325,17 +325,32 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
         return None, f"{ticker} trades only {window_text(ticker)}"
     if expiration != now.date().isoformat():
         return None, "No contract expiring today"
-    hi, lo, vwap, done = opening_range(bars_5m)
-    if not done or hi is None or vwap is None:
+    # Only finished 5-minute bars count: the signal is a bar that CLOSED past the range. Triggering
+    # on the live price mid-bar (what the bot did until Dec 23) bought wicks that snapped back;
+    # in the backtest it cut the edge by about a quarter on both SPY and QQQ.
+    stamp = now.strftime("%Y-%m-%dT%H:%M")
+
+    def ended(b):
+        t = str(b["time"])[:16].replace(" ", "T")
+        m = int(t[11:13]) * 60 + int(t[14:16]) + 5
+        return f"{t[:11]}{m // 60:02d}:{m % 60:02d}" <= stamp
+    closed = [b for b in bars_5m if ended(b)]
+    hi, lo, vwap, done = opening_range(closed)
+    if not done or hi is None or vwap is None or not closed:
         return None, "Opening range still forming"
     if daily_up is None or m15_up is None:
         return None, "Not enough daily or 15-minute history for the trend check"
-    if price > hi and price > vwap:
+    lastc = float(closed[-1]["close"])
+    bar = str(closed[-1]["time"])[11:16]
+    if lastc > hi and lastc > vwap:
         bull = True
-    elif price < lo and price < vwap:
+    elif lastc < lo and lastc < vwap:
         bull = False
     else:
-        return None, f"Inside the {lo:.2f} to {hi:.2f} opening range or on the wrong side of VWAP"
+        return None, (f"No 5-minute close past the {lo:.2f} to {hi:.2f} opening range on the VWAP side "
+                      f"(last close {lastc:.2f}, {bar} bar)")
+    if (bull and price <= hi) or (not bull and price >= lo):
+        return None, f"The {bar} bar closed past the range but the price is back inside ({price:.2f})"
     if daily_up != bull:
         return None, f"Broke {'up' if bull else 'down'} but the daily trend is {'up' if daily_up else 'down'}"
     if m15_up != bull:
@@ -379,8 +394,8 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
         ctx = ctx or {}
         f2 = lambda x: "n/a" if x is None else f"{x:.2f}"
         signal = [
-            {"check": "5-minute price past the opening range", "ok": True,
-             "saw": f"{price:.2f} vs range {lo:.2f} to {hi:.2f} (9:30 to 10:00)"},
+            {"check": "A 5-minute bar closed past the opening range", "ok": True,
+             "saw": f"{bar} bar closed {lastc:.2f} vs range {lo:.2f} to {hi:.2f} (9:30 to 10:00); now {price:.2f}"},
             {"check": f"On the {'upper' if bull else 'lower'} side of VWAP", "ok": True, "saw": f"VWAP {vwap:.2f}"},
             {"check": f"15-minute trend {trend}", "ok": True,
              "saw": f"close {f2(ctx.get('m15_close'))} vs 20 EMA {f2(ctx.get('m15_ema'))}"},

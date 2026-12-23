@@ -56,9 +56,25 @@ def test_orb_waits_inside_range_and_outside_window():
     t, why = strats.build_zerodte("QQQ", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
                                   dt.datetime(2026, 12, 16, 11, 45, tzinfo=ET))
     assert t is None and "11:30 AM" in why
-    t, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0,
+    broke = bars5([(600.5, 599.0, 600.0, 1e6)] * 6 + [(601.2, 600.4, 601.0, 1.5e6)])
+    t, why = strats.build_zerodte("SPY", 601.0, broke, True, True, chain(601.0), DAY, 49.0,
                                   dt.datetime(2026, 12, 16, 13, 45, tzinfo=ET))
     assert t is not None, why                                     # SPY's window runs to 3:00
+
+
+def test_orb_needs_a_closed_bar_past_the_range():
+    # 10:00 bar still forming at 10:03 with the price above the range: no trade yet
+    forming = bars5([(600.5, 599.0, 600.0, 1e6)] * 6 + [(601.2, 600.4, 601.0, 1.5e6)])
+    t, why = strats.build_zerodte("SPY", 601.0, forming, True, True, chain(601.0), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 10, 3, tzinfo=ET))
+    assert t is None and "No 5-minute close" in why
+    # closed above, but the price has fallen back inside: no trade (the Dec 23 QQQ wick)
+    t, why = strats.build_zerodte("SPY", 600.2, forming, True, True, chain(600.2), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 10, 6, tzinfo=ET))
+    assert t is None and "back inside" in why
+    t, why = strats.build_zerodte("SPY", 601.0, forming, True, True, chain(601.0), DAY, 49.0,
+                                  dt.datetime(2026, 12, 16, 10, 6, tzinfo=ET))
+    assert t is not None, why
 
 
 def test_orb_levels_stop_half_no_target():

@@ -140,7 +140,7 @@ def trend_ok(bull, flt, ctx, ema15_up):
     raise ValueError(flt)
 
 
-def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
+def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0, levels=None):
     or_end = 9 * 60 + 30 + p["or_min"]
     early = [b for b in b5 if mins(b[0]) < or_end]
     if len(early) < p["or_min"] // 5:
@@ -157,7 +157,15 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
     w0, w1 = mins("0000-00-00 " + p["window"][0]), mins("0000-00-00 " + p["window"][1])
     pv = v = 0.0
     out, open_tr, taken = [], None, 0
+    levels = levels or []
+    sh = sl = None                 # regular-session high/low before the current bar
+    prev_close = None
+    first_break_blocked = None
     for i, b in enumerate(b5):
+        if i:
+            sh = max(sh, b5[i - 1][2]) if sh is not None else b5[i - 1][2]
+            sl = min(sl, b5[i - 1][3]) if sl is not None else b5[i - 1][3]
+            prev_close = b5[i - 1][4]
         typ = (b[2] + b[3] + b[4]) / 3
         pv += typ * max(b[5], 1)
         v += max(b[5], 1)
@@ -208,12 +216,51 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
         k15 = bisect.bisect_right(t15, (day, tclose)) - 1
         up15 = (b15[k15][4] > e15[k15]) if k15 >= 19 else None
         bull = None
-        if S > hi and S > vwap:
-            bull = True
-        elif S < lo and S < vwap:
-            bull = False
-        if bull is None or not trend_ok(bull, p["filter"], ctx, up15):
-            continue
+        if p.get("entry") == "mid":
+            # Midpoint bounce: with the trend, a pullback that tags the opening range midpoint and
+            # closes back on the trend side.
+            mid, tol = (hi + lo) / 2, p.get("mid_tol", 0.1) * (hi - lo)
+            for want in (True, False):
+                if not trend_ok(want, p["filter"], ctx, up15) or p["filter"] == "none" and False:
+                    continue
+                if want and prev_close is not None and prev_close > mid and b[3] <= mid + tol and S > mid \
+                        and (not p.get("mid_vwap") or S > vwap):
+                    bull = True
+                    break
+                if not want and prev_close is not None and prev_close < mid and b[2] >= mid - tol and S < mid \
+                        and (not p.get("mid_vwap") or S < vwap):
+                    bull = False
+                    break
+            if bull is None:
+                continue
+        else:
+            if p.get("touch"):
+                # What the live bot did before Dec 23: trigger on any trade past the range,
+                # without waiting for the 5-minute bar to close there.
+                if b[2] > hi and b[2] > vwap:
+                    bull = True
+                elif b[3] < lo and b[3] < vwap:
+                    bull = False
+            elif S > hi and S > vwap:
+                bull = True
+            elif S < lo and S < vwap:
+                bull = False
+            if bull is None or not trend_ok(bull, p["filter"], ctx, up15):
+                continue
+            rule = p.get("lvl_rule")
+            if rule and levels:
+                d = p.get("lvl_d", 0.5) * (hi - lo)
+                if bull:
+                    near = [L for L in levels if (sh is None or L > sh) and S < L <= S + d]
+                else:
+                    near = [L for L in levels if (sl is None or L < sl) and S - d <= L < S]
+                if near:
+                    if rule == "skip_day" and first_break_blocked is None:
+                        first_break_blocked = True
+                    continue
+                if rule == "skip_day" and first_break_blocked:
+                    continue
+                first_break_blocked = False
         if p["filter"] == "fade":
             bull = not bull
         # strike: at the money, step out until the debit fits
@@ -306,7 +353,8 @@ def run(bundle, sym, p):
         if b15 and not fifteen.get(day):
             b15 = []
         tr, (r_, m_) = trades_for_day(sym, day, five[day], b15, ctx, opts.get(day), sigma, p,
-                                      0.0 if sym in SAME_DAY else 2.0)
+                                      0.0 if sym in SAME_DAY else 2.0,
+                                      (bundle.get("levels") or {}).get(sym, {}).get(day))
         trades += tr
         used[0] += r_
         used[1] += m_
