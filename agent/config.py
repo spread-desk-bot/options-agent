@@ -77,11 +77,13 @@ SLEEVES: dict[str, dict] = {
     # the total-risk limit when other trades are open).
     "zerodte": {"label": "SPY/QQQ ORB", "risk_pct": _env_float("ZERODTE_RISK_PCT", 0.32), "max_positions": 2},
     # SPY/QQQ swing call spreads, about 45 days out. A $3-wide spread costs ~$150; the stop is -50%.
+    # The same ORB signal on SPY with one same-day call or put: bigger wins, fewer winners.
+    "orblong": {"label": "SPY ORB calls/puts", "risk_pct": _env_float("ORBLONG_RISK_PCT", 0.30), "max_positions": 1},
     "swing": {"label": "Swing call spreads", "risk_pct": _env_float("SWING_RISK_PCT", 0.32), "max_positions": 1},
 }
 # Which sleeves open new trades. Open positions in other sleeves are still managed to their exits.
 # Backtest (Dec 2026): momentum, bearish swings and single-stock spreads showed no edge.
-ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,swing,credit").replace(" ", "").split(","))
+ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,orblong,swing,credit").replace(" ", "").split(","))
 TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.65)  # max loss of everything open, as a share of the account
 
 

@@ -35,7 +35,7 @@ def gate(ticket: dict, open_positions: list, book_equity: float, liquidity_ok: b
                    "detail": f"${ticket['max_loss']:.0f} vs ${cap:.0f} cap ({cfg['risk_pct'] * 100:.0f}%)"})
 
     clash = [p for p in mine if p.sector == ticket["sector"] and p.direction == ticket["direction"]]
-    if ticket.get("sleeve") == "zerodte":
+    if ticket.get("sleeve") in ("zerodte", "orblong"):
         clash = []   # SPY and QQQ ORB trades may run together; one per ticker is enforced below
     # The same ticker in a different strategy is fine (an intraday ORB next to a 45-day swing).
     same = [p for p in mine if p.ticker == ticket["ticker"]]
@@ -167,7 +167,7 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
         elif pnl >= target:
             alerts.append(("target", f"TARGET HIT on {position.label()}: +${pnl:.0f}. Close to lock it in."))
 
-    if getattr(position, "sleeve", None) == "zerodte":
+    if getattr(position, "sleeve", None) in ("zerodte", "orblong"):
         from zoneinfo import ZoneInfo
         now = dt.datetime.now(ZoneInfo("America/New_York"))
         if now.date() > dt.date.fromisoformat(position.expiration) or (now.hour, now.minute) >= (15, 30):

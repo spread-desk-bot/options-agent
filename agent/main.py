@@ -25,8 +25,8 @@ from .telegram import HELP, Telegram, parse
 from .tradier import Tradier
 
 ET = ZoneInfo("America/New_York")
-SLEEVE_ORDER = ["zerodte", "swing", "credit", "debit", "options", "momentum"]
-NO_LADDER = {"zerodte", "swing"}   # backtested with fixed exits; the ladder made these worse
+SLEEVE_ORDER = ["zerodte", "orblong", "swing", "credit", "debit", "options", "momentum"]
+NO_LADDER = {"zerodte", "orblong", "swing"}   # backtested with fixed exits; the ladder made these worse
 STATUS_ORDER = {"proposed": 0, "queued": 1, "blocked": 2}
 
 
@@ -334,7 +334,7 @@ class Desk:
         sleeve, st = old.get("sleeve", "credit"), old["structure"]
         if sleeve == "momentum":
             return momentum.revalidate(self.md, old, equity)
-        if sleeve in ("zerodte", "swing"):
+        if sleeve in ("zerodte", "orblong", "swing"):
             return None, "Intraday setups are only taken when they trigger"
         c = scanner.scan_ticker(self.md, self.j, old["ticker"])
         if c.status == "blocked":
@@ -595,7 +595,10 @@ class Desk:
         cap = min(risk.trade_cap(self.j.book_equity(), "zerodte"), self._room())
         for tk in strats.ZDTE_TICKERS:
             try:
-                if self.j.get(f"orb_taken:{day}:{tk}"):
+                spread_done = bool(self.j.get(f"zerodte_taken:{day}:{tk}") or self.j.get(f"orb_taken:{day}:{tk}"))
+                long_done = (tk not in strats.ORB_LONG_TICKERS or "orblong" not in ACTIVE_SLEEVES
+                             or bool(self.j.get(f"orblong_taken:{day}:{tk}")))
+                if spread_done and long_done:
                     notes[tk] = "Already traded today"
                     continue
                 w = strats.zdte_window(tk)
@@ -625,9 +628,20 @@ class Desk:
                               "at": now.strftime("%I:%M %p").lstrip("0")}
                 chain = self.md.chain(tk, day)
                 t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now, ctx=ctx)
-                notes[tk] = "Ticket built" if t else why
-                if t:
+                if t is None and why.startswith(("Spread costs", "Debit", "Liquidity", "Bid/ask", "No strike")):
+                    # The signal fired but no spread fit; the single option can still trade it.
+                    t0, _ = strats.build_zerodte(tk, price, bars, up, m15, chain, day, 10_000, now, ctx=ctx)
+                else:
+                    t0 = t
+                notes[tk] = ("Ticket built" if t else why) if not spread_done else "Spread already traded today"
+                if t and not spread_done:
                     out.append(t)
+                if t0 and not long_done:
+                    lcap = min(risk.trade_cap(self.j.book_equity(), "orblong"), self._room())
+                    lt, lwhy = strats.build_orb_long(t0, price, chain, lcap)
+                    notes[tk] += " · call/put: " + ("ticket built" if lt else lwhy)
+                    if lt:
+                        out.append(lt)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
         self._zdte = {"date": day, "notes": notes, "detail": detail}
@@ -776,8 +790,8 @@ class Desk:
                 try:
                     out.append(self.paper.enter(t))
                     self.j.set_ticket_status(tid, "placed")
-                    if t.get("sleeve") == "zerodte":
-                        self.j.set(f"orb_taken:{today}:{t['ticker']}", now.isoformat())
+                    if t.get("sleeve") in ("zerodte", "orblong"):
+                        self.j.set(f"{t['sleeve']}_taken:{today}:{t['ticker']}", now.isoformat())
                     self.j.event("Main agent", f"Live scan placed a paper order: {label}")
                 except Exception as e:
                     out.append(f"{t['ticker']}: couldn't place the paper order ({e}).")
@@ -787,8 +801,8 @@ class Desk:
                 out.append("NEW SETUP\n" + analyst.ticket_text(t))
                 self.j.event("Main agent", f"Live scan found a new setup: {label}")
             self.j.set(key, now.isoformat())
-            if t.get("sleeve") == "zerodte":
-                self.j.set(f"orb_taken:{today}:{t['ticker']}", now.isoformat())
+            if t.get("sleeve") in ("zerodte", "orblong"):
+                self.j.set(f"{t['sleeve']}_taken:{today}:{t['ticker']}", now.isoformat())
             acted += 1
         return acted, out
 
@@ -863,7 +877,7 @@ class Desk:
             parts.append(f"SCANNER\n{len(candidates)} option tickers · {counts['ready']} credit-ready · "
                          f"{counts['blocked']} blocked\nMomentum sweep: {swept.get('quoted', 0)} stocks, "
                          f"{swept.get('spikes', 0)} volume spikes")
-            for sleeve in [x for x in SLEEVE_ORDER if x in ACTIVE_SLEEVES and x not in ("zerodte", "swing")]:
+            for sleeve in [x for x in SLEEVE_ORDER if x in ACTIVE_SLEEVES and x not in ("zerodte", "orblong", "swing")]:
                 mine = [x for x in tickets if x[0].get("sleeve") == sleeve]
                 best = [x for x in mine if x[2] == "proposed"][:2]
                 head = SLEEVES[sleeve]["label"].upper()

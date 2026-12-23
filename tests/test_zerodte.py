@@ -133,3 +133,17 @@ def test_bear_call_signal_and_ticket():
     assert t["legs"]["long_call"] - t["legs"]["short_call"] == 1.0 and t["legs"]["short_call"] > price
     assert t["max_loss"] <= 95.0 and t["exit_dte"] == 7 and t["hold_until"] == "2027-01-07"
     assert t["stop_at"] == -round(t["price"] * 100 * t["qty"], 2)     # stop at a loss equal to the credit
+
+
+def test_orb_long_buys_one_option_on_the_same_signal():
+    bars = bars5([(600.5, 599.0, 600.0, 1e6)] * 6 + [(601.2, 600.4, 601.0, 1.5e6)])
+    now = dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET)
+    spread, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0, now)
+    assert spread, why
+    t, why = strats.build_orb_long(spread, 601.0, chain(601.0), 150.0)
+    assert t is not None, why
+    assert t["sleeve"] == "orblong" and t["structure"] == "long_call" and t["qty"] == 1
+    assert t["legs"]["strike"] >= 601 and t["natural"] * 100 <= 150
+    assert t["stop_at"] == -round(t["max_loss"] / 2, 2) and t["exit_dte"] == -1 and t["target_at"] > 10 * t["max_loss"]
+    t, why = strats.build_orb_long(spread, 601.0, chain(601.0), 1.0)
+    assert t is None

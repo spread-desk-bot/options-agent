@@ -594,3 +594,55 @@ def build_bearcall(ticker: str, price: float, closes: list[float], chain: list, 
             "reason": (f"{ticker} {price:.2f}: {why}. Sell the {ks:g} call, buy the {kl:g}, {expiration} ({dte} days) "
                        f"for ${credit:.2f}. Take profit at 50% of the credit, stop at a loss equal to the credit, "
                        f"out by {hold_until} or {BEAR_EXIT_DTE} days to expiration.")}, "ok"
+
+
+# ---------- ORB with a single call or put (SPY only): the higher-risk kicker ----------
+ORB_LONG_TICKERS = ("SPY",)
+ORB_LONG_MAX_STEPS = 4           # at most 4 strikes out of the money
+ORB_LONG_MIN_PRICE = 0.30
+
+
+def build_orb_long(spread: dict, price: float, chain: list, cap: float) -> tuple[dict | None, str]:
+    """Same signal as the ORB spread (already checked); buys one same-day call or put instead.
+    Backtest (SPY, Oct to Dec 2026, model prices): capped near $150, +0.96R a trade but only 39%
+    winners, most of the profit from 2 or 3 big trend days. Stop -50% of the premium, no profit
+    cap, out by 3:30 PM."""
+    bull = spread["direction"] == "bullish"
+    kind = "call" if bull else "put"
+    opts = {round(o.strike, 2): o for o in chain if o.option_type == kind}
+    strikes = sorted(opts)
+    if not strikes:
+        return None, "No chain"
+    atm = min(strikes, key=lambda k: abs(k - price))
+    order = [k for k in strikes if (k >= atm if bull else k <= atm)]
+    order = order if bull else list(reversed(order))
+    last = f"No {kind} within {ORB_LONG_MAX_STEPS} strikes of the money fits the ${cap:.0f} budget"
+    for k in order[:ORB_LONG_MAX_STEPS + 1]:
+        o = opts[k]
+        okl, why = leg_check(o, True)
+        if not okl:
+            last = f"Liquidity: {why}"
+            continue
+        if o.ask * 100 > cap:
+            continue
+        if o.mid < ORB_LONG_MIN_PRICE:
+            last = f"Only options under ${ORB_LONG_MIN_PRICE:.2f} fit, too far out of the money"
+            break
+        lv = levels("long_" + kind, o.mid, qty=1)
+        lv.update({"stop_at": round(-0.5 * lv["max_loss"], 2), "target_at": round(20 * lv["max_loss"], 2),
+                   "exit_dte": -1})
+        signal = [dict(s) for s in (spread.get("signal") or []) if "Debit" not in s["check"] and "legs" not in s["check"]]
+        signal += [{"check": f"Within {ORB_LONG_MAX_STEPS} strikes of the money and fits the budget", "ok": True,
+                    "saw": f"{k:g} {kind} at ${o.ask:.2f} (cap ${cap:.0f}), delta {abs(o.delta):.2f}"
+                    if o.delta is not None else f"{k:g} {kind} at ${o.ask:.2f}"},
+                   {"check": "Liquid", "ok": True, "saw": legs_summary([o])}]
+        return {"sleeve": "orblong", "ticker": spread["ticker"], "sector": "index", "direction": spread["direction"],
+                "structure": "long_" + kind, "expiration": spread["expiration"], "dte": 0, "kind": "debit",
+                "earnings": "none", "legs": {"strike": k}, "order_legs": [_leg(o, "long")], "width": 0,
+                "price": o.mid, "natural": o.ask, "qty": 1, **lv, "pop": None, "liquidity_ok": True,
+                "liquidity": legs_summary([o]), "technicals": spread.get("technicals"), "ta_score": None,
+                "signal": signal,
+                "reason": (f"Same opening range breakout signal as the spread: {spread.get('technicals')}. "
+                           f"Buy 1 {k:g} {kind} expiring today for about ${o.mid:.2f}. Stop at half the "
+                           f"premium, no profit cap, out by 3:30 PM.")}, "ok"
+    return None, last

@@ -201,7 +201,7 @@ class Paper:
         qty = int(t["qty"])
         kind = t.get("kind") or ("credit" if structure in ("bull_put", "bear_call", "iron_condor") else "debit")
         raw = t.get("price", t.get("credit_mid"))
-        if t.get("sleeve") == "zerodte" and t.get("natural"):
+        if t.get("sleeve") in ("zerodte", "orblong") and t.get("natural"):
             # Breakouts run away from a limit at the mid (Dec 18 never filled and would have won):
             # pay up to the ask, as long as it's within ORB_CHASE of the mid.
             raw = min(t["natural"], raw + ORB_CHASE)
@@ -418,7 +418,7 @@ class Paper:
                     st = str(self.md.get_order(acct, p.open_order_id).get("status", "")).lower()
                 except Exception:
                     st = ""
-            stale = p.sleeve == "zerodte" and (now - opened).total_seconds() >= ORB_ENTRY_TTL_S
+            stale = p.sleeve in ("zerodte", "orblong") and (now - opened).total_seconds() >= ORB_ENTRY_TTL_S
             if st in ("rejected", "error") or opened.astimezone(et).date() < et_today or late or stale:
                 why = (f"entry {st}" if st in ("rejected", "error") else
                        "entry not filled in 15 minutes" if stale and not late else "entry expired unfilled")
