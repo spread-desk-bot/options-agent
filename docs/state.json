@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T10:01-05:00",
+  "updated": "2026-12-23T10:03-05:00",
   "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 59,
+    "message_id": 60,
     "chat_type": "private",
-    "at": "2026-12-23T10:01:39-05:00"
+    "at": "2026-12-23T10:03:24-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -22,7 +22,7 @@
   "book_equity": 525.83,
   "open_pnl": 4.0,
   "equity": 529.83,
-  "at_risk": 227.0,
+  "at_risk": 218.0,
   "positions": [
     {
       "id": 10,
@@ -43,8 +43,8 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 4.0,
-      "distance_pct": 3.3,
+      "pnl": 5.5,
+      "distance_pct": 3.5,
       "tp_stage": 1,
       "orig_qty": 1,
       "banked": 0,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 266.34,
-        "value_now": 0.19,
+        "underlying": 265.77,
+        "value_now": 0.175,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -196,21 +196,21 @@
       "ticker": "QQQ",
       "label": "QQQ 673/674 bull call",
       "structure": "bull_call",
-      "status": "pending",
+      "status": "open",
       "sleeve": "zerodte",
       "kind": "debit",
       "mode": "paper",
       "expiration": "2026-12-23",
       "dte": 0,
-      "credit": 0.5,
+      "credit": 0.47,
       "qty": 3,
       "shares": null,
-      "max_loss": 150.0,
-      "stop": -75.0,
-      "target": 142.5,
+      "max_loss": 141.0,
+      "stop": -70.5,
+      "target": 151.05,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
+      "pnl": -1.5,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -221,9 +221,9 @@
         "opened_at": "2026-12-23T15:01:39+00:00",
         "closed_at": null,
         "planned": 0.5,
-        "fill": 0.5,
+        "fill": 0.47,
         "fill_model": "live",
-        "slippage": 0.0,
+        "slippage": -0.03,
         "close_price": null,
         "legs": [
           {
@@ -239,16 +239,16 @@
             "side": "short"
           }
         ],
-        "max_profit": 150.0,
-        "stop_at": -75.0,
-        "target_at": 142.5,
+        "max_profit": 159.0,
+        "stop_at": -70.5,
+        "target_at": 151.05,
         "exit_dte": -1,
         "hold_until": null,
         "width": 1.0,
         "orig_qty": null,
         "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "underlying": 672.89,
+        "value_now": 0.465,
         "why": "QQQ 673.26 broke its opening range high 673.02 with the 5-minute, 15-minute and daily trends all up. Buy the 673 call, sell the 674, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 673.02, above VWAP 670.42; 15-min trend up; daily trend up",
         "liquidity": "673C OI 4702 vol 66395 1.96/1.98; 674C OI 2278 vol 37841 1.48/1.49",
@@ -336,6 +336,11 @@
         "ta_score": null,
         "events": [
           {
+            "at": "2026-12-23T15:03:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): QQQ 673/674 bull call at $0.47 at the market"
+          },
+          {
             "at": "2026-12-23T15:01:39+00:00",
             "agent": "Main agent",
             "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
@@ -357,7 +362,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 4.0,
+      "open_pnl": 5.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -451,9 +456,9 @@
       "risk_pct": 0.32,
       "cap": 168.27,
       "max_positions": 2,
-      "at_risk": 150.0,
+      "at_risk": 141.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": -1.5,
       "stats": {
         "trades": 4,
         "win_rate": 75.0,
@@ -463,9 +468,9 @@
         "breakeven_win_rate": 45.0,
         "profit_factor": 3.67,
         "total": 56.0,
-        "slippage_avg": -1.75,
-        "slippage_total": -7.0,
-        "fills": 4,
+        "slippage_avg": -3.2,
+        "slippage_total": -16.0,
+        "fills": 5,
         "excluded": 0
       },
       "realized": 56.0
@@ -2761,30 +2766,19 @@
   "zerodte": {
     "notes": {
       "SPY": "Inside the 726.94 to 731.57 opening range or on the wrong side of VWAP",
-      "QQQ": "Ticket built"
+      "QQQ": "Already traded today"
     },
     "detail": {
       "SPY": {
-        "price": 731.185,
+        "price": 730.685,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.8392,
+        "vwap": 729.902,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
         "m15_close": 731.16,
         "m15_ema": 728.234108503227,
-        "at": "10:01 AM"
-      },
-      "QQQ": {
-        "price": 673.265,
-        "or_high": 673.02,
-        "or_low": 666.39,
-        "vwap": 670.4198,
-        "daily_close": 669.19,
-        "daily_avg": 652.725,
-        "m15_close": 672.7,
-        "m15_ema": 668.7751653603127,
-        "at": "10:01 AM"
+        "at": "10:03 AM"
       }
     },
     "date": "2026-12-23"
@@ -3062,6 +3056,14 @@
       [
         "10:01",
         529.83
+      ],
+      [
+        "10:02",
+        530.33
+      ],
+      [
+        "10:03",
+        529.83
       ]
     ]
   },
@@ -3324,6 +3326,20 @@
         [
           "10:01",
           4.0
+        ],
+        [
+          "10:02",
+          4.5
+        ],
+        [
+          "10:03",
+          5.5
+        ]
+      ],
+      "12": [
+        [
+          "10:03",
+          -1.5
         ]
       ]
     }
@@ -3337,9 +3353,9 @@
     "breakeven_win_rate": 34.6,
     "profit_factor": 2.52,
     "total": 54.04,
-    "slippage_avg": -0.93,
-    "slippage_total": -7.48,
-    "fills": 8,
+    "slippage_avg": -1.83,
+    "slippage_total": -16.48,
+    "fills": 9,
     "excluded": 2
   },
   "closed": [
@@ -4609,6 +4625,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-23T15:03:23+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): QQQ 673/674 bull call at $0.47 at the market"
+    },
+    {
       "at": "2026-12-23T15:01:39+00:00",
       "agent": "Main agent",
       "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
@@ -4727,11 +4748,6 @@
       "at": "2026-12-18T15:20:35+00:00",
       "agent": "Main agent",
       "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
-    },
-    {
-      "at": "2026-12-18T15:20:35+00:00",
-      "agent": "Main agent",
-      "text": "Paper order placed: SPY 720/721 bull call at $0.45 debit"
     }
   ]
 }
