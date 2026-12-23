@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-23T10:15-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T10:19-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": -8.0,
-  "equity": 517.83,
+  "open_pnl": -58.5,
+  "equity": 467.33,
   "at_risk": 218.0,
   "positions": [
     {
@@ -43,8 +43,8 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 7.0,
-      "distance_pct": 3.7,
+      "pnl": 7.5,
+      "distance_pct": 3.9,
       "tp_stage": 1,
       "orig_qty": 1,
       "banked": 0,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 265.15,
-        "value_now": 0.16,
+        "underlying": 264.78,
+        "value_now": 0.155,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -210,7 +210,7 @@
       "target": 151.05,
       "stop_price": null,
       "target_price": null,
-      "pnl": -15.0,
+      "pnl": -66.0,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -247,8 +247,8 @@
         "width": 1.0,
         "orig_qty": null,
         "banked": null,
-        "underlying": 672.58,
-        "value_now": 0.42,
+        "underlying": 670.53,
+        "value_now": 0.25,
         "why": "QQQ 673.26 broke its opening range high 673.02 with the 5-minute, 15-minute and daily trends all up. Buy the 673 call, sell the 674, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 673.02, above VWAP 670.42; 15-min trend up; daily trend up",
         "liquidity": "673C OI 4702 vol 66395 1.96/1.98; 674C OI 2278 vol 37841 1.48/1.49",
@@ -362,7 +362,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 7.0,
+      "open_pnl": 7.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -458,7 +458,7 @@
       "max_positions": 2,
       "at_risk": 141.0,
       "active": true,
-      "open_pnl": -15.0,
+      "open_pnl": -66.0,
       "stats": {
         "trades": 4,
         "win_rate": 75.0,
@@ -2770,15 +2770,15 @@
     },
     "detail": {
       "SPY": {
-        "price": 730.01,
+        "price": 728.78,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.9632,
+        "vwap": 729.9146,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
         "m15_close": 730.29,
         "m15_ema": 728.4299076933959,
-        "at": "10:15 AM"
+        "at": "10:19 AM"
       }
     },
     "date": "2026-12-23"
@@ -3112,6 +3112,22 @@
       [
         "10:15",
         517.83
+      ],
+      [
+        "10:16",
+        508.83
+      ],
+      [
+        "10:17",
+        499.33
+      ],
+      [
+        "10:18",
+        487.83
+      ],
+      [
+        "10:19",
+        467.33
       ]
     ]
   },
@@ -3430,6 +3446,22 @@
         [
           "10:15",
           7.0
+        ],
+        [
+          "10:16",
+          7.0
+        ],
+        [
+          "10:17",
+          6.5
+        ],
+        [
+          "10:18",
+          7.0
+        ],
+        [
+          "10:19",
+          7.5
         ]
       ],
       "12": [
@@ -3484,6 +3516,22 @@
         [
           "10:15",
           -15.0
+        ],
+        [
+          "10:16",
+          -24.0
+        ],
+        [
+          "10:17",
+          -33.0
+        ],
+        [
+          "10:18",
+          -45.0
+        ],
+        [
+          "10:19",
+          -66.0
         ]
       ]
     }
