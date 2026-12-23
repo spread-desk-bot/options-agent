@@ -1,28 +1,28 @@
 {
-  "updated": "2026-12-23T15:26-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T15:30-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 65,
+    "message_id": 66,
     "chat_type": "private",
-    "at": "2026-12-23T15:15:28-05:00"
+    "at": "2026-12-23T15:30:30-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 122.17,
+    "cap": 122.3,
     "max_positions": 7,
     "total_risk_pct": 0.65,
     "start_date": "2026-12-11"
   },
-  "book_equity": 610.83,
-  "open_pnl": 5.76,
-  "equity": 616.59,
-  "at_risk": 81.91,
+  "book_equity": 611.52,
+  "open_pnl": 5.7,
+  "equity": 617.22,
+  "at_risk": 77.0,
   "positions": [
     {
       "id": 10,
@@ -80,7 +80,7 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 266.42,
+        "underlying": 266.455,
         "value_now": 0.18,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
@@ -190,162 +190,13 @@
           }
         ]
       }
-    },
-    {
-      "id": 15,
-      "ticker": "UPRO",
-      "label": "UPRO x1 shares",
-      "structure": "stock",
-      "status": "open",
-      "sleeve": "lev3x",
-      "kind": "stock",
-      "mode": "paper",
-      "expiration": "2026-12-24",
-      "dte": null,
-      "credit": 122.7,
-      "qty": 1,
-      "shares": 1,
-      "max_loss": 4.91,
-      "stop": -4.91,
-      "target": 61.35,
-      "stop_price": 117.79,
-      "target_price": 184.05,
-      "pnl": 0.76,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-23T17:45:25+00:00",
-        "closed_at": null,
-        "planned": 122.75,
-        "fill": 122.7,
-        "fill_model": "live",
-        "slippage": -0.05,
-        "close_price": null,
-        "legs": [],
-        "max_profit": null,
-        "stop_at": -4.91,
-        "target_at": 61.35,
-        "exit_dte": null,
-        "hold_until": "2026-12-24",
-        "width": null,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 123.46,
-        "value_now": 123.46,
-        "why": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
-        "liquidity": "UPRO bid/ask 0.03%",
-        "pop": null,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 729.77"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 731.68 vs 20 EMA 729.46"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 728.70 vs 20-day average 720.49"
-          },
-          {
-            "check": "Entry window 10:00 AM to 3:00 PM",
-            "ok": true,
-            "saw": "12:45 PM"
-          },
-          {
-            "check": "UPRO bid/ask under 0.2%",
-            "ok": true,
-            "saw": "122.71 x 122.75"
-          },
-          {
-            "check": "Position up to half the account",
-            "ok": true,
-            "saw": "1 shares x $122.75 = $123; 3% stop risks $4"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 2 3x etf orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$4 vs $22 cap (5%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "UPRO bid/ask 0.03%"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$257 at risk after this trade vs $291 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-23T17:45:25+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-23T17:46:19+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): UPRO x1 shares at $122.70 at the market"
-          },
-          {
-            "at": "2026-12-23T17:45:25+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
-          },
-          {
-            "at": "2026-12-23T17:45:25+00:00",
-            "agent": "Main agent",
-            "text": "Paper buy placed: UPRO x1 shares at $122.75"
-          }
-        ]
-      }
     }
   ],
   "sleeves": {
     "credit": {
       "label": "Bear call spreads",
       "risk_pct": 0.2,
-      "cap": 122.17,
+      "cap": 122.3,
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
@@ -369,7 +220,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 91.62,
+      "cap": 91.73,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -393,7 +244,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 61.08,
+      "cap": 61.15,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -417,7 +268,7 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 30.54,
+      "cap": 30.58,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -441,7 +292,7 @@
     "zerodte": {
       "label": "SPY/QQQ ORB",
       "risk_pct": 0.32,
-      "cap": 195.47,
+      "cap": 195.69,
       "max_positions": 2,
       "at_risk": 0,
       "active": true,
@@ -465,7 +316,7 @@
     "orblong": {
       "label": "SPY ORB calls/puts",
       "risk_pct": 0.3,
-      "cap": 183.25,
+      "cap": 183.46,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -489,31 +340,31 @@
     "lev3x": {
       "label": "3x ETF ORB",
       "risk_pct": 0.05,
-      "cap": 30.54,
+      "cap": 30.58,
       "max_positions": 2,
-      "at_risk": 4.91,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 0.76,
+      "open_pnl": 0,
       "stats": {
-        "trades": 0,
-        "win_rate": null,
-        "avg_win": null,
+        "trades": 1,
+        "win_rate": 100.0,
+        "avg_win": 0.69,
         "avg_loss": null,
-        "expectancy": null,
+        "expectancy": 0.69,
         "breakeven_win_rate": null,
         "profit_factor": null,
-        "total": 0,
+        "total": 0.69,
         "slippage_avg": -0.05,
         "slippage_total": -0.05,
         "fills": 1,
         "excluded": 0
       },
-      "realized": 0
+      "realized": 0.69
     },
     "swing": {
       "label": "Swing call spreads",
       "risk_pct": 0.32,
-      "cap": 195.47,
+      "cap": 195.69,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -4403,6 +4254,22 @@
       [
         "15:26",
         616.59
+      ],
+      [
+        "15:27",
+        616.61
+      ],
+      [
+        "15:28",
+        616.13
+      ],
+      [
+        "15:29",
+        616.63
+      ],
+      [
+        "15:30",
+        617.22
       ]
     ]
   },
@@ -5957,667 +5824,196 @@
         [
           "15:26",
           5.0
-        ]
-      ],
-      "15": [
-        [
-          "12:46",
-          -0.02
-        ],
-        [
-          "12:47",
-          0.03
-        ],
-        [
-          "12:48",
-          0.02
-        ],
-        [
-          "12:49",
-          0.16
-        ],
-        [
-          "12:50",
-          0.06
-        ],
-        [
-          "12:51",
-          0.06
-        ],
-        [
-          "12:52",
-          0.09
-        ],
-        [
-          "12:53",
-          0.03
-        ],
-        [
-          "12:54",
-          -0.07
-        ],
-        [
-          "12:55",
-          -0.07
-        ],
-        [
-          "12:56",
-          -0.1
-        ],
-        [
-          "12:57",
-          -0.08
-        ],
-        [
-          "12:58",
-          -0.1
-        ],
-        [
-          "12:59",
-          -0.14
-        ],
-        [
-          "13:01",
-          -0.06
-        ],
-        [
-          "13:02",
-          -0.09
-        ],
-        [
-          "13:03",
-          -0.06
-        ],
-        [
-          "13:04",
-          -0.02
-        ],
-        [
-          "13:05",
-          -0.03
-        ],
-        [
-          "13:06",
-          0.0
-        ],
-        [
-          "13:07",
-          -0.04
-        ],
-        [
-          "13:08",
-          0.06
-        ],
-        [
-          "13:09",
-          0.05
-        ],
-        [
-          "13:10",
-          0.04
-        ],
-        [
-          "13:11",
-          0.07
-        ],
-        [
-          "13:12",
-          0.06
-        ],
-        [
-          "13:13",
-          0.12
-        ],
-        [
-          "13:14",
-          0.15
-        ],
-        [
-          "13:15",
-          0.15
-        ],
-        [
-          "13:16",
-          0.28
-        ],
-        [
-          "13:17",
-          0.2
-        ],
-        [
-          "13:18",
-          0.14
-        ],
-        [
-          "13:19",
-          0.06
-        ],
-        [
-          "13:20",
-          0.11
-        ],
-        [
-          "13:21",
-          0.14
-        ],
-        [
-          "13:22",
-          0.2
-        ],
-        [
-          "13:23",
-          0.26
-        ],
-        [
-          "13:24",
-          0.3
-        ],
-        [
-          "13:25",
-          0.27
-        ],
-        [
-          "13:26",
-          0.25
-        ],
-        [
-          "13:27",
-          0.24
-        ],
-        [
-          "13:28",
-          0.25
-        ],
-        [
-          "13:29",
-          0.42
-        ],
-        [
-          "13:30",
-          0.46
-        ],
-        [
-          "13:31",
-          0.46
-        ],
-        [
-          "13:32",
-          0.46
-        ],
-        [
-          "13:33",
-          0.41
-        ],
-        [
-          "13:34",
-          0.41
-        ],
-        [
-          "13:35",
-          0.46
-        ],
-        [
-          "13:36",
-          0.47
-        ],
-        [
-          "13:37",
-          0.53
-        ],
-        [
-          "13:38",
-          0.48
-        ],
-        [
-          "13:39",
-          0.4
-        ],
-        [
-          "13:40",
-          0.5
-        ],
-        [
-          "13:41",
-          0.5
-        ],
-        [
-          "13:42",
-          0.62
-        ],
-        [
-          "13:43",
-          0.65
-        ],
-        [
-          "13:44",
-          0.67
-        ],
-        [
-          "13:45",
-          0.62
-        ],
-        [
-          "13:46",
-          0.61
-        ],
-        [
-          "13:47",
-          0.65
-        ],
-        [
-          "13:48",
-          0.67
-        ],
-        [
-          "13:49",
-          0.67
-        ],
-        [
-          "13:50",
-          0.67
-        ],
-        [
-          "13:51",
-          0.64
-        ],
-        [
-          "13:52",
-          0.68
-        ],
-        [
-          "13:53",
-          0.59
-        ],
-        [
-          "13:54",
-          0.6
-        ],
-        [
-          "13:55",
-          0.63
-        ],
-        [
-          "13:56",
-          0.65
-        ],
-        [
-          "13:57",
-          0.69
-        ],
-        [
-          "13:58",
-          0.69
-        ],
-        [
-          "13:59",
-          0.7
-        ],
-        [
-          "14:00",
-          0.66
-        ],
-        [
-          "14:01",
-          0.66
-        ],
-        [
-          "14:02",
-          0.66
-        ],
-        [
-          "14:03",
-          0.64
-        ],
-        [
-          "14:04",
-          0.68
-        ],
-        [
-          "14:05",
-          0.62
-        ],
-        [
-          "14:06",
-          0.55
-        ],
-        [
-          "14:07",
-          0.56
-        ],
-        [
-          "14:08",
-          0.59
-        ],
-        [
-          "14:09",
-          0.57
-        ],
-        [
-          "14:10",
-          0.57
-        ],
-        [
-          "14:11",
-          0.63
-        ],
-        [
-          "14:12",
-          0.69
-        ],
-        [
-          "14:13",
-          0.58
-        ],
-        [
-          "14:14",
-          0.54
-        ],
-        [
-          "14:15",
-          0.51
-        ],
-        [
-          "14:16",
-          0.42
-        ],
-        [
-          "14:17",
-          0.39
-        ],
-        [
-          "14:18",
-          0.4
-        ],
-        [
-          "14:19",
-          0.44
-        ],
-        [
-          "14:20",
-          0.46
-        ],
-        [
-          "14:21",
-          0.41
-        ],
-        [
-          "14:22",
-          0.45
-        ],
-        [
-          "14:23",
-          0.45
-        ],
-        [
-          "14:24",
-          0.41
-        ],
-        [
-          "14:25",
-          0.44
-        ],
-        [
-          "14:26",
-          0.43
-        ],
-        [
-          "14:27",
-          0.46
-        ],
-        [
-          "14:28",
-          0.41
-        ],
-        [
-          "14:29",
-          0.49
-        ],
-        [
-          "14:30",
-          0.51
-        ],
-        [
-          "14:31",
-          0.47
-        ],
-        [
-          "14:32",
-          0.55
-        ],
-        [
-          "14:33",
-          0.53
-        ],
-        [
-          "14:34",
-          0.55
-        ],
-        [
-          "14:35",
-          0.64
-        ],
-        [
-          "14:36",
-          0.57
-        ],
-        [
-          "14:37",
-          0.58
-        ],
-        [
-          "14:38",
-          0.6
-        ],
-        [
-          "14:39",
-          0.63
-        ],
-        [
-          "14:40",
-          0.62
-        ],
-        [
-          "14:41",
-          0.65
-        ],
-        [
-          "14:42",
-          0.66
-        ],
-        [
-          "14:43",
-          0.69
-        ],
-        [
-          "14:44",
-          0.69
-        ],
-        [
-          "14:45",
-          0.54
-        ],
-        [
-          "14:46",
-          0.56
-        ],
-        [
-          "14:47",
-          0.61
-        ],
-        [
-          "14:48",
-          0.57
-        ],
-        [
-          "14:49",
-          0.47
-        ],
-        [
-          "14:50",
-          0.55
-        ],
-        [
-          "14:51",
-          0.54
-        ],
-        [
-          "14:52",
-          0.55
-        ],
-        [
-          "14:53",
-          0.58
-        ],
-        [
-          "14:54",
-          0.58
-        ],
-        [
-          "14:55",
-          0.63
-        ],
-        [
-          "14:56",
-          0.63
-        ],
-        [
-          "14:57",
-          0.56
-        ],
-        [
-          "14:58",
-          0.6
-        ],
-        [
-          "14:59",
-          0.59
-        ],
-        [
-          "15:00",
-          0.65
-        ],
-        [
-          "15:01",
-          0.6
-        ],
-        [
-          "15:02",
-          0.6
-        ],
-        [
-          "15:03",
-          0.6
-        ],
-        [
-          "15:04",
-          0.63
-        ],
-        [
-          "15:05",
-          0.69
-        ],
-        [
-          "15:06",
-          0.66
-        ],
-        [
-          "15:07",
-          0.67
-        ],
-        [
-          "15:08",
-          0.66
-        ],
-        [
-          "15:09",
-          0.62
-        ],
-        [
-          "15:10",
-          0.62
-        ],
-        [
-          "15:11",
-          0.73
-        ],
-        [
-          "15:12",
-          0.79
-        ],
-        [
-          "15:13",
-          0.74
-        ],
-        [
-          "15:14",
-          0.76
-        ],
-        [
-          "15:15",
-          0.8
-        ],
-        [
-          "15:16",
-          0.81
-        ],
-        [
-          "15:17",
-          0.81
-        ],
-        [
-          "15:18",
-          0.8
-        ],
-        [
-          "15:19",
-          0.79
-        ],
-        [
-          "15:20",
-          0.77
-        ],
-        [
-          "15:21",
-          0.74
-        ],
-        [
-          "15:22",
-          0.78
         ],
         [
-          "15:23",
-          0.8
+          "15:27",
+          5.0
         ],
         [
-          "15:24",
-          0.8
+          "15:28",
+          4.5
         ],
         [
-          "15:25",
-          0.8
+          "15:29",
+          5.0
         ],
         [
-          "15:26",
-          0.76
+          "15:30",
+          5.0
         ]
       ]
     }
   },
   "stats": {
-    "trades": 10,
-    "win_rate": 50.0,
-    "avg_win": 50.72,
+    "trades": 11,
+    "win_rate": 54.5,
+    "avg_win": 42.38,
     "avg_loss": -22.91,
-    "expectancy": 13.9,
-    "breakeven_win_rate": 31.1,
-    "profit_factor": 2.21,
-    "total": 139.04,
+    "expectancy": 12.7,
+    "breakeven_win_rate": 35.1,
+    "profit_factor": 2.22,
+    "total": 139.73,
     "slippage_avg": -2.29,
     "slippage_total": -27.53,
     "fills": 12,
     "excluded": 2
   },
   "closed": [
+    {
+      "id": 15,
+      "ticker": "UPRO",
+      "label": "UPRO x1 shares",
+      "closed_at": "2026-12-23T20:30:30+00:00",
+      "realized": 0.69,
+      "exit_reason": "time",
+      "credit": 122.7,
+      "debit": 123.39,
+      "mode": "paper",
+      "sleeve": "lev3x",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 1,
+      "shares": 1,
+      "max_loss": 4.91,
+      "expiration": "2026-12-24",
+      "stop_price": 117.79,
+      "target_price": 184.05,
+      "stop": -4.91,
+      "target": 61.35,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-23T17:45:25+00:00",
+        "closed_at": "2026-12-23T20:30:30+00:00",
+        "planned": 122.75,
+        "fill": 122.7,
+        "fill_model": "live",
+        "slippage": -0.05,
+        "close_price": 123.39,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -4.91,
+        "target_at": 61.35,
+        "exit_dte": null,
+        "hold_until": "2026-12-24",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
+        "liquidity": "UPRO bid/ask 0.03%",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 729.77"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 731.68 vs 20 EMA 729.46"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 728.70 vs 20-day average 720.49"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "12:45 PM"
+          },
+          {
+            "check": "UPRO bid/ask under 0.2%",
+            "ok": true,
+            "saw": "122.71 x 122.75"
+          },
+          {
+            "check": "Position up to half the account",
+            "ok": true,
+            "saw": "1 shares x $122.75 = $123; 3% stop risks $4"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 3x etf orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$4 vs $22 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "UPRO bid/ask 0.03%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$257 at risk after this trade vs $291 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T17:45:25+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T20:30:30+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (time): UPRO x1 shares sold at the bid $123.39, +1"
+          },
+          {
+            "at": "2026-12-23T20:30:30+00:00",
+            "agent": "Risk and journal",
+            "text": "UPRO x1 shares: 3:30 PM, closing the same-day ETF trade."
+          },
+          {
+            "at": "2026-12-23T17:46:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): UPRO x1 shares at $122.70 at the market"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: UPRO x1 shares at $122.75"
+          }
+        ]
+      }
+    },
     {
       "id": 13,
       "ticker": "SPY",
@@ -8432,6 +7828,16 @@
   ],
   "events": [
     {
+      "at": "2026-12-23T20:30:30+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (time): UPRO x1 shares sold at the bid $123.39, +1"
+    },
+    {
+      "at": "2026-12-23T20:30:30+00:00",
+      "agent": "Risk and journal",
+      "text": "UPRO x1 shares: 3:30 PM, closing the same-day ETF trade."
+    },
+    {
       "at": "2026-12-23T20:15:28+00:00",
       "agent": "Risk and journal",
       "text": "Paper close (manual): SPY 732/733 bull call sold at the bid $0.73, +164"
@@ -8545,16 +7951,6 @@
       "at": "2026-12-23T13:30:49+00:00",
       "agent": "Telegram",
       "text": "Pre-market brief sent"
-    },
-    {
-      "at": "2026-12-22T21:15:30+00:00",
-      "agent": "Telegram",
-      "text": "After-close review sent"
-    },
-    {
-      "at": "2026-12-22T21:15:29+00:00",
-      "agent": "Main agent",
-      "text": "No ticket passed every check today"
     }
   ]
 }
