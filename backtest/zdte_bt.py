@@ -220,9 +220,19 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0):
         atm = round(S)
         chosen = None
         if single:
-            val = pr.single(bull, atm, b[0], S)
-            if val >= 0.10:
-                chosen = (atm, val)
+            off = p.get("otm", 0)
+            if p.get("max_cost"):      # step out of the money until it fits the budget
+                for k in range(0, 12):
+                    K = atm + k if bull else atm - k
+                    val = pr.single(bull, K, b[0], S)
+                    if 0.10 <= val <= p["max_cost"]:
+                        chosen = (K, val)
+                        break
+            else:
+                K = atm + off if bull else atm - off
+                val = pr.single(bull, K, b[0], S)
+                if val >= 0.10:
+                    chosen = (K, val)
         else:
             for step in range(6):
                 K = atm + step if bull else atm - step
