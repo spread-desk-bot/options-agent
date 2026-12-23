@@ -166,6 +166,94 @@ def main_stocks():
     finish(data, man, t0)
 
 
+LEV = ["TQQQ", "SQQQ", "SOXL", "SOXS", "UPRO", "SPXU"]
+
+
+def main_inplay():
+    """Stocks in play: first-5-minute relative volume across every liquid stock. The runner keeps
+    full 5-minute bars only for the top names each day (plus the leveraged ETFs)."""
+    t0 = time.time()
+    T = Tradier(os.environ["TRADIER_DATA_TOKEN"], env="production", data_only=True)
+    today = dt.date.today()
+    data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
+            "daily": {}, "intraday": {}, "options": {}, "inplay": {}, "inplay_rank": {}}
+    man = {"steps": {}}
+    start = f"{(today - dt.timedelta(days=56)).isoformat()} 09:30"
+    end = f"{today.isoformat()} 16:00"
+    for s in LEV:
+        data["daily"][s] = history(T, s, "2018-01-01")
+        data["intraday"][s] = {}
+        for iv in ("5min", "15min"):
+            by = {}
+            for b in timesales(T, s, start, end, iv):
+                by.setdefault(b[0][:10], []).append(b)
+            data["intraday"][s][iv] = by
+    syms = []
+    try:
+        c = sqlite3.connect("data/agent.db")
+        row = c.execute("select value from kv where key='universe'").fetchone()
+        syms = json.loads(row[0])["symbols"] if row else []
+    except Exception as e:
+        ERRORS.append(f"universe: {e}")
+    quotes = {}
+    for i in range(0, len(syms), 350):
+        throttle()
+        CALLS["n"] += 1
+        try:
+            quotes.update(T.quotes_bulk(syms[i:i + 350], chunk=350))
+        except Exception as e:
+            ERRORS.append(f"quotes: {str(e)[:150]}")
+    keep = []
+    for s, q in quotes.items():
+        try:
+            last, avg = float(q.get("last") or 0), float(q.get("average_volume") or 0)
+        except (TypeError, ValueError):
+            continue
+        if last >= 5 and avg >= 800_000:
+            keep.append(s)
+    man["steps"]["universe"] = {"listed": len(syms), "quoted": len(quotes), "liquid": len(keep)}
+    # Per stock and day: first 5-minute bar, the day's range and volume. Full bars kept aside.
+    feats: dict[str, dict[str, list]] = {}
+    full: dict[str, dict[str, list]] = {}
+    for s in keep:
+        by = {}
+        for b in timesales(T, s, start, end, "5min"):
+            by.setdefault(b[0][:10], []).append(b)
+        if not by:
+            continue
+        full[s] = by
+        f = {}
+        for d, bars in by.items():
+            if not bars or bars[0][0][11:16] != "09:30":
+                continue
+            f[d] = [bars[0][1], bars[0][4], bars[0][5], max(b[2] for b in bars) - min(b[3] for b in bars),
+                    sum(b[5] for b in bars), bars[-1][4]]
+        feats[s] = f
+    days = sorted({d for f in feats.values() for d in f})
+    for i, d in enumerate(days):
+        if i < 14:
+            continue
+        prior = days[i - 14:i]
+        rows = []
+        for s, f in feats.items():
+            if d not in f or any(p not in f for p in prior):
+                continue
+            v0 = sum(f[p][2] for p in prior) / 14
+            atr = sum(f[p][3] for p in prior) / 14
+            dv = sum(f[p][4] for p in prior) / 14
+            o = f[d][0]
+            if v0 <= 0 or o < 5 or dv < 1_000_000 or atr < 0.5:
+                continue
+            rows.append((f[d][2] / v0, s, round(atr, 4)))
+        rows.sort(reverse=True)
+        data["inplay_rank"][d] = [[s, round(rv, 2), atr] for rv, s, atr in rows[:40]]
+        for rv, s, atr in rows[:40]:
+            data["inplay"][f"{s}|{d}"] = full[s][d]
+    man["steps"]["inplay"] = {"days": len(data["inplay_rank"]), "symbol_days": len(data["inplay"]),
+                              "stocks_with_bars": len(full)}
+    finish(data, man, t0)
+
+
 def finish(data, man, t0):
     man["calls"] = CALLS
     man["errors"] = ERRORS
@@ -329,4 +417,4 @@ def main():
 
 if __name__ == "__main__":
     mode = os.environ.get("MODE")
-    main_etf() if mode == "etf" else main_stocks() if mode == "stocks" else main()
+    {"etf": main_etf, "stocks": main_stocks, "inplay": main_inplay}.get(mode, main)()
