@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T10:00-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T10:01-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 58,
+    "message_id": 59,
     "chat_type": "private",
-    "at": "2026-12-23T08:30:48-05:00"
+    "at": "2026-12-23T10:01:39-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -22,7 +22,7 @@
   "book_equity": 525.83,
   "open_pnl": 4.0,
   "equity": 529.83,
-  "at_risk": 77.0,
+  "at_risk": 227.0,
   "positions": [
     {
       "id": 10,
@@ -80,7 +80,7 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 266.33,
+        "underlying": 266.34,
         "value_now": 0.19,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
@@ -190,6 +190,163 @@
           }
         ]
       }
+    },
+    {
+      "id": 12,
+      "ticker": "QQQ",
+      "label": "QQQ 673/674 bull call",
+      "structure": "bull_call",
+      "status": "pending",
+      "sleeve": "zerodte",
+      "kind": "debit",
+      "mode": "paper",
+      "expiration": "2026-12-23",
+      "dte": 0,
+      "credit": 0.5,
+      "qty": 3,
+      "shares": null,
+      "max_loss": 150.0,
+      "stop": -75.0,
+      "target": 142.5,
+      "stop_price": null,
+      "target_price": null,
+      "pnl": null,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": null,
+      "banked": 0,
+      "next_tp": null,
+      "next_tp_pct": null,
+      "detail": {
+        "opened_at": "2026-12-23T15:01:39+00:00",
+        "closed_at": null,
+        "planned": 0.5,
+        "fill": 0.5,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": null,
+        "legs": [
+          {
+            "occ": "QQQ261223C00673000",
+            "type": "call",
+            "strike": 673.0,
+            "side": "long"
+          },
+          {
+            "occ": "QQQ261223C00674000",
+            "type": "call",
+            "strike": 674.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 150.0,
+        "stop_at": -75.0,
+        "target_at": 142.5,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "QQQ 673.26 broke its opening range high 673.02 with the 5-minute, 15-minute and daily trends all up. Buy the 673 call, sell the 674, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 673.02, above VWAP 670.42; 15-min trend up; daily trend up",
+        "liquidity": "673C OI 4702 vol 66395 1.96/1.98; 674C OI 2278 vol 37841 1.48/1.49",
+        "pop": 0.26,
+        "signal": [
+          {
+            "check": "5-minute price past the opening range",
+            "ok": true,
+            "saw": "673.26 vs range 666.39 to 673.02 (9:30 to 10:00)"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 670.42"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 672.70 vs 20 EMA 668.78"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 669.19 vs 20-day average 652.73"
+          },
+          {
+            "check": "Entry window 10:00 AM to 11:30 AM",
+            "ok": true,
+            "saw": "10:01 AM"
+          },
+          {
+            "check": "Debit at most 60% of the $1 width",
+            "ok": true,
+            "saw": "$0.48 mid, $0.50 at the ask"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "673C OI 4702 vol 66395 1.96/1.98; 674C OI 2278 vol 37841 1.48/1.49"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 spy/qqq orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$144 vs $168 cap (32%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "QQQ 673.26 broke its opening range high 673.02 with the 5-minute, 15-minute and daily trends all up. Buy the 673 call, sell the 674, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 673.02, above VWAP 670.42; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "673C OI 4702 vol 66395 1.96/1.98; 674C OI 2278 vol 37841 1.48/1.49"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$221 at risk after this trade vs $342 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T15:01:39+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T15:01:39+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-23T15:01:39+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: QQQ 673/674 bull call at $0.50 debit"
+          }
+        ]
+      }
     }
   ],
   "sleeves": {
@@ -294,7 +451,7 @@
       "risk_pct": 0.32,
       "cap": 168.27,
       "max_positions": 2,
-      "at_risk": 0,
+      "at_risk": 150.0,
       "active": true,
       "open_pnl": 0,
       "stats": {
@@ -2604,30 +2761,30 @@
   "zerodte": {
     "notes": {
       "SPY": "Inside the 726.94 to 731.57 opening range or on the wrong side of VWAP",
-      "QQQ": "Inside the 666.39 to 673.02 opening range or on the wrong side of VWAP"
+      "QQQ": "Ticket built"
     },
     "detail": {
       "SPY": {
-        "price": 730.93,
+        "price": 731.185,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.8244,
+        "vwap": 729.8392,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
         "m15_close": 731.16,
         "m15_ema": 728.234108503227,
-        "at": "10:00 AM"
+        "at": "10:01 AM"
       },
       "QQQ": {
-        "price": 672.58,
+        "price": 673.265,
         "or_high": 673.02,
         "or_low": 666.39,
-        "vwap": 670.3821,
+        "vwap": 670.4198,
         "daily_close": 669.19,
         "daily_avg": 652.725,
         "m15_close": 672.7,
         "m15_ema": 668.7751653603127,
-        "at": "10:00 AM"
+        "at": "10:01 AM"
       }
     },
     "date": "2026-12-23"
@@ -2901,6 +3058,10 @@
       [
         "10:00",
         529.83
+      ],
+      [
+        "10:01",
+        529.83
       ]
     ]
   },
@@ -3158,6 +3319,10 @@
         ],
         [
           "10:00",
+          4.0
+        ],
+        [
+          "10:01",
           4.0
         ]
       ]
@@ -4444,6 +4609,16 @@
   ],
   "events": [
     {
+      "at": "2026-12-23T15:01:39+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
+    },
+    {
+      "at": "2026-12-23T15:01:39+00:00",
+      "agent": "Main agent",
+      "text": "Paper order placed: QQQ 673/674 bull call at $0.50 debit"
+    },
+    {
       "at": "2026-12-23T14:45:29+00:00",
       "agent": "Scanner",
       "text": "Live scanning: full scan every 5 minutes, positions every minute"
@@ -4557,16 +4732,6 @@
       "at": "2026-12-18T15:20:35+00:00",
       "agent": "Main agent",
       "text": "Paper order placed: SPY 720/721 bull call at $0.45 debit"
-    },
-    {
-      "at": "2026-12-18T14:45:51+00:00",
-      "agent": "Scanner",
-      "text": "Live scanning: full scan every 5 minutes, positions every minute"
-    },
-    {
-      "at": "2026-12-18T13:30:31+00:00",
-      "agent": "Telegram",
-      "text": "Pre-market brief sent"
     }
   ]
 }
