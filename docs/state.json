@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-23T11:50-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T11:55-05:00",
+  "slot": "lunch",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 447.83,
-  "open_pnl": 9.0,
-  "equity": 456.83,
+  "open_pnl": 8.0,
+  "equity": 455.83,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,8 +43,8 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 9.0,
-      "distance_pct": 3.6,
+      "pnl": 8.0,
+      "distance_pct": 3.7,
       "tp_stage": 1,
       "orig_qty": 1,
       "banked": 0,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 265.32,
-        "value_now": 0.14,
+        "underlying": 265.21,
+        "value_now": 0.15,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -200,7 +200,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 9.0,
+      "open_pnl": 8.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2662,15 +2662,15 @@
     },
     "detail": {
       "SPY": {
-        "price": 729.7,
+        "price": 729.6,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.6171,
+        "vwap": 729.617,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
         "m15_close": 729.87,
         "m15_ema": 728.8519511637292,
-        "at": "11:50 AM"
+        "at": "11:54 AM"
       }
     },
     "date": "2026-12-23"
@@ -3382,6 +3382,26 @@
       [
         "11:50",
         456.83
+      ],
+      [
+        "11:51",
+        455.83
+      ],
+      [
+        "11:52",
+        455.83
+      ],
+      [
+        "11:53",
+        456.33
+      ],
+      [
+        "11:54",
+        456.33
+      ],
+      [
+        "11:55",
+        455.83
       ]
     ]
   },
@@ -4076,6 +4096,26 @@
         [
           "11:50",
           9.0
+        ],
+        [
+          "11:51",
+          8.0
+        ],
+        [
+          "11:52",
+          8.0
+        ],
+        [
+          "11:53",
+          8.5
+        ],
+        [
+          "11:54",
+          8.5
+        ],
+        [
+          "11:55",
+          8.0
         ]
       ]
     }
@@ -5522,12 +5562,17 @@
     },
     {
       "date": "2026-12-23",
-      "equity": 456.83,
+      "equity": 455.83,
       "realized": -52.17,
-      "open_pnl": 9.0
+      "open_pnl": 8.0
     }
   ],
   "events": [
+    {
+      "at": "2026-12-23T16:55:22+00:00",
+      "agent": "Risk and journal",
+      "text": "Lunch check: no stops or targets hit"
+    },
     {
       "at": "2026-12-23T15:20:25+00:00",
       "agent": "Risk and journal",
@@ -5647,11 +5692,6 @@
       "at": "2026-12-18T20:59:21+00:00",
       "agent": "Main agent",
       "text": "Paper order for SPY 720/721 bull call expired unfilled, slot freed"
-    },
-    {
-      "at": "2026-12-18T16:55:48+00:00",
-      "agent": "Risk and journal",
-      "text": "Lunch check: no stops or targets hit"
     }
   ]
 }
