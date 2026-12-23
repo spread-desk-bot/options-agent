@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-23T10:20-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T10:21-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 447.83,
-  "open_pnl": -67.0,
-  "equity": 380.83,
+  "open_pnl": 8.5,
+  "equity": 456.33,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 8.0,
+      "pnl": 8.5,
       "distance_pct": 3.8,
       "tp_stage": 1,
       "orig_qty": 1,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 264.82,
-        "value_now": 0.15,
+        "underlying": 264.84,
+        "value_now": 0.145,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -200,7 +200,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 8.0,
+      "open_pnl": 8.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2590,15 +2590,15 @@
     },
     "detail": {
       "SPY": {
-        "price": 728.42,
+        "price": 728.51,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.8755,
+        "vwap": 729.8479,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
         "m15_close": 730.29,
         "m15_ema": 728.4299076933959,
-        "at": "10:20 AM"
+        "at": "10:21 AM"
       }
     },
     "date": "2026-12-23"
@@ -2952,6 +2952,10 @@
       [
         "10:20",
         380.83
+      ],
+      [
+        "10:21",
+        456.33
       ]
     ]
   },
@@ -3290,6 +3294,10 @@
         [
           "10:20",
           8.0
+        ],
+        [
+          "10:21",
+          8.5
         ]
       ]
     }
