@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-23T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 57,
+    "message_id": 58,
     "chat_type": "private",
-    "at": "2026-12-22T16:15:29-05:00"
+    "at": "2026-12-23T08:30:48-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 525.83,
-  "open_pnl": 3.0,
-  "equity": 528.83,
+  "open_pnl": 2.5,
+  "equity": 528.33,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 3.0,
+      "pnl": 2.5,
       "distance_pct": 3.5,
       "tp_stage": 1,
       "orig_qty": 1,
@@ -81,7 +81,7 @@
         "orig_qty": 1,
         "banked": 0.0,
         "underlying": 265.58,
-        "value_now": 0.2,
+        "value_now": 0.205,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -200,7 +200,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 3.0,
+      "open_pnl": 2.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2658,6 +2658,10 @@
       [
         "08:15",
         528.83
+      ],
+      [
+        "08:30",
+        528.33
       ]
     ]
   },
@@ -2688,6 +2692,10 @@
         [
           "08:15",
           3.0
+        ],
+        [
+          "08:30",
+          2.5
         ]
       ]
     }
@@ -3966,12 +3974,17 @@
     },
     {
       "date": "2026-12-23",
-      "equity": 528.83,
+      "equity": 528.33,
       "realized": 25.83,
-      "open_pnl": 3.0
+      "open_pnl": 2.5
     }
   ],
   "events": [
+    {
+      "at": "2026-12-23T13:30:49+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
     {
       "at": "2026-12-22T21:15:30+00:00",
       "agent": "Telegram",
@@ -4091,11 +4104,6 @@
       "at": "2026-12-17T21:15:28+00:00",
       "agent": "Telegram",
       "text": "After-close review sent"
-    },
-    {
-      "at": "2026-12-17T21:15:27+00:00",
-      "agent": "Main agent",
-      "text": "No ticket passed every check today"
     }
   ]
 }
