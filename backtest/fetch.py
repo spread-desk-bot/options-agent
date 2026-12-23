@@ -69,9 +69,9 @@ def history(T, sym, start, end=None, interval="daily"):
     return out
 
 
-def timesales(T, sym, start, end, interval):
+def timesales(T, sym, start, end, interval, session="open"):
     d = get(T, "/markets/timesales", symbol=sym, interval=interval, start=start, end=end,
-            session_filter="open")
+            session_filter=session)
     out = []
     for b in _as_list((d.get("series") or {}).get("data")):
         try:
@@ -254,6 +254,31 @@ def main_inplay():
     finish(data, man, t0)
 
 
+def main_ext():
+    """SPY and QQQ 5-minute bars including pre-market and after-hours, for session highs and lows."""
+    t0 = time.time()
+    T = Tradier(os.environ["TRADIER_DATA_TOKEN"], env="production", data_only=True)
+    today = dt.date.today()
+    data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
+            "daily": {}, "intraday": {}, "options": {}, "ext": {}}
+    man = {"steps": {}}
+    for s in ("SPY", "QQQ"):
+        data["daily"][s] = history(T, s, "2025-01-01")
+        data["intraday"][s] = {}
+        for iv, sess in (("5min", "open"), ("15min", "open")):
+            by = {}
+            for b in timesales(T, s, f"{(today - dt.timedelta(days=56)).isoformat()} 09:30", f"{today} 16:00", iv, sess):
+                by.setdefault(b[0][:10], []).append(b)
+            data["intraday"][s][iv] = by
+        by = {}
+        for b in timesales(T, s, f"{(today - dt.timedelta(days=56)).isoformat()} 00:00", f"{today} 20:00", "5min", "all"):
+            by.setdefault(b[0][:10], []).append(b)
+        data["ext"][s] = by
+        man["steps"][s] = {"ext_days": len(by), "first": min(by) if by else None,
+                           "bars_per_day": round(sum(len(v) for v in by.values()) / max(1, len(by)))}
+    finish(data, man, t0)
+
+
 def finish(data, man, t0):
     man["calls"] = CALLS
     man["errors"] = ERRORS
@@ -417,4 +442,4 @@ def main():
 
 if __name__ == "__main__":
     mode = os.environ.get("MODE")
-    {"etf": main_etf, "stocks": main_stocks, "inplay": main_inplay}.get(mode, main)()
+    {"etf": main_etf, "stocks": main_stocks, "inplay": main_inplay, "ext": main_ext}.get(mode, main)()

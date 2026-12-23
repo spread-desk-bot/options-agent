@@ -1,0 +1,43 @@
+name: Backtest data (extended hours)
+
+# Pulls price history from Tradier for the backtests. Runs when backtest/request_ext.json changes.
+# Read-only market data; the bundle is encrypted before it's pushed to the bt-data branch.
+on:
+  push:
+    branches: [main]
+    paths: ["backtest/request_ext.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest-ext
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt cryptography
+      - name: Download history
+        env:
+          TRADIER_DATA_TOKEN: ${{ secrets.TRADIER_DATA_TOKEN }}
+          MODE: ext
+          RATE_PER_MIN: "40"
+        run: python backtest/fetch.py
+      - name: Push the encrypted bundle
+        run: |
+          cd bt-out
+          git init -q -b bt-data-ext
+          git config user.name "options-agent bot"
+          git config user.email "options-agent-bot@users.noreply.github.com"
+          git add . && git commit -qm "Backtest data bundle"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" bt-data-ext
