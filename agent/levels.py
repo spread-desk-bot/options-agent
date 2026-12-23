@@ -39,6 +39,11 @@ def levels(structure: str, entry: float, qty: int = 1, width: float = 0.0,
                 "stop_at": round(-ZERO_DTE["stop_pct_of_debit"] * max_loss, 2),
                 "target_at": round(ZERO_DTE["cap_pct_of_max_profit"] * max_profit, 2),
                 "exit_dte": ZERO_DTE["exit_dte"], "entry_net": -entry}
+    if sleeve == "orblong" and structure in ("long_call", "long_put"):
+        # Same-day call/put on the ORB signal: stop at half the premium, no real cap, out by 3:30 PM.
+        max_loss = round(entry * 100 * qty, 2)
+        return {"max_loss": max_loss, "max_profit": None, "stop_at": round(-0.5 * max_loss, 2),
+                "target_at": round(20 * max_loss, 2), "exit_dte": -1, "entry_net": -entry}
     if sleeve == "swing" and structure in DEBIT_STRUCTS:
         max_loss = round(entry * 100 * qty, 2)
         max_profit = round((width - entry) * 100 * qty, 2)

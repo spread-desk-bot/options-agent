@@ -178,3 +178,9 @@ def test_lev3x_buys_the_3x_etf_on_the_signal():
     assert t["ticker"] == "SPXU" and t["shares"] == 4
     t, why = strats.build_lev3x(spread, {"bid": 99.0, "ask": 100.0}, 456.0, 300.0, now.date())
     assert t is None and "too wide" in why
+
+
+def test_orb_long_levels_survive_the_fill_reprice():
+    # paper fills recompute levels from the sleeve; the same-day call must keep its 3:30 exit
+    lv = levels("long_call", 0.51, qty=1, sleeve="orblong")
+    assert lv["exit_dte"] == -1 and lv["stop_at"] == -25.5 and lv["target_at"] == 1020.0
