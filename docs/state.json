@@ -1,28 +1,28 @@
 {
-  "updated": "2026-12-23T15:11-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T15:15-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 64,
+    "message_id": 65,
     "chat_type": "private",
-    "at": "2026-12-23T13:42:23-05:00"
+    "at": "2026-12-23T15:15:28-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 95.17,
+    "cap": 122.17,
     "max_positions": 7,
     "total_risk_pct": 0.65,
     "start_date": "2026-12-11"
   },
-  "book_equity": 475.83,
-  "open_pnl": 138.23,
-  "equity": 614.06,
-  "at_risk": 165.91,
+  "book_equity": 610.83,
+  "open_pnl": 142.8,
+  "equity": 753.63,
+  "at_risk": 81.91,
   "positions": [
     {
       "id": 10,
@@ -80,7 +80,7 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 266.225,
+        "underlying": 266.29,
         "value_now": 0.175,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
@@ -192,203 +192,6 @@
       }
     },
     {
-      "id": 13,
-      "ticker": "SPY",
-      "label": "SPY 732/733 bull call",
-      "structure": "bull_call",
-      "status": "open",
-      "sleeve": "zerodte",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-23",
-      "dte": 0,
-      "credit": 0.28,
-      "qty": 3,
-      "shares": null,
-      "max_loss": 84.0,
-      "stop": 0.0,
-      "target": 205.2,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": 132.0,
-      "distance_pct": null,
-      "tp_stage": 1,
-      "orig_qty": 4,
-      "banked": 29.0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-23T17:45:24+00:00",
-        "closed_at": null,
-        "planned": 0.3,
-        "fill": 0.28,
-        "fill_model": "live",
-        "slippage": -0.02,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "SPY261223C00732000",
-            "type": "call",
-            "strike": 732.0,
-            "side": "long"
-          },
-          {
-            "occ": "SPY261223C00733000",
-            "type": "call",
-            "strike": 733.0,
-            "side": "short"
-          }
-        ],
-        "max_profit": 216.0,
-        "stop_at": 0.0,
-        "target_at": 205.2,
-        "exit_dte": -1,
-        "hold_until": null,
-        "width": 1.0,
-        "orig_qty": 4,
-        "banked": 29.0,
-        "underlying": 733.07,
-        "value_now": 0.72,
-        "why": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
-        "liquidity": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27",
-        "pop": 0.11,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 729.77"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 731.68 vs 20 EMA 729.46"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 728.70 vs 20-day average 720.49"
-          },
-          {
-            "check": "Entry window 10:00 AM to 3:00 PM",
-            "ok": true,
-            "saw": "12:45 PM"
-          },
-          {
-            "check": "Debit at most 60% of the $1 width",
-            "ok": true,
-            "saw": "$0.29 mid, $0.30 at the ask"
-          },
-          {
-            "check": "Both legs liquid",
-            "ok": true,
-            "saw": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 2 spy/qqq orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$116 vs $143 cap (32%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$193 at risk after this trade vs $291 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-23T17:45:24+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-23T18:42:23+00:00",
-            "agent": "Risk and journal",
-            "text": "TP1 on SPY 732/733 bull call: up 107%. Sold 1 of 4, stop moved to breakeven on the rest."
-          },
-          {
-            "at": "2026-12-23T18:42:23+00:00",
-            "agent": "Risk and journal",
-            "text": "TP1: sold 1 of SPY 732/733 bull call at $0.57, +29.00"
-          },
-          {
-            "at": "2026-12-23T17:46:19+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper close (dte): SPY 732 call sold at the bid $0.50, -1"
-          },
-          {
-            "at": "2026-12-23T17:46:19+00:00",
-            "agent": "Risk and journal",
-            "text": "SPY 732 call is at 0 DTE. Exit or roll per the 14-day rule."
-          },
-          {
-            "at": "2026-12-23T17:46:18+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 732 call at $0.51 at the market"
-          },
-          {
-            "at": "2026-12-23T17:46:18+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 732/733 bull call at $0.28 at the market"
-          },
-          {
-            "at": "2026-12-23T17:45:25+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
-          },
-          {
-            "at": "2026-12-23T17:45:25+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 732 call at $0.56 debit"
-          },
-          {
-            "at": "2026-12-23T17:45:25+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-23T17:45:24+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 732/733 bull call at $0.30 debit"
-          }
-        ]
-      }
-    },
-    {
       "id": 15,
       "ticker": "UPRO",
       "label": "UPRO x1 shares",
@@ -407,7 +210,7 @@
       "target": 61.35,
       "stop_price": 117.79,
       "target_price": 184.05,
-      "pnl": 0.73,
+      "pnl": 0.8,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -431,8 +234,8 @@
         "width": null,
         "orig_qty": null,
         "banked": null,
-        "underlying": 123.4301,
-        "value_now": 123.4301,
+        "underlying": 123.495,
+        "value_now": 123.495,
         "why": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
         "liquidity": "UPRO bid/ask 0.03%",
@@ -542,7 +345,7 @@
     "credit": {
       "label": "Bear call spreads",
       "risk_pct": 0.2,
-      "cap": 95.17,
+      "cap": 122.17,
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
@@ -566,7 +369,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 71.37,
+      "cap": 91.62,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -590,7 +393,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 47.58,
+      "cap": 61.08,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -614,7 +417,7 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 23.79,
+      "cap": 30.54,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -638,31 +441,31 @@
     "zerodte": {
       "label": "SPY/QQQ ORB",
       "risk_pct": 0.32,
-      "cap": 152.27,
+      "cap": 195.47,
       "max_positions": 2,
-      "at_risk": 84.0,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 132.0,
+      "open_pnl": 0,
       "stats": {
-        "trades": 5,
-        "win_rate": 60.0,
-        "avg_win": 25.67,
+        "trades": 6,
+        "win_rate": 66.7,
+        "avg_win": 60.25,
         "avg_loss": -49.5,
-        "expectancy": -4.4,
-        "breakeven_win_rate": 65.9,
-        "profit_factor": 0.78,
-        "total": -22.0,
+        "expectancy": 23.67,
+        "breakeven_win_rate": 45.1,
+        "profit_factor": 2.43,
+        "total": 142.0,
         "slippage_avg": -3.67,
         "slippage_total": -22.0,
         "fills": 6,
         "excluded": 0
       },
-      "realized": -22.0
+      "realized": 142.0
     },
     "orblong": {
       "label": "SPY ORB calls/puts",
       "risk_pct": 0.3,
-      "cap": 142.75,
+      "cap": 183.25,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -686,11 +489,11 @@
     "lev3x": {
       "label": "3x ETF ORB",
       "risk_pct": 0.05,
-      "cap": 23.79,
+      "cap": 30.54,
       "max_positions": 2,
       "at_risk": 4.91,
       "active": true,
-      "open_pnl": 0.73,
+      "open_pnl": 0.8,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -710,7 +513,7 @@
     "swing": {
       "label": "Swing call spreads",
       "risk_pct": 0.32,
-      "cap": 152.27,
+      "cap": 195.47,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -4540,6 +4343,22 @@
       [
         "15:11",
         614.06
+      ],
+      [
+        "15:12",
+        615.62
+      ],
+      [
+        "15:13",
+        616.57
+      ],
+      [
+        "15:14",
+        616.59
+      ],
+      [
+        "15:15",
+        753.63
       ]
     ]
   },
@@ -6034,588 +5853,22 @@
         [
           "15:11",
           5.5
-        ]
-      ],
-      "13": [
-        [
-          "12:46",
-          -4.0
-        ],
-        [
-          "12:47",
-          4.0
-        ],
-        [
-          "12:48",
-          0.0
-        ],
-        [
-          "12:49",
-          32.0
-        ],
-        [
-          "12:50",
-          4.0
-        ],
-        [
-          "12:51",
-          4.0
-        ],
-        [
-          "12:52",
-          0.0
-        ],
-        [
-          "12:53",
-          0.0
-        ],
-        [
-          "12:54",
-          -20.0
-        ],
-        [
-          "12:55",
-          -24.0
-        ],
-        [
-          "12:56",
-          -28.0
-        ],
-        [
-          "12:57",
-          -28.0
-        ],
-        [
-          "12:58",
-          -28.0
-        ],
-        [
-          "12:59",
-          -28.0
-        ],
-        [
-          "13:01",
-          -16.0
-        ],
-        [
-          "13:02",
-          -20.0
-        ],
-        [
-          "13:03",
-          -24.0
-        ],
-        [
-          "13:04",
-          -8.0
-        ],
-        [
-          "13:05",
-          -16.0
-        ],
-        [
-          "13:06",
-          -20.0
-        ],
-        [
-          "13:07",
-          -16.0
-        ],
-        [
-          "13:08",
-          -4.0
-        ],
-        [
-          "13:09",
-          0.0
-        ],
-        [
-          "13:10",
-          -8.0
-        ],
-        [
-          "13:11",
-          0.0
-        ],
-        [
-          "13:12",
-          -8.0
-        ],
-        [
-          "13:13",
-          4.0
-        ],
-        [
-          "13:14",
-          16.0
-        ],
-        [
-          "13:15",
-          20.0
-        ],
-        [
-          "13:16",
-          32.0
-        ],
-        [
-          "13:17",
-          20.0
-        ],
-        [
-          "13:18",
-          12.0
-        ],
-        [
-          "13:19",
-          -4.0
-        ],
-        [
-          "13:20",
-          8.0
-        ],
-        [
-          "13:21",
-          16.0
-        ],
-        [
-          "13:22",
-          32.0
-        ],
-        [
-          "13:23",
-          40.0
-        ],
-        [
-          "13:24",
-          36.0
-        ],
-        [
-          "13:25",
-          32.0
-        ],
-        [
-          "13:26",
-          24.0
-        ],
-        [
-          "13:27",
-          32.0
-        ],
-        [
-          "13:28",
-          40.0
-        ],
-        [
-          "13:29",
-          72.0
-        ],
-        [
-          "13:30",
-          68.0
-        ],
-        [
-          "13:31",
-          76.0
-        ],
-        [
-          "13:32",
-          76.0
-        ],
-        [
-          "13:33",
-          72.0
-        ],
-        [
-          "13:34",
-          80.0
-        ],
-        [
-          "13:35",
-          88.0
-        ],
-        [
-          "13:36",
-          84.0
-        ],
-        [
-          "13:37",
-          94.0
-        ],
-        [
-          "13:38",
-          80.0
-        ],
-        [
-          "13:39",
-          88.0
-        ],
-        [
-          "13:40",
-          100.0
-        ],
-        [
-          "13:41",
-          98.0
-        ],
-        [
-          "13:42",
-          90.0
-        ],
-        [
-          "13:43",
-          97.5
-        ],
-        [
-          "13:44",
-          94.5
-        ],
-        [
-          "13:45",
-          96.0
-        ],
-        [
-          "13:46",
-          87.0
-        ],
-        [
-          "13:47",
-          96.0
-        ],
-        [
-          "13:48",
-          99.0
-        ],
-        [
-          "13:49",
-          105.0
-        ],
-        [
-          "13:50",
-          99.0
-        ],
-        [
-          "13:51",
-          99.0
-        ],
-        [
-          "13:52",
-          99.0
-        ],
-        [
-          "13:53",
-          90.0
-        ],
-        [
-          "13:54",
-          87.0
-        ],
-        [
-          "13:55",
-          94.5
-        ],
-        [
-          "13:56",
-          99.0
-        ],
-        [
-          "13:57",
-          99.0
-        ],
-        [
-          "13:58",
-          108.0
-        ],
-        [
-          "13:59",
-          111.0
-        ],
-        [
-          "14:00",
-          103.5
-        ],
-        [
-          "14:01",
-          108.0
-        ],
-        [
-          "14:02",
-          99.0
-        ],
-        [
-          "14:03",
-          99.0
-        ],
-        [
-          "14:04",
-          106.5
-        ],
-        [
-          "14:05",
-          100.5
-        ],
-        [
-          "14:06",
-          87.0
-        ],
-        [
-          "14:07",
-          91.5
-        ],
-        [
-          "14:08",
-          93.0
-        ],
-        [
-          "14:09",
-          91.5
-        ],
-        [
-          "14:10",
-          93.0
-        ],
-        [
-          "14:11",
-          99.0
-        ],
-        [
-          "14:12",
-          102.0
-        ],
-        [
-          "14:13",
-          90.0
-        ],
-        [
-          "14:14",
-          87.0
-        ],
-        [
-          "14:15",
-          69.0
-        ],
-        [
-          "14:16",
-          61.5
-        ],
-        [
-          "14:17",
-          54.0
-        ],
-        [
-          "14:18",
-          60.0
-        ],
-        [
-          "14:19",
-          66.0
-        ],
-        [
-          "14:20",
-          69.0
-        ],
-        [
-          "14:21",
-          60.0
-        ],
-        [
-          "14:22",
-          60.0
-        ],
-        [
-          "14:23",
-          60.0
-        ],
-        [
-          "14:24",
-          57.0
-        ],
-        [
-          "14:25",
-          69.0
-        ],
-        [
-          "14:26",
-          63.0
-        ],
-        [
-          "14:27",
-          69.0
-        ],
-        [
-          "14:28",
-          63.0
-        ],
-        [
-          "14:29",
-          73.5
-        ],
-        [
-          "14:30",
-          87.0
-        ],
-        [
-          "14:31",
-          78.0
-        ],
-        [
-          "14:32",
-          88.5
-        ],
-        [
-          "14:33",
-          82.5
-        ],
-        [
-          "14:34",
-          93.0
-        ],
-        [
-          "14:35",
-          106.5
-        ],
-        [
-          "14:36",
-          93.0
-        ],
-        [
-          "14:37",
-          93.0
-        ],
-        [
-          "14:38",
-          99.0
-        ],
-        [
-          "14:39",
-          99.0
-        ],
-        [
-          "14:40",
-          105.0
-        ],
-        [
-          "14:41",
-          112.5
-        ],
-        [
-          "14:42",
-          111.0
-        ],
-        [
-          "14:43",
-          111.0
-        ],
-        [
-          "14:44",
-          99.0
-        ],
-        [
-          "14:45",
-          84.0
-        ],
-        [
-          "14:46",
-          100.5
-        ],
-        [
-          "14:47",
-          93.0
-        ],
-        [
-          "14:48",
-          93.0
-        ],
-        [
-          "14:49",
-          72.0
-        ],
-        [
-          "14:50",
-          91.5
-        ],
-        [
-          "14:51",
-          84.0
-        ],
-        [
-          "14:52",
-          90.0
-        ],
-        [
-          "14:53",
-          96.0
-        ],
-        [
-          "14:54",
-          94.5
-        ],
-        [
-          "14:55",
-          111.0
-        ],
-        [
-          "14:56",
-          94.5
-        ],
-        [
-          "14:57",
-          96.0
-        ],
-        [
-          "14:58",
-          99.0
-        ],
-        [
-          "14:59",
-          102.0
-        ],
-        [
-          "15:00",
-          108.0
-        ],
-        [
-          "15:01",
-          103.5
-        ],
-        [
-          "15:02",
-          105.0
-        ],
-        [
-          "15:03",
-          106.5
-        ],
-        [
-          "15:04",
-          111.0
-        ],
-        [
-          "15:05",
-          114.0
-        ],
-        [
-          "15:06",
-          108.0
-        ],
-        [
-          "15:07",
-          114.0
         ],
         [
-          "15:08",
-          111.0
+          "15:12",
+          5.5
         ],
         [
-          "15:09",
-          105.0
+          "15:13",
+          5.0
         ],
         [
-          "15:10",
-          120.0
+          "15:14",
+          5.0
         ],
         [
-          "15:11",
-          132.0
+          "15:15",
+          5.5
         ]
       ],
       "15": [
@@ -7198,25 +6451,244 @@
         [
           "15:11",
           0.73
+        ],
+        [
+          "15:12",
+          0.79
+        ],
+        [
+          "15:13",
+          0.74
+        ],
+        [
+          "15:14",
+          0.76
+        ],
+        [
+          "15:15",
+          0.8
         ]
       ]
     }
   },
   "stats": {
-    "trades": 9,
-    "win_rate": 44.4,
-    "avg_win": 22.4,
+    "trades": 10,
+    "win_rate": 50.0,
+    "avg_win": 50.72,
     "avg_loss": -22.91,
-    "expectancy": -2.77,
-    "breakeven_win_rate": 50.6,
-    "profit_factor": 0.78,
-    "total": -24.96,
+    "expectancy": 13.9,
+    "breakeven_win_rate": 31.1,
+    "profit_factor": 2.21,
+    "total": 139.04,
     "slippage_avg": -2.29,
     "slippage_total": -27.53,
     "fills": 12,
     "excluded": 2
   },
   "closed": [
+    {
+      "id": 13,
+      "ticker": "SPY",
+      "label": "SPY 732/733 bull call",
+      "closed_at": "2026-12-23T20:15:28+00:00",
+      "realized": 164.0,
+      "exit_reason": "manual",
+      "credit": 0.28,
+      "debit": 0.73,
+      "mode": "paper",
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 3,
+      "shares": null,
+      "max_loss": 84.0,
+      "expiration": "2026-12-23",
+      "stop_price": null,
+      "target_price": null,
+      "stop": 0.0,
+      "target": 205.2,
+      "tp_stage": 1,
+      "detail": {
+        "opened_at": "2026-12-23T17:45:24+00:00",
+        "closed_at": "2026-12-23T20:15:28+00:00",
+        "planned": 0.3,
+        "fill": 0.28,
+        "fill_model": "live",
+        "slippage": -0.02,
+        "close_price": 0.73,
+        "legs": [
+          {
+            "occ": "SPY261223C00732000",
+            "type": "call",
+            "strike": 732.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261223C00733000",
+            "type": "call",
+            "strike": 733.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 216.0,
+        "stop_at": 0.0,
+        "target_at": 205.2,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": 4,
+        "banked": 29.0,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
+        "liquidity": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27",
+        "pop": 0.11,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 729.77"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 731.68 vs 20 EMA 729.46"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 728.70 vs 20-day average 720.49"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "12:45 PM"
+          },
+          {
+            "check": "Debit at most 60% of the $1 width",
+            "ok": true,
+            "saw": "$0.29 mid, $0.30 at the ask"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 spy/qqq orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$116 vs $143 cap (32%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$193 at risk after this trade vs $291 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T17:45:24+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T20:15:28+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): SPY 732/733 bull call sold at the bid $0.73, +164"
+          },
+          {
+            "at": "2026-12-23T20:15:27+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 732/733 bull call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-23T18:42:23+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1 on SPY 732/733 bull call: up 107%. Sold 1 of 4, stop moved to breakeven on the rest."
+          },
+          {
+            "at": "2026-12-23T18:42:23+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1: sold 1 of SPY 732/733 bull call at $0.57, +29.00"
+          },
+          {
+            "at": "2026-12-23T17:46:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (dte): SPY 732 call sold at the bid $0.50, -1"
+          },
+          {
+            "at": "2026-12-23T17:46:19+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 732 call is at 0 DTE. Exit or roll per the 14-day rule."
+          },
+          {
+            "at": "2026-12-23T17:46:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 732 call at $0.51 at the market"
+          },
+          {
+            "at": "2026-12-23T17:46:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 732/733 bull call at $0.28 at the market"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732 call at $0.56 debit"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-23T17:45:24+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732/733 bull call at $0.30 debit"
+          }
+        ]
+      }
+    },
     {
       "id": 14,
       "ticker": "SPY",
@@ -8828,6 +8300,16 @@
   ],
   "events": [
     {
+      "at": "2026-12-23T20:15:28+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): SPY 732/733 bull call sold at the bid $0.73, +164"
+    },
+    {
+      "at": "2026-12-23T20:15:27+00:00",
+      "agent": "Risk and journal",
+      "text": "SPY 732/733 bull call: closing it now, as asked."
+    },
+    {
       "at": "2026-12-23T18:42:23+00:00",
       "agent": "Risk and journal",
       "text": "TP1 on SPY 732/733 bull call: up 107%. Sold 1 of 4, stop moved to breakeven on the rest."
@@ -8941,16 +8423,6 @@
       "at": "2026-12-22T21:15:29+00:00",
       "agent": "Main agent",
       "text": "No ticket passed every check today"
-    },
-    {
-      "at": "2026-12-22T21:15:29+00:00",
-      "agent": "Scanner",
-      "text": "Scanned 22 option tickers (6 credit-ready, 4 blocked) and swept 4922 stocks for volume spikes (2 found)"
-    },
-    {
-      "at": "2026-12-22T17:04:21+00:00",
-      "agent": "Risk and journal",
-      "text": "TP1 hit on IWM 275/276 bear call: too small to split, stop up to breakeven."
     }
   ]
 }
