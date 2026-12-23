@@ -35,7 +35,7 @@ def gate(ticket: dict, open_positions: list, book_equity: float, liquidity_ok: b
                    "detail": f"${ticket['max_loss']:.0f} vs ${cap:.0f} cap ({cfg['risk_pct'] * 100:.0f}%)"})
 
     clash = [p for p in mine if p.sector == ticket["sector"] and p.direction == ticket["direction"]]
-    if ticket.get("sleeve") in ("zerodte", "orblong"):
+    if ticket.get("sleeve") in ("zerodte", "orblong", "lev3x"):
         clash = []   # SPY and QQQ ORB trades may run together; one per ticker is enforced below
     # The same ticker in a different strategy is fine (an intraday ORB next to a 45-day swing).
     same = [p for p in mine if p.ticker == ticket["ticker"]]
@@ -140,6 +140,11 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
                 alerts.append(("target", f"TARGET HIT on {position.label()}: {price:.2f}. Take the profit."))
         if position.hold_until and today.isoformat() >= position.hold_until:
             alerts.append(("time", f"{position.label()} reached its time limit. Exit per the plan."))
+        elif getattr(position, "sleeve", None) == "lev3x":
+            from zoneinfo import ZoneInfo
+            now = dt.datetime.now(ZoneInfo("America/New_York"))
+            if (now.hour, now.minute) >= (15, 30):
+                alerts.append(("time", f"{position.label()}: 3:30 PM, closing the same-day ETF trade."))
         elif getattr(position, "sleeve", None) == "momentum":
             # No overnight holds: cheap stocks gap against you while you can't get out.
             from zoneinfo import ZoneInfo

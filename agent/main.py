@@ -25,8 +25,8 @@ from .telegram import HELP, Telegram, parse
 from .tradier import Tradier
 
 ET = ZoneInfo("America/New_York")
-SLEEVE_ORDER = ["zerodte", "orblong", "swing", "credit", "debit", "options", "momentum"]
-NO_LADDER = {"zerodte", "orblong", "swing"}   # backtested with fixed exits; the ladder made these worse
+SLEEVE_ORDER = ["zerodte", "orblong", "lev3x", "swing", "credit", "debit", "options", "momentum"]
+NO_LADDER = {"zerodte", "orblong", "lev3x", "swing"}   # backtested with fixed exits; the ladder made these worse
 STATUS_ORDER = {"proposed": 0, "queued": 1, "blocked": 2}
 
 
@@ -334,7 +334,7 @@ class Desk:
         sleeve, st = old.get("sleeve", "credit"), old["structure"]
         if sleeve == "momentum":
             return momentum.revalidate(self.md, old, equity)
-        if sleeve in ("zerodte", "orblong", "swing"):
+        if sleeve in ("zerodte", "orblong", "lev3x", "swing"):
             return None, "Intraday setups are only taken when they trigger"
         c = scanner.scan_ticker(self.md, self.j, old["ticker"])
         if c.status == "blocked":
@@ -598,7 +598,8 @@ class Desk:
                 spread_done = bool(self.j.get(f"zerodte_taken:{day}:{tk}") or self.j.get(f"orb_taken:{day}:{tk}"))
                 long_done = (tk not in strats.ORB_LONG_TICKERS or "orblong" not in ACTIVE_SLEEVES
                              or bool(self.j.get(f"orblong_taken:{day}:{tk}")))
-                if spread_done and long_done:
+                lev_done = "lev3x" not in ACTIVE_SLEEVES or bool(self.j.get(f"lev3x_taken:{day}:{tk}"))
+                if spread_done and long_done and lev_done:
                     notes[tk] = "Already traded today"
                     continue
                 w = strats.zdte_window(tk)
@@ -642,6 +643,13 @@ class Desk:
                     notes[tk] += " · call/put: " + ("ticket built" if lt else lwhy)
                     if lt:
                         out.append(lt)
+                if t0 and not lev_done:
+                    etf = strats.LEV_ETFS[tk][0 if t0["direction"] == "bullish" else 1]
+                    q = (self.md.quotes_bulk([etf]) or {}).get(etf) or {}
+                    et, ewhy = strats.build_lev3x(t0, q, self.j.book_equity(), self._room(), now.date())
+                    notes[tk] += f" · {etf}: " + ("ticket built" if et else ewhy)
+                    if et:
+                        out.append(et)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
         self._zdte = {"date": day, "notes": notes, "detail": detail}
@@ -790,8 +798,8 @@ class Desk:
                 try:
                     out.append(self.paper.enter(t))
                     self.j.set_ticket_status(tid, "placed")
-                    if t.get("sleeve") in ("zerodte", "orblong"):
-                        self.j.set(f"{t['sleeve']}_taken:{today}:{t['ticker']}", now.isoformat())
+                    if t.get("sleeve") in ("zerodte", "orblong", "lev3x"):
+                        self.j.set(f"{t['sleeve']}_taken:{today}:{t.get('signal_ticker', t['ticker'])}", now.isoformat())
                     self.j.event("Main agent", f"Live scan placed a paper order: {label}")
                 except Exception as e:
                     out.append(f"{t['ticker']}: couldn't place the paper order ({e}).")
@@ -801,8 +809,8 @@ class Desk:
                 out.append("NEW SETUP\n" + analyst.ticket_text(t))
                 self.j.event("Main agent", f"Live scan found a new setup: {label}")
             self.j.set(key, now.isoformat())
-            if t.get("sleeve") in ("zerodte", "orblong"):
-                self.j.set(f"{t['sleeve']}_taken:{today}:{t['ticker']}", now.isoformat())
+            if t.get("sleeve") in ("zerodte", "orblong", "lev3x"):
+                self.j.set(f"{t['sleeve']}_taken:{today}:{t.get('signal_ticker', t['ticker'])}", now.isoformat())
             acted += 1
         return acted, out
 
@@ -877,7 +885,7 @@ class Desk:
             parts.append(f"SCANNER\n{len(candidates)} option tickers · {counts['ready']} credit-ready · "
                          f"{counts['blocked']} blocked\nMomentum sweep: {swept.get('quoted', 0)} stocks, "
                          f"{swept.get('spikes', 0)} volume spikes")
-            for sleeve in [x for x in SLEEVE_ORDER if x in ACTIVE_SLEEVES and x not in ("zerodte", "orblong", "swing")]:
+            for sleeve in [x for x in SLEEVE_ORDER if x in ACTIVE_SLEEVES and x not in ("zerodte", "orblong", "lev3x", "swing")]:
                 mine = [x for x in tickets if x[0].get("sleeve") == sleeve]
                 best = [x for x in mine if x[2] == "proposed"][:2]
                 head = SLEEVES[sleeve]["label"].upper()

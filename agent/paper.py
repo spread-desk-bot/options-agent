@@ -490,7 +490,7 @@ class Paper:
                     self.j.update_position(p.id, **fix)
                     self.j.event("Risk and journal", f"Restored {p.label()} ladder stop {fix.get('stop_price', p.stop_price):.2f}")
                 continue
-            if entry and (entry - p.stop_price) / entry < MIN_STOP_PCT - 1e-9:
+            if p.sleeve == "momentum" and entry and (entry - p.stop_price) / entry < MIN_STOP_PCT - 1e-9:
                 stop, target = reanchor(p.limit_price or entry, entry, p.stop_price, p.target_price)
                 lv = levels("stock", entry, shares=p.shares or p.qty, stop_price=stop, target_price=target)
                 self.j.update_position(p.id, stop_price=stop, target_price=target, max_loss=lv["max_loss"],

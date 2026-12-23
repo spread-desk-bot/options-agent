@@ -163,3 +163,18 @@ def test_orb_long_buys_one_option_on_the_same_signal():
     assert t["stop_at"] == -round(t["max_loss"] / 2, 2) and t["exit_dte"] == -1 and t["target_at"] > 10 * t["max_loss"]
     t, why = strats.build_orb_long(spread, 601.0, chain(601.0), 1.0)
     assert t is None
+
+
+def test_lev3x_buys_the_3x_etf_on_the_signal():
+    bars = bars5([(600.5, 599.0, 600.0, 1e6)] * 6 + [(601.2, 600.4, 601.0, 1.5e6)])
+    now = dt.datetime(2026, 12, 16, 10, 10, tzinfo=ET)
+    spread, why = strats.build_zerodte("SPY", 601.0, bars, True, True, chain(601.0), DAY, 49.0, now)
+    t, why = strats.build_lev3x(spread, {"bid": 99.98, "ask": 100.0, "last": 99.99}, 456.0, 300.0, now.date())
+    assert t is not None, why
+    assert t["ticker"] == "UPRO" and t["signal_ticker"] == "SPY" and t["structure"] == "stock"
+    assert t["shares"] == 2 and t["stop_price"] == 97.0 and t["max_loss"] == 6.0
+    bear = dict(spread, direction="bearish")
+    t, _ = strats.build_lev3x(bear, {"bid": 49.99, "ask": 50.0, "last": 50.0}, 456.0, 300.0, now.date())
+    assert t["ticker"] == "SPXU" and t["shares"] == 4
+    t, why = strats.build_lev3x(spread, {"bid": 99.0, "ask": 100.0}, 456.0, 300.0, now.date())
+    assert t is None and "too wide" in why

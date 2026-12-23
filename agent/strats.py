@@ -661,3 +661,53 @@ def build_orb_long(spread: dict, price: float, chain: list, cap: float) -> tuple
                            f"Buy 1 {k:g} {kind} expiring today for about ${o.mid:.2f}. Stop at half the "
                            f"premium, no profit cap, out by 3:30 PM.")}, "ok"
     return None, last
+
+
+# ---------- 3x ETF shares on the SPY/QQQ ORB signal ----------
+LEV_ETFS = {"SPY": ("UPRO", "SPXU"), "QQQ": ("TQQQ", "SQQQ")}   # (up, down)
+LEV_STOP = 0.03            # 3% under the entry on the 3x ETF (about 1% on SPY/QQQ)
+LEV_CAP = 0.50             # sell everything at +50% (in practice the 3:30 exit comes first)
+LEV_POSITION_PCT = 0.50    # position value up to half the account
+
+
+def build_lev3x(spread: dict, quote: dict, equity: float, room: float, today) -> tuple[dict | None, str]:
+    """Same ORB signal as the spread; buys shares of the 3x ETF instead (the inverse one on a
+    downside break, so it's always a plain share purchase). Backtest (Oct to Dec 2026): SPY signal
+    on UPRO/SPXU 18 trades, 67% won, +1.9% a trade; QQQ on TQQQ/SQQQ 13 trades, 77% won, +2.0%.
+    Stop 3% under the entry, out by 3:30 PM."""
+    import datetime as _dt
+    sig = spread["ticker"]
+    bull = spread["direction"] == "bullish"
+    etf = LEV_ETFS[sig][0 if bull else 1]
+    try:
+        ask, bid, last = float(quote.get("ask") or 0), float(quote.get("bid") or 0), float(quote.get("last") or 0)
+    except (TypeError, ValueError):
+        return None, f"No quote for {etf}"
+    if ask <= 0 or bid <= 0:
+        return None, f"No bid/ask for {etf}"
+    if (ask - bid) / ask > 0.002:
+        return None, f"{etf} bid/ask too wide ({100 * (ask - bid) / ask:.2f}%)"
+    value_cap = LEV_POSITION_PCT * equity
+    shares = int(value_cap // ask)
+    if room < shares * ask * LEV_STOP:
+        shares = int(room // (ask * LEV_STOP))
+    if shares < 1:
+        return None, f"One {etf} share at ${ask:.2f} doesn't fit"
+    stop = round(ask * (1 - LEV_STOP), 2)
+    target = round(ask * (1 + LEV_CAP), 2)
+    max_loss = round((ask - stop) * shares, 2)
+    hold_until = (today + _dt.timedelta(days=1)).isoformat()   # the 3:30 PM exit closes it first
+    signal = [dict(s) for s in (spread.get("signal") or []) if "Debit" not in s["check"] and "legs" not in s["check"]]
+    signal += [{"check": f"{etf} bid/ask under 0.2%", "ok": True, "saw": f"{bid:.2f} x {ask:.2f}"},
+               {"check": "Position up to half the account", "ok": True,
+                "saw": f"{shares} shares x ${ask:.2f} = ${shares * ask:.0f}; 3% stop risks ${max_loss:.0f}"}]
+    return {"sleeve": "lev3x", "kind": "stock", "structure": "stock", "ticker": etf, "signal_ticker": sig,
+            "sector": "index", "direction": "bullish", "expiration": hold_until, "hold_until": hold_until, "dte": 0,
+            "price": round(ask, 2), "shares": shares, "qty": shares, "stop_price": stop, "target_price": target,
+            "max_loss": max_loss, "max_profit": round((target - ask) * shares, 2), "stop_at": -max_loss,
+            "target_at": round((target - ask) * shares, 2), "exit_dte": None, "pop": None, "earnings": "none",
+            "liquidity_ok": True, "liquidity": f"{etf} bid/ask {100 * (ask - bid) / ask:.2f}%",
+            "technicals": spread.get("technicals"), "ta_score": None, "signal": signal,
+            "reason": (f"{sig} opening range breakout {'up' if bull else 'down'} ({spread.get('technicals')}). "
+                       f"Buy {shares} {etf} ({'3x ' + sig if bull else '3x inverse ' + sig}) at ${ask:.2f}. "
+                       f"Stop {stop:.2f} (3%), out by 3:30 PM.")}, "ok"
