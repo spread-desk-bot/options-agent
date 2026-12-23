@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T12:41-05:00",
-  "slot": "scan",
+  "updated": "2026-12-23T12:45-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 61,
+    "message_id": 62,
     "chat_type": "private",
-    "at": "2026-12-23T10:20:31-05:00"
+    "at": "2026-12-23T12:45:25-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,9 +20,9 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 447.83,
-  "open_pnl": 7.0,
-  "equity": 454.83,
-  "at_risk": 77.0,
+  "open_pnl": 6.5,
+  "equity": 454.33,
+  "at_risk": 256.68,
   "positions": [
     {
       "id": 10,
@@ -43,8 +43,8 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 7.0,
-      "distance_pct": 3.5,
+      "pnl": 6.5,
+      "distance_pct": 3.4,
       "tp_stage": 1,
       "orig_qty": 1,
       "banked": 0,
@@ -80,8 +80,8 @@
         "width": 1.0,
         "orig_qty": 1,
         "banked": 0.0,
-        "underlying": 265.65,
-        "value_now": 0.16,
+        "underlying": 265.87,
+        "value_now": 0.165,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -190,6 +190,478 @@
           }
         ]
       }
+    },
+    {
+      "id": 13,
+      "ticker": "SPY",
+      "label": "SPY 732/733 bull call",
+      "structure": "bull_call",
+      "status": "pending",
+      "sleeve": "zerodte",
+      "kind": "debit",
+      "mode": "paper",
+      "expiration": "2026-12-23",
+      "dte": 0,
+      "credit": 0.3,
+      "qty": 4,
+      "shares": null,
+      "max_loss": 120.0,
+      "stop": -60.0,
+      "target": 266.0,
+      "stop_price": null,
+      "target_price": null,
+      "pnl": null,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": null,
+      "banked": 0,
+      "next_tp": null,
+      "next_tp_pct": null,
+      "detail": {
+        "opened_at": "2026-12-23T17:45:24+00:00",
+        "closed_at": null,
+        "planned": 0.3,
+        "fill": 0.3,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": null,
+        "legs": [
+          {
+            "occ": "SPY261223C00732000",
+            "type": "call",
+            "strike": 732.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261223C00733000",
+            "type": "call",
+            "strike": 733.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 280.0,
+        "stop_at": -60.0,
+        "target_at": 266.0,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
+        "liquidity": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27",
+        "pop": 0.11,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 729.77"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 731.68 vs 20 EMA 729.46"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 728.70 vs 20-day average 720.49"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "12:45 PM"
+          },
+          {
+            "check": "Debit at most 60% of the $1 width",
+            "ok": true,
+            "saw": "$0.29 mid, $0.30 at the ask"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 spy/qqq orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$116 vs $143 cap (32%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 731.65 broke its opening range high 731.57 with the 5-minute, 15-minute and daily trends all up. Buy the 732 call, sell the 733, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "732C OI 6788 vol 387831 0.55/0.56; 733C OI 6844 vol 310689 0.26/0.27"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$193 at risk after this trade vs $291 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T17:45:24+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732 call at $0.56 debit"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-23T17:45:24+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732/733 bull call at $0.30 debit"
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "ticker": "SPY",
+      "label": "SPY 732 call",
+      "structure": "long_call",
+      "status": "pending",
+      "sleeve": "orblong",
+      "kind": "debit",
+      "mode": "paper",
+      "expiration": "2026-12-23",
+      "dte": 0,
+      "credit": 0.56,
+      "qty": 1,
+      "shares": null,
+      "max_loss": 56.0,
+      "stop": -28.0,
+      "target": 56.0,
+      "stop_price": null,
+      "target_price": null,
+      "pnl": null,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": null,
+      "banked": 0,
+      "next_tp": null,
+      "next_tp_pct": null,
+      "detail": {
+        "opened_at": "2026-12-23T17:45:25+00:00",
+        "closed_at": null,
+        "planned": 0.56,
+        "fill": 0.56,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": null,
+        "legs": [
+          {
+            "occ": "SPY261223C00732000",
+            "type": "call",
+            "strike": 732.0,
+            "side": "long"
+          }
+        ],
+        "max_profit": null,
+        "stop_at": -28.0,
+        "target_at": 56.0,
+        "exit_dte": 14,
+        "hold_until": null,
+        "width": 0.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "Same opening range breakout signal as the spread: 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up. Buy 1 732 call expiring today for about $0.56. Stop at half the premium, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
+        "liquidity": "732C OI 6788 vol 387831 0.55/0.56",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 729.77"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 731.68 vs 20 EMA 729.46"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 728.70 vs 20-day average 720.49"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "12:45 PM"
+          },
+          {
+            "check": "Within 4 strikes of the money and fits the budget",
+            "ok": true,
+            "saw": "732 call at $0.56 (cap $134), delta 0.12"
+          },
+          {
+            "check": "Liquid",
+            "ok": true,
+            "saw": "732C OI 6788 vol 387831 0.55/0.56"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 spy orb calls/puts slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$56 vs $134 cap (30%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Same opening range breakout signal as the spread: 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up. Buy 1 732 call expiring today for about $0.56. Stop at half the premium, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "732C OI 6788 vol 387831 0.55/0.56"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$252 at risk after this trade vs $291 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T17:45:25+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732 call at $0.56 debit"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-23T17:45:24+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 732/733 bull call at $0.30 debit"
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "ticker": "UPRO",
+      "label": "UPRO x1 shares",
+      "structure": "stock",
+      "status": "pending",
+      "sleeve": "lev3x",
+      "kind": "stock",
+      "mode": "paper",
+      "expiration": "2026-12-24",
+      "dte": null,
+      "credit": 122.75,
+      "qty": 1,
+      "shares": 1,
+      "max_loss": 3.68,
+      "stop": -3.68,
+      "target": 61.37,
+      "stop_price": 119.07,
+      "target_price": 184.12,
+      "pnl": null,
+      "distance_pct": null,
+      "tp_stage": 0,
+      "orig_qty": null,
+      "banked": 0,
+      "next_tp": null,
+      "next_tp_pct": null,
+      "detail": {
+        "opened_at": "2026-12-23T17:45:25+00:00",
+        "closed_at": null,
+        "planned": 122.75,
+        "fill": 122.75,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": null,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -3.68,
+        "target_at": 61.37,
+        "exit_dte": null,
+        "hold_until": "2026-12-24",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up",
+        "liquidity": "UPRO bid/ask 0.03%",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "12:40 bar closed 731.68 vs range 726.94 to 731.57 (9:30 to 10:00); now 731.65"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 729.77"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 731.68 vs 20 EMA 729.46"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 728.70 vs 20-day average 720.49"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "12:45 PM"
+          },
+          {
+            "check": "UPRO bid/ask under 0.2%",
+            "ok": true,
+            "saw": "122.71 x 122.75"
+          },
+          {
+            "check": "Position up to half the account",
+            "ok": true,
+            "saw": "1 shares x $122.75 = $123; 3% stop risks $4"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 3x etf orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$4 vs $22 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY opening range breakout up (5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up). Buy 1 UPRO (3x SPY) at $122.75. Stop 119.07 (3%), out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 731.57, above VWAP 729.77; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "UPRO bid/ask 0.03%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$257 at risk after this trade vs $291 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-23T17:45:25+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
+          },
+          {
+            "at": "2026-12-23T17:45:25+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: UPRO x1 shares at $122.75"
+          }
+        ]
+      }
     }
   ],
   "sleeves": {
@@ -200,7 +672,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 7.0,
+      "open_pnl": 6.5,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -294,7 +766,7 @@
       "risk_pct": 0.32,
       "cap": 143.31,
       "max_positions": 2,
-      "at_risk": 0,
+      "at_risk": 120.0,
       "active": true,
       "open_pnl": 0,
       "stats": {
@@ -318,7 +790,7 @@
       "risk_pct": 0.3,
       "cap": 134.35,
       "max_positions": 1,
-      "at_risk": 0,
+      "at_risk": 56.0,
       "active": true,
       "open_pnl": 0,
       "stats": {
@@ -342,7 +814,7 @@
       "risk_pct": 0.05,
       "cap": 22.39,
       "max_positions": 2,
-      "at_risk": 0,
+      "at_risk": 3.68,
       "active": true,
       "open_pnl": 0,
       "stats": {
@@ -2663,20 +3135,20 @@
   },
   "zerodte": {
     "notes": {
-      "SPY": "No 5-minute close past the 726.94 to 731.57 opening range on the VWAP side (last close 731.08, 12:35 bar)",
+      "SPY": "Ticket built \u00b7 call/put: ticket built \u00b7 UPRO: ticket built",
       "QQQ": "Window closed (10:00 AM to 11:30 AM)"
     },
     "detail": {
       "SPY": {
-        "price": 731.21,
+        "price": 731.65,
         "or_high": 731.57,
         "or_low": 726.94,
-        "vwap": 729.7267,
+        "vwap": 729.7779,
         "daily_close": 728.7,
         "daily_avg": 720.4895,
-        "m15_close": 730.665,
-        "m15_ema": 729.2279044414231,
-        "at": "12:41 PM"
+        "m15_close": 731.68,
+        "m15_ema": 729.4614373517637,
+        "at": "12:45 PM"
       }
     },
     "date": "2026-12-23"
@@ -3592,6 +4064,22 @@
       [
         "12:41",
         454.83
+      ],
+      [
+        "12:42",
+        454.83
+      ],
+      [
+        "12:43",
+        454.33
+      ],
+      [
+        "12:44",
+        453.83
+      ],
+      [
+        "12:45",
+        454.33
       ]
     ]
   },
@@ -4490,6 +4978,22 @@
         [
           "12:41",
           7.0
+        ],
+        [
+          "12:42",
+          7.0
+        ],
+        [
+          "12:43",
+          6.5
+        ],
+        [
+          "12:44",
+          6.0
+        ],
+        [
+          "12:45",
+          6.5
         ]
       ]
     }
@@ -5943,6 +6447,36 @@
   ],
   "events": [
     {
+      "at": "2026-12-23T17:45:25+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
+    },
+    {
+      "at": "2026-12-23T17:45:25+00:00",
+      "agent": "Main agent",
+      "text": "Paper buy placed: UPRO x1 shares at $122.75"
+    },
+    {
+      "at": "2026-12-23T17:45:25+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+    },
+    {
+      "at": "2026-12-23T17:45:25+00:00",
+      "agent": "Main agent",
+      "text": "Paper order placed: SPY 732 call at $0.56 debit"
+    },
+    {
+      "at": "2026-12-23T17:45:25+00:00",
+      "agent": "Main agent",
+      "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+    },
+    {
+      "at": "2026-12-23T17:45:24+00:00",
+      "agent": "Main agent",
+      "text": "Paper order placed: SPY 732/733 bull call at $0.30 debit"
+    },
+    {
       "at": "2026-12-23T16:55:22+00:00",
       "agent": "Risk and journal",
       "text": "Lunch check: no stops or targets hit"
@@ -6036,36 +6570,6 @@
       "at": "2026-12-21T16:55:24+00:00",
       "agent": "Risk and journal",
       "text": "Lunch check: no stops or targets hit"
-    },
-    {
-      "at": "2026-12-21T14:45:31+00:00",
-      "agent": "Scanner",
-      "text": "Live scanning: full scan every 5 minutes, positions every minute"
-    },
-    {
-      "at": "2026-12-21T13:30:33+00:00",
-      "agent": "Telegram",
-      "text": "Pre-market brief sent"
-    },
-    {
-      "at": "2026-12-18T21:15:28+00:00",
-      "agent": "Telegram",
-      "text": "After-close review sent"
-    },
-    {
-      "at": "2026-12-18T21:15:28+00:00",
-      "agent": "Main agent",
-      "text": "No ticket passed every check today"
-    },
-    {
-      "at": "2026-12-18T21:15:28+00:00",
-      "agent": "Scanner",
-      "text": "Scanned 22 option tickers (5 credit-ready, 4 blocked) and swept 4922 stocks for volume spikes (2 found)"
-    },
-    {
-      "at": "2026-12-18T20:59:21+00:00",
-      "agent": "Main agent",
-      "text": "Paper order for SPY 720/721 bull call expired unfilled, slot freed"
     }
   ]
 }
