@@ -307,7 +307,7 @@ function scoreCells(st) {
 
 function scorecard(s) {
   const el = $("scorecard"); if (!el) return;
-  const rows = Object.keys(SLV).map((k) => [k, scoreCells(((s.sleeves || {})[k] || {}).stats)]);
+  const rows = liveSleeves().map((k) => [k, scoreCells(((s.sleeves || {})[k] || {}).stats)]);
   const ex = ((s.stats || {}).excluded) || 0;
   el.innerHTML = `<h2>Strategy scorecard</h2><p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Which strategies actually earn. A strategy has an edge when its win rate beats the win rate it needs and the per-trade average is positive. Every paper fill is priced off live quotes: entries fill when the live market reaches the limit, exits at the live bid or ask. Slippage is what fills cost versus the planned price.${ex ? ` ${ex} earlier trade${ex > 1 ? "s are" : " is"} left out because the paper account filled ${ex > 1 ? "them" : "it"} on 15-minute-old prices.` : ""}</p><div class="tbl"><table><thead><tr><th>Strategy</th><th>Trades</th><th>Win rate</th><th>Needs</th><th>Per trade</th><th>Profit factor</th><th>Avg slippage</th><th>Verdict</th></tr></thead><tbody>${rows.map(([k, c]) => `<tr><td><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SLV[k].color};margin-right:6px"></span>${esc(SLV[k].label)}</td><td class="mono">${c.trades}</td><td class="mono">${esc(c.wr)}</td><td class="mono">${esc(c.need)}</td><td class="mono">${esc(c.exp)}</td><td class="mono">${esc(c.pf)}</td><td class="mono">${esc(c.slip)}</td><td style="font-size:12px;color:${c.col}">${esc(c.verdict)}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -589,12 +589,15 @@ function closedTable(c) {
   return c.length ? `<table><thead><tr><th>Closed</th><th>Trade</th><th>Exit</th><th>P&L</th></tr></thead><tbody>${c.map((p) => `<tr${p.id != null ? ` data-d="closed:${p.id}" tabindex="0" role="button" aria-label="Details for ${esc(p.label)}"` : ""}><td class="mono">${esc(time(p.closed_at))}</td><td>${esc(p.label)}${p.mode === "paper" ? ' <span style="color:var(--mute);font-size:11px">paper</span>' : ""}</td><td>${esc(p.exit_reason || "")}</td><td class="mono" style="font-weight:600;color:${p.realized >= 0 ? "var(--blue)" : "var(--orange)"}">${signed(p.realized, 2)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No closed trades yet.</div>`;
 }
 
+// Strategies that open trades now; paused ones only keep their colors for past trades.
+const liveSleeves = () => Object.keys(SLV).filter((k) => !S || !S.active_sleeves || S.active_sleeves.includes(k));
 function renderTabs() {
-  const cur = (location.hash || "#overview").slice(1);
-  const items = [["overview", "Overview", "#E6EDF3"]].concat(Object.entries(SLV).map(([k, v]) => [k, v.label, v.color]));
+  let cur = (location.hash || "#overview").slice(1);
+  if (SLV[cur] && !liveSleeves().includes(cur)) cur = "overview";
+  const items = [["overview", "Overview", "#E6EDF3"]].concat(liveSleeves().map((k) => [k, SLV[k].label, SLV[k].color]));
   $("tabs").innerHTML = items.map(([k, l, c]) => `<button class="tab" role="tab" type="button" aria-selected="${cur === k}" data-k="${k}"><span class="sw" style="background:${c}"></span>${esc(l)}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.k; }));
-  const isOv = !SLV[cur];
+  const isOv = !SLV[cur] || !liveSleeves().includes(cur);
   $("tab-overview").hidden = !isOv; $("tab-overview").style.display = isOv ? "flex" : "none";
   $("tab-sleeve").hidden = isOv; $("tab-sleeve").style.display = isOv ? "none" : "flex";
   if (!isOv && S) renderSleeve(cur);
