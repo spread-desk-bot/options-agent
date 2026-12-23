@@ -189,6 +189,8 @@ class Desk:
             earn = self.earnings(p.ticker) if self.md else None
             c = risk.check_position(p, px, chain, earn)
             n_ = now_et()
+            if str(p.id) in (self.j.get("close_now") or "").split(","):
+                c.alerts.append(("manual", f"{p.label()}: closing it now, as asked."))
             if ((p.sleeve or "credit") not in ACTIVE_SLEEVES and p.status == "open" and n_.weekday() < 5
                     and (9, 31) <= (n_.hour, n_.minute) < (16, 0)):
                 # Paused strategy: nothing left to learn from it, so close it and free the capital.
@@ -203,7 +205,7 @@ class Desk:
                     alerts.append(text)
                     self.j.event("Risk and journal", text)
             exit_kinds = [k for k, _ in c.alerts if k in ("stop", "target", "dte", "breach", "earnings", "time",
-                                                          "paused")]
+                                                          "paused", "manual")]
             if act and self.paper and exit_kinds and p.status == "open":
                 try:
                     note = self.paper.exit(c, exit_kinds[0])
@@ -502,6 +504,10 @@ class Desk:
     def auto(self) -> None:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
+        if not self.j.get("ask:close13_1223"):
+            # Malook asked to close the SPY 732/733 spread at 3:15 PM on Dec 23 rather than wait for 3:30.
+            self.j.set("close_now", "13")
+            self.j.set("ask:close13_1223", now.isoformat())
         if not self.j.get("fix:bear_retry_1217"):
             # Today's IWM bear call failed on a leg-name bug; let it be tried again.
             self.j.db.execute("DELETE FROM kv WHERE key LIKE 'live:2026-12-17:IWM%' OR key LIKE 'live:2026-12-17:QQQ%bear_call%'")
