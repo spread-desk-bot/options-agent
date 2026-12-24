@@ -255,7 +255,9 @@ ZDTE_WINDOW = ((10, 0), (15, 0))       # the widest of them, for the scan loop
 
 
 def zdte_window(ticker: str):
-    return ZDTE_WINDOWS.get(ticker, ((10, 0), (11, 30)))
+    from . import session
+    start, end = ZDTE_WINDOWS.get(ticker, ((10, 0), (11, 30)))
+    return start, min(end, session.at(15, 0))     # never within an hour of the close
 
 
 def window_text(ticker: str) -> str:

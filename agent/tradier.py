@@ -198,6 +198,14 @@ class Tradier:
     def cancel_order(self, account: str, order_id: str) -> dict:
         return self._send("DELETE", f"/accounts/{account}/orders/{order_id}").get("order") or {}
 
+    def session_close(self, day: dt.date) -> str | None:
+        """Regular-session close for the day, e.g. "16:00", or "13:00" on a half day."""
+        data = self._get("/markets/calendar", month=day.month, year=day.year)
+        for d in _as_list(((data.get("calendar") or {}).get("days") or {}).get("day")):
+            if d.get("date") == day.isoformat():
+                return ((d.get("open") or {}).get("end")) or None
+        return None
+
     def is_trading_day(self, day: dt.date) -> bool:
         data = self._get("/markets/calendar", month=day.month, year=day.year)
         days = _as_list(((data.get("calendar") or {}).get("days") or {}).get("day"))

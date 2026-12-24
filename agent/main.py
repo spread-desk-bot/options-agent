@@ -16,7 +16,7 @@ import re
 import time
 from zoneinfo import ZoneInfo
 
-from . import ladder, analyst, momentum, risk, scanner, strats, writer
+from . import ladder, session, analyst, momentum, risk, scanner, strats, writer
 from .levels import credit_stop
 from .config import ACTIVE_SLEEVES, DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
 from .journal import Journal
@@ -93,7 +93,8 @@ def extended_session(now: dt.datetime) -> str | None:
 
 
 def in_live_window(now: dt.datetime) -> bool:
-    return _at(now, LIVE_START) <= now < _at(now, LIVE_END)
+    from . import session
+    return _at(now, LIVE_START) <= now < _at(now, session.at(*LIVE_END))
 
 
 def ticket_key(t: dict) -> str:
@@ -148,6 +149,18 @@ class Desk:
         self.last_scan = {}
 
     # ---------- helpers ----------
+    def _set_session(self, day: dt.date) -> None:
+        """Today's close from Tradier's calendar (cached for the day), so half days end early."""
+        key = f"close_time:{day.isoformat()}"
+        hm = self.j.get(key)
+        if hm is None:
+            try:
+                hm = self.md.session_close(day) or "16:00"
+                self.j.set(key, hm)
+            except Exception:
+                hm = "16:00"
+        session.set_close(hm)
+
     def trading_day(self, day: dt.date) -> bool:
         if self.md:
             try:
@@ -192,7 +205,7 @@ class Desk:
             if str(p.id) in (self.j.get("close_now") or "").split(","):
                 c.alerts.append(("manual", f"{p.label()}: closing it now, as asked."))
             if ((p.sleeve or "credit") not in ACTIVE_SLEEVES and p.status == "open" and n_.weekday() < 5
-                    and (9, 31) <= (n_.hour, n_.minute) < (16, 0)):
+                    and (9, 31) <= (n_.hour, n_.minute) < session.at(16, 0)):
                 # Paused strategy: nothing left to learn from it, so close it and free the capital.
                 c.alerts.append(("paused", f"{p.label()}: its strategy is paused, closing it."))
             if p.status == "open" and c.pnl is not None:
@@ -504,6 +517,7 @@ class Desk:
     def auto(self) -> None:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
+        self._set_session(now.date())
         if not self.j.get("ask:close13_1223"):
             # Malook asked to close the SPY 732/733 spread at 3:15 PM on Dec 23 rather than wait for 3:30.
             self.j.set("close_now", "13")
@@ -673,6 +687,8 @@ class Desk:
 
     def _daily_setup(self, now, sleeve, tickers, window, dte_range, aim, signal_fn, build_fn, tag) -> list[dict]:
         out = []
+        from . import session
+        window = (session.at(*window[0]), session.at(*window[1]))
         if sleeve not in ACTIVE_SLEEVES or not (window[0] <= (now.hour, now.minute) <= window[1]):
             return out
         day = now.date().isoformat()

@@ -184,3 +184,14 @@ def test_orb_long_levels_survive_the_fill_reprice():
     # paper fills recompute levels from the sleeve; the same-day call must keep its 3:30 exit
     lv = levels("long_call", 0.51, qty=1, sleeve="orblong")
     assert lv["exit_dte"] == -1 and lv["stop_at"] == -25.5 and lv["target_at"] == 1020.0
+
+
+def test_half_day_moves_the_end_of_day_times():
+    from agent import session
+    try:
+        session.set_close("13:00")
+        assert session.at(15, 30) == (12, 30) and session.label(15, 30) == "12:30 PM"
+        assert strats.zdte_window("SPY") == ((10, 0), (12, 0)) and strats.zdte_window("QQQ") == ((10, 0), (11, 30))
+    finally:
+        session.set_close("16:00")
+    assert strats.zdte_window("SPY") == ((10, 0), (15, 0))

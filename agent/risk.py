@@ -143,13 +143,15 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
         elif getattr(position, "sleeve", None) == "lev3x":
             from zoneinfo import ZoneInfo
             now = dt.datetime.now(ZoneInfo("America/New_York"))
-            if (now.hour, now.minute) >= (15, 30):
-                alerts.append(("time", f"{position.label()}: 3:30 PM, closing the same-day ETF trade."))
+            from . import session
+            if (now.hour, now.minute) >= session.at(15, 30):
+                alerts.append(("time", f"{position.label()}: {session.label(15, 30)}, closing the same-day ETF trade."))
         elif getattr(position, "sleeve", None) == "momentum":
             # No overnight holds: cheap stocks gap against you while you can't get out.
             from zoneinfo import ZoneInfo
             now = dt.datetime.now(ZoneInfo("America/New_York"))
-            if now.weekday() < 5 and (15, 50) <= (now.hour, now.minute) < (16, 0):
+            from . import session
+            if now.weekday() < 5 and session.at(15, 50) <= (now.hour, now.minute) < session.at(16, 0):
                 alerts.append(("time", f"{position.label()}: 3:50 PM, momentum trades don't hold overnight."))
         if next_earnings and next_earnings != "none" and position.hold_until and next_earnings <= position.hold_until:
             alerts.append(("earnings", f"{position.label()}: earnings {next_earnings} before the planned exit."))
@@ -175,8 +177,9 @@ def check_position(position, price: float | None, chain, next_earnings: str | No
     if getattr(position, "sleeve", None) in ("zerodte", "orblong"):
         from zoneinfo import ZoneInfo
         now = dt.datetime.now(ZoneInfo("America/New_York"))
-        if now.date() > dt.date.fromisoformat(position.expiration) or (now.hour, now.minute) >= (15, 30):
-            alerts.append(("time", f"{position.label()}: 3:30 PM, closing the same-day trade."))
+        from . import session
+        if now.date() > dt.date.fromisoformat(position.expiration) or (now.hour, now.minute) >= session.at(15, 30):
+            alerts.append(("time", f"{position.label()}: {session.label(15, 30)}, closing the same-day trade."))
 
     if (getattr(position, "sleeve", None) in ("swing", "credit") and position.hold_until
             and today.isoformat() >= position.hold_until):
