@@ -158,8 +158,8 @@ def test_orb_long_buys_one_option_on_the_same_signal():
     assert spread, why
     t, why = strats.build_orb_long(spread, 601.0, chain(601.0), 150.0)
     assert t is not None, why
-    assert t["sleeve"] == "orblong" and t["structure"] == "long_call" and t["qty"] == 1
-    assert t["legs"]["strike"] >= 601 and t["natural"] * 100 <= 150
+    assert t["sleeve"] == "orblong" and t["structure"] == "long_call" and t["qty"] >= 1
+    assert t["legs"]["strike"] >= 601 and t["natural"] * 100 * t["qty"] <= 150
     assert t["stop_at"] == -round(t["max_loss"] / 2, 2) and t["exit_dte"] == -1 and t["target_at"] > 10 * t["max_loss"]
     t, why = strats.build_orb_long(spread, 601.0, chain(601.0), 1.0)
     assert t is None
@@ -200,3 +200,17 @@ def test_half_day_moves_the_end_of_day_times():
 def test_spy_orb_stop_is_30_pct_qqq_50():
     assert levels("bull_call", 0.40, qty=1, width=1.0, sleeve="zerodte", ticker="SPY")["stop_at"] == -12.0
     assert levels("bull_call", 0.40, qty=1, width=1.0, sleeve="zerodte", ticker="QQQ")["stop_at"] == -20.0
+
+
+def test_orb_long_sells_half_at_50_pct():
+    from agent import ladder
+    from types import SimpleNamespace as N
+    two = N(tp_stage=0, max_loss=180.0, qty=2, shares=None, structure="long_call", orig_qty=None,
+            label=lambda: "SPY 739 call")
+    assert ladder.orb_long_step(two, 80.0) == ({}, [], [])
+    upd, sells, _ = ladder.orb_long_step(two, 95.0)
+    assert [(s.qty, s.stage) for s in sells] == [(1, 1)] and upd["qty"] == 1 and upd["stop_at"] == 0.0
+    one = N(tp_stage=0, max_loss=89.0, qty=1, shares=None, structure="long_call", orig_qty=None,
+            label=lambda: "SPY 739 call")
+    upd, sells, _ = ladder.orb_long_step(one, 45.0)
+    assert sells == [] and upd["target_at"] == 44.5            # the normal target exit sells it whole

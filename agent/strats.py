@@ -618,6 +618,7 @@ def build_bearcall(ticker: str, price: float, closes: list[float], chain: list, 
 ORB_LONG_TICKERS = ("SPY",)
 ORB_LONG_MAX_STEPS = 4           # at most 4 strikes out of the money
 ORB_LONG_MIN_PRICE = 0.30
+ORB_LONG_MAX_QTY = 4
 
 
 def build_orb_long(spread: dict, price: float, chain: list, cap: float) -> tuple[dict | None, str]:
@@ -646,9 +647,8 @@ def build_orb_long(spread: dict, price: float, chain: list, cap: float) -> tuple
         if o.mid < ORB_LONG_MIN_PRICE:
             last = f"Only options under ${ORB_LONG_MIN_PRICE:.2f} fit, too far out of the money"
             break
-        lv = levels("long_" + kind, o.mid, qty=1)
-        lv.update({"stop_at": round(-0.5 * lv["max_loss"], 2), "target_at": round(20 * lv["max_loss"], 2),
-                   "exit_dte": -1})
+        qty = max(1, min(ORB_LONG_MAX_QTY, int(cap // (o.ask * 100))))   # 2+ so half can come off at +50%
+        lv = levels("long_" + kind, o.mid, qty=qty, sleeve="orblong")
         signal = [dict(s) for s in (spread.get("signal") or []) if "Debit" not in s["check"] and "legs" not in s["check"]]
         signal += [{"check": f"Within {ORB_LONG_MAX_STEPS} strikes of the money and fits the budget", "ok": True,
                     "saw": f"{k:g} {kind} at ${o.ask:.2f} (cap ${cap:.0f}), delta {abs(o.delta):.2f}"
@@ -657,12 +657,13 @@ def build_orb_long(spread: dict, price: float, chain: list, cap: float) -> tuple
         return {"sleeve": "orblong", "ticker": spread["ticker"], "sector": "index", "direction": spread["direction"],
                 "structure": "long_" + kind, "expiration": spread["expiration"], "dte": 0, "kind": "debit",
                 "earnings": "none", "legs": {"strike": k}, "order_legs": [_leg(o, "long")], "width": 0,
-                "price": o.mid, "natural": o.ask, "qty": 1, **lv, "pop": None, "liquidity_ok": True,
+                "price": o.mid, "natural": o.ask, "qty": qty, **lv, "pop": None, "liquidity_ok": True,
                 "liquidity": legs_summary([o]), "technicals": spread.get("technicals"), "ta_score": None,
                 "signal": signal,
                 "reason": (f"Same opening range breakout signal as the spread: {spread.get('technicals')}. "
-                           f"Buy 1 {k:g} {kind} expiring today for about ${o.mid:.2f}. Stop at half the "
-                           f"premium, no profit cap, out by 3:30 PM.")}, "ok"
+                           f"Buy {qty} {k:g} {kind}{'s' if qty > 1 else ''} expiring today for about ${o.mid:.2f}. "
+                           f"Stop at half the premium; at +50% sell half (or the single contract) and move the "
+                           f"stop to breakeven; out by 3:30 PM.")}, "ok"
     return None, last
 
 

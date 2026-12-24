@@ -206,3 +206,29 @@ def orb_step(p, pnl_total: float | None) -> tuple[dict, list[Sell], list[str]]:
     note = (f"TP1 on {p.label()}: up {100 * pnl_total / p.max_loss:.0f}%. "
             + (f"Sold {sell} of {n}, " if sell else "") + "stop moved to breakeven on the rest.")
     return upd, ([Sell(sell, 1)] if sell else []), [note]
+
+
+# ---------- SPY ORB call/put: half off at +50% ----------
+ORB_LONG_TP1 = 0.50   # backtest: half at +50%, rest at breakeven: +0.41R with 61 to 63% winners,
+                      # against +0.9R but only 37 to 39% winners holding everything
+
+
+def orb_long_step(p, pnl_total: float | None) -> tuple[dict, list[Sell], list[str]]:
+    """At +50% sell half the contracts and move the stop on the rest to breakeven. A single
+    contract is sold whole at +50%."""
+    if p.tp_stage or pnl_total is None or not p.max_loss:
+        return {}, [], []
+    if pnl_total < ORB_LONG_TP1 * p.max_loss:
+        return {}, [], []
+    n = units(p)
+    if n == 1:
+        # Nothing to split: make +50% the target, so the normal exit sells the whole contract.
+        return ({"tp_stage": 1, "target_at": round(ORB_LONG_TP1 * p.max_loss, 2), "orig_qty": p.orig_qty or 1},
+                [], [f"TP1 on {p.label()}: up {100 * pnl_total / p.max_loss:.0f}%, selling the single contract."])
+    sell = n // 2
+    upd = {"tp_stage": 1, "stop_at": 0.0, "orig_qty": p.orig_qty or n}
+    if sell < n:
+        upd["qty"] = n - sell
+    note = (f"TP1 on {p.label()}: up {100 * pnl_total / p.max_loss:.0f}%. Sold {sell} of {n}"
+            + (", stop moved to breakeven on the rest." if sell < n else "."))
+    return upd, [Sell(sell, 1)], [note]

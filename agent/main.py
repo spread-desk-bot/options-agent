@@ -237,6 +237,8 @@ class Desk:
         notes = []
         if (p.sleeve or "credit") == "zerodte":
             upd, sells, stage_notes = ladder.orb_step(p, c.pnl)
+        elif (p.sleeve or "credit") == "orblong":
+            upd, sells, stage_notes = ladder.orb_long_step(p, c.pnl)
         elif (p.sleeve or "credit") in NO_LADDER:
             return p, c, notes
         else:
