@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T07:45-05:00",
+  "updated": "2026-12-24T08:00-05:00",
   "slot": "check",
   "mode": "paper",
   "data_feed": "live",
@@ -20,8 +20,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 611.52,
-  "open_pnl": 2.0,
-  "equity": 613.52,
+  "open_pnl": -1.0,
+  "equity": 610.52,
   "at_risk": 77.0,
   "positions": [
     {
@@ -43,7 +43,7 @@
       "target": 11.5,
       "stop_price": null,
       "target_price": null,
-      "pnl": 2.0,
+      "pnl": -1.0,
       "distance_pct": 3.1,
       "tp_stage": 1,
       "orig_qty": 1,
@@ -81,7 +81,7 @@
         "orig_qty": 1,
         "banked": 0.0,
         "underlying": 266.77,
-        "value_now": 0.21,
+        "value_now": 0.24,
         "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
         "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
         "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
@@ -169,6 +169,11 @@
         "ta_score": null,
         "events": [
           {
+            "at": "2026-12-24T13:00:35+00:00",
+            "agent": "Risk and journal",
+            "text": "STOP HIT on IWM 275/276 bear call: P&L $-1 vs stop $0. Close it."
+          },
+          {
             "at": "2026-12-22T17:04:21+00:00",
             "agent": "Risk and journal",
             "text": "TP1 hit on IWM 275/276 bear call: too small to split, stop up to breakeven."
@@ -200,7 +205,7 @@
       "max_positions": 1,
       "at_risk": 77.0,
       "active": true,
-      "open_pnl": 2.0,
+      "open_pnl": -1.0,
       "stats": {
         "trades": 0,
         "win_rate": null,
@@ -2706,6 +2711,10 @@
       [
         "07:45",
         613.52
+      ],
+      [
+        "08:00",
+        610.52
       ]
     ]
   },
@@ -2728,6 +2737,10 @@
         [
           "07:45",
           2.0
+        ],
+        [
+          "08:00",
+          -1.0
         ]
       ]
     }
@@ -4715,12 +4728,17 @@
     },
     {
       "date": "2026-12-24",
-      "equity": 613.52,
+      "equity": 610.52,
       "realized": 111.52,
-      "open_pnl": 2.0
+      "open_pnl": -1.0
     }
   ],
   "events": [
+    {
+      "at": "2026-12-24T13:00:35+00:00",
+      "agent": "Risk and journal",
+      "text": "STOP HIT on IWM 275/276 bear call: P&L $-1 vs stop $0. Close it."
+    },
     {
       "at": "2026-12-23T21:15:38+00:00",
       "agent": "Telegram",
@@ -4840,11 +4858,6 @@
       "at": "2026-12-23T15:03:23+00:00",
       "agent": "Risk and journal",
       "text": "Paper fill (live prices): QQQ 673/674 bull call at $0.47 at the market"
-    },
-    {
-      "at": "2026-12-23T15:01:39+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
     }
   ]
 }
