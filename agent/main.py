@@ -520,6 +520,7 @@ class Desk:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
         self._set_session(now.date())
+        self.j.set("pause_new:2026-12-24", "Malook: enough for today, no new trades into the half-day close")
         if not self.j.get("ask:closeall_1224"):
             # Malook asked at 11:13 AM on Dec 24 (half day) to close everything before the early close.
             ids = [str(p.id) for p in self.j.open_positions() if p.status in ("open", "pending")]
@@ -806,6 +807,9 @@ class Desk:
             # Momentum stocks move too fast for 15-minute-delayed sandbox quotes: by the time
             # a spike shows up here it's often already over. They stay on the site, and the
             # after-close sweep (full daily bars) is still how momentum trades get picked.
+            if self.j.get(f"pause_new:{today}"):
+                # Asked for no new trades today (Dec 24: flat into the half-day close).
+                continue
             if self.delayed_data:
                 # Every entry is priced and timed off the live feed; never open a trade on delayed data.
                 if self.j.alert_once(f"delayed:{today}"):
