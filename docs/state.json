@@ -1,231 +1,58 @@
 {
-  "updated": "2026-12-24T09:23-05:00",
+  "updated": "2026-12-24T09:42-05:00",
   "slot": "check",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 68,
+    "message_id": 69,
     "chat_type": "private",
-    "at": "2026-12-24T08:30:38-05:00"
+    "at": "2026-12-24T09:42:22-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 122.3,
+    "cap": 121.7,
     "max_positions": 7,
     "total_risk_pct": 0.65,
     "start_date": "2026-12-11"
   },
-  "book_equity": 611.52,
-  "open_pnl": -0.5,
-  "equity": 611.02,
-  "at_risk": 77.0,
-  "positions": [
-    {
-      "id": 10,
-      "ticker": "IWM",
-      "label": "IWM 275/276 bear call",
-      "structure": "bear_call",
-      "status": "open",
-      "sleeve": "credit",
-      "kind": "credit",
-      "mode": "paper",
-      "expiration": "2027-01-15",
-      "dte": 22,
-      "credit": 0.23,
-      "qty": 1,
-      "shares": null,
-      "max_loss": 77.0,
-      "stop": 0.0,
-      "target": 11.5,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": -0.5,
-      "distance_pct": 3.1,
-      "tp_stage": 1,
-      "orig_qty": 1,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-17T20:36:19+00:00",
-        "closed_at": null,
-        "planned": 0.23,
-        "fill": 0.23,
-        "fill_model": "live",
-        "slippage": 0.0,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "IWM270115C00275000",
-            "type": "call",
-            "strike": 275.0,
-            "side": "short"
-          },
-          {
-            "occ": "IWM270115C00276000",
-            "type": "call",
-            "strike": 276.0,
-            "side": "long"
-          }
-        ],
-        "max_profit": 23.0,
-        "stop_at": 0.0,
-        "target_at": 11.5,
-        "exit_dte": 21,
-        "hold_until": "2027-01-07",
-        "width": 1.0,
-        "orig_qty": 1,
-        "banked": 0.0,
-        "underlying": 266.77,
-        "value_now": 0.235,
-        "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
-        "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
-        "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
-        "pop": 0.76,
-        "signal": [
-          {
-            "check": "Below the 200-day average (downtrend)",
-            "ok": true,
-            "saw": "264.62 vs 280.03"
-          },
-          {
-            "check": "Overbought: 2-day RSI over 90",
-            "ok": true,
-            "saw": "2-day RSI 100"
-          },
-          {
-            "check": "Short call near 25 delta",
-            "ok": true,
-            "saw": "275 call, delta 0.24"
-          },
-          {
-            "check": "About 30 days out",
-            "ok": true,
-            "saw": "2027-01-15 (29 days)"
-          },
-          {
-            "check": "Credit at least $0.15",
-            "ok": true,
-            "saw": "$0.23 mid, $0.20 at the bid"
-          },
-          {
-            "check": "Risk fits the budget",
-            "ok": true,
-            "saw": "1 x $77 (cap $105)"
-          },
-          {
-            "check": "Both legs liquid",
-            "ok": true,
-            "saw": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 1 bear call spreads slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$77 vs $105 cap (20%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Beyond HTF level and expected-move buffer",
-            "passed": true,
-            "detail": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 2-day RSI 100 (overbought) below the 200-day average 280.03"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$77 at risk after this trade vs $342 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-17T20:36:18+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T13:00:35+00:00",
-            "agent": "Risk and journal",
-            "text": "STOP HIT on IWM 275/276 bear call: P&L $-1 vs stop $0. Close it."
-          },
-          {
-            "at": "2026-12-22T17:04:21+00:00",
-            "agent": "Risk and journal",
-            "text": "TP1 hit on IWM 275/276 bear call: too small to split, stop up to breakeven."
-          },
-          {
-            "at": "2026-12-17T20:39:22+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): IWM 275/276 bear call at $0.23 at the limit"
-          },
-          {
-            "at": "2026-12-17T20:36:19+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: IWM bear call (bear call spreads)"
-          },
-          {
-            "at": "2026-12-17T20:36:19+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: IWM 275/276 bear call at $0.23 credit"
-          }
-        ]
-      }
-    }
-  ],
+  "book_equity": 608.52,
+  "open_pnl": 0,
+  "equity": 608.52,
+  "at_risk": 0,
+  "positions": [],
   "sleeves": {
     "credit": {
       "label": "Bear call spreads",
       "risk_pct": 0.2,
-      "cap": 122.3,
+      "cap": 121.7,
       "max_positions": 1,
-      "at_risk": 77.0,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": -0.5,
+      "open_pnl": 0,
       "stats": {
-        "trades": 0,
-        "win_rate": null,
+        "trades": 1,
+        "win_rate": 0.0,
         "avg_win": null,
-        "avg_loss": null,
-        "expectancy": null,
+        "avg_loss": -3.0,
+        "expectancy": -3.0,
         "breakeven_win_rate": null,
         "profit_factor": null,
-        "total": 0,
+        "total": -3.0,
         "slippage_avg": 0.0,
         "slippage_total": 0.0,
         "fills": 1,
         "excluded": 1
       },
-      "realized": -16.0
+      "realized": -19.0
     },
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 91.73,
+      "cap": 91.28,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -249,7 +76,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 61.15,
+      "cap": 60.85,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -273,7 +100,7 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 30.58,
+      "cap": 30.43,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -297,7 +124,7 @@
     "zerodte": {
       "label": "SPY/QQQ ORB",
       "risk_pct": 0.32,
-      "cap": 195.69,
+      "cap": 194.73,
       "max_positions": 2,
       "at_risk": 0,
       "active": true,
@@ -321,7 +148,7 @@
     "orblong": {
       "label": "SPY ORB calls/puts",
       "risk_pct": 0.3,
-      "cap": 183.46,
+      "cap": 182.56,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -345,7 +172,7 @@
     "lev3x": {
       "label": "3x ETF ORB",
       "risk_pct": 0.05,
-      "cap": 30.58,
+      "cap": 30.43,
       "max_positions": 2,
       "at_risk": 0,
       "active": true,
@@ -369,7 +196,7 @@
     "swing": {
       "label": "Swing call spreads",
       "risk_pct": 0.32,
-      "cap": 195.69,
+      "cap": 194.73,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -2823,159 +2650,253 @@
       [
         "09:23",
         611.02
+      ],
+      [
+        "09:30",
+        613.02
+      ],
+      [
+        "09:31",
+        615.52
+      ],
+      [
+        "09:32",
+        615.02
+      ],
+      [
+        "09:33",
+        615.52
+      ],
+      [
+        "09:34",
+        614.52
+      ],
+      [
+        "09:35",
+        614.52
+      ],
+      [
+        "09:36",
+        613.52
+      ],
+      [
+        "09:37",
+        613.52
+      ],
+      [
+        "09:38",
+        613.02
+      ],
+      [
+        "09:39",
+        612.52
+      ],
+      [
+        "09:40",
+        612.02
+      ],
+      [
+        "09:41",
+        612.02
+      ],
+      [
+        "09:42",
+        608.52
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-24",
-    "series": {
-      "10": [
-        [
-          "07:00",
-          3.0
-        ],
-        [
-          "07:15",
-          3.0
-        ],
-        [
-          "07:30",
-          1.5
-        ],
-        [
-          "07:45",
-          2.0
-        ],
-        [
-          "08:00",
-          -1.0
-        ],
-        [
-          "08:15",
-          1.0
-        ],
-        [
-          "08:30",
-          4.0
-        ],
-        [
-          "08:45",
-          1.5
-        ],
-        [
-          "09:00",
-          0.5
-        ],
-        [
-          "09:01",
-          0.0
-        ],
-        [
-          "09:02",
-          2.0
-        ],
-        [
-          "09:03",
-          2.0
-        ],
-        [
-          "09:04",
-          2.0
-        ],
-        [
-          "09:05",
-          2.0
-        ],
-        [
-          "09:06",
-          2.0
-        ],
-        [
-          "09:07",
-          2.0
-        ],
-        [
-          "09:08",
-          2.0
-        ],
-        [
-          "09:09",
-          2.0
-        ],
-        [
-          "09:10",
-          2.0
-        ],
-        [
-          "09:11",
-          2.0
-        ],
-        [
-          "09:12",
-          2.0
-        ],
-        [
-          "09:13",
-          1.5
-        ],
-        [
-          "09:14",
-          1.5
-        ],
-        [
-          "09:15",
-          1.5
-        ],
-        [
-          "09:16",
-          1.5
-        ],
-        [
-          "09:17",
-          1.5
-        ],
-        [
-          "09:18",
-          1.5
-        ],
-        [
-          "09:19",
-          1.5
-        ],
-        [
-          "09:20",
-          0.5
-        ],
-        [
-          "09:21",
-          0.5
-        ],
-        [
-          "09:22",
-          -0.5
-        ],
-        [
-          "09:23",
-          -0.5
-        ]
-      ]
-    }
+    "series": {}
   },
   "stats": {
-    "trades": 11,
-    "win_rate": 54.5,
+    "trades": 12,
+    "win_rate": 50.0,
     "avg_win": 42.38,
-    "avg_loss": -22.91,
-    "expectancy": 12.7,
-    "breakeven_win_rate": 35.1,
-    "profit_factor": 2.22,
-    "total": 139.73,
+    "avg_loss": -19.59,
+    "expectancy": 11.39,
+    "breakeven_win_rate": 31.6,
+    "profit_factor": 2.16,
+    "total": 136.73,
     "slippage_avg": -2.29,
     "slippage_total": -27.53,
     "fills": 12,
     "excluded": 2
   },
   "closed": [
+    {
+      "id": 10,
+      "ticker": "IWM",
+      "label": "IWM 275/276 bear call",
+      "closed_at": "2026-12-24T14:42:22+00:00",
+      "realized": -3.0,
+      "exit_reason": "stop",
+      "credit": 0.23,
+      "debit": 0.26,
+      "mode": "paper",
+      "sleeve": "credit",
+      "structure": "bear_call",
+      "kind": "credit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 77.0,
+      "expiration": "2027-01-15",
+      "stop_price": null,
+      "target_price": null,
+      "stop": 0.0,
+      "target": 11.5,
+      "tp_stage": 1,
+      "detail": {
+        "opened_at": "2026-12-17T20:36:19+00:00",
+        "closed_at": "2026-12-24T14:42:22+00:00",
+        "planned": 0.23,
+        "fill": 0.23,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": 0.26,
+        "legs": [
+          {
+            "occ": "IWM270115C00275000",
+            "type": "call",
+            "strike": 275.0,
+            "side": "short"
+          },
+          {
+            "occ": "IWM270115C00276000",
+            "type": "call",
+            "strike": 276.0,
+            "side": "long"
+          }
+        ],
+        "max_profit": 23.0,
+        "stop_at": 0.0,
+        "target_at": 11.5,
+        "exit_dte": 21,
+        "hold_until": "2027-01-07",
+        "width": 1.0,
+        "orig_qty": 1,
+        "banked": 0.0,
+        "underlying": null,
+        "value_now": null,
+        "why": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration.",
+        "technicals": "2-day RSI 100 (overbought) below the 200-day average 280.03",
+        "liquidity": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50",
+        "pop": 0.76,
+        "signal": [
+          {
+            "check": "Below the 200-day average (downtrend)",
+            "ok": true,
+            "saw": "264.62 vs 280.03"
+          },
+          {
+            "check": "Overbought: 2-day RSI over 90",
+            "ok": true,
+            "saw": "2-day RSI 100"
+          },
+          {
+            "check": "Short call near 25 delta",
+            "ok": true,
+            "saw": "275 call, delta 0.24"
+          },
+          {
+            "check": "About 30 days out",
+            "ok": true,
+            "saw": "2027-01-15 (29 days)"
+          },
+          {
+            "check": "Credit at least $0.15",
+            "ok": true,
+            "saw": "$0.23 mid, $0.20 at the bid"
+          },
+          {
+            "check": "Risk fits the budget",
+            "ok": true,
+            "saw": "1 x $77 (cap $105)"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 bear call spreads slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$77 vs $105 cap (20%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Beyond HTF level and expected-move buffer",
+            "passed": true,
+            "detail": "IWM 264.62: 2-day RSI 100 (overbought) below the 200-day average 280.03. Sell the 275 call, buy the 276, 2027-01-15 (29 days) for $0.23. Take profit at 50% of the credit, stop at a loss equal to the credit, out by 2027-01-07 or 7 days to expiration."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 2-day RSI 100 (overbought) below the 200-day average 280.03"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "275C OI 26553 vol 2531 1.70/1.73; 276C OI 732 vol 197 1.47/1.50"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$77 at risk after this trade vs $342 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-17T20:36:18+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T14:42:22+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (stop): IWM 275/276 bear call bought back at the ask $0.26, -3"
+          },
+          {
+            "at": "2026-12-24T13:00:35+00:00",
+            "agent": "Risk and journal",
+            "text": "STOP HIT on IWM 275/276 bear call: P&L $-1 vs stop $0. Close it."
+          },
+          {
+            "at": "2026-12-22T17:04:21+00:00",
+            "agent": "Risk and journal",
+            "text": "TP1 hit on IWM 275/276 bear call: too small to split, stop up to breakeven."
+          },
+          {
+            "at": "2026-12-17T20:39:22+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): IWM 275/276 bear call at $0.23 at the limit"
+          },
+          {
+            "at": "2026-12-17T20:36:19+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: IWM bear call (bear call spreads)"
+          },
+          {
+            "at": "2026-12-17T20:36:19+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: IWM 275/276 bear call at $0.23 credit"
+          }
+        ]
+      }
+    },
     {
       "id": 15,
       "ticker": "UPRO",
@@ -4951,6 +4872,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-24T14:42:22+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (stop): IWM 275/276 bear call bought back at the ask $0.26, -3"
+    },
+    {
       "at": "2026-12-24T13:30:38+00:00",
       "agent": "Telegram",
       "text": "Pre-market brief sent"
@@ -5069,11 +4995,6 @@
       "at": "2026-12-23T15:20:25+00:00",
       "agent": "Risk and journal",
       "text": "Paper close (stop): QQQ 673/674 bull call sold at the bid $0.21, -78"
-    },
-    {
-      "at": "2026-12-23T15:20:24+00:00",
-      "agent": "Risk and journal",
-      "text": "STOP HIT on QQQ 673/674 bull call: P&L $-75 vs stop $-70. Close it."
     }
   ]
 }
