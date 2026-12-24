@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-24T10:05-05:00",
-  "slot": "scan",
+  "updated": "2026-12-24T10:08-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 70,
+    "message_id": 71,
     "chat_type": "private",
-    "at": "2026-12-24T10:05:30-05:00"
+    "at": "2026-12-24T10:08:27-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -20,30 +20,30 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 608.52,
-  "open_pnl": 0,
-  "equity": 608.52,
-  "at_risk": 288.58,
+  "open_pnl": -9.46,
+  "equity": 599.06,
+  "at_risk": 283.12,
   "positions": [
     {
       "id": 16,
       "ticker": "SPY",
       "label": "SPY 739/740 bull call",
       "structure": "bull_call",
-      "status": "pending",
+      "status": "open",
       "sleeve": "zerodte",
       "kind": "debit",
       "mode": "paper",
       "expiration": "2026-12-24",
       "dte": 0,
-      "credit": 0.47,
+      "credit": 0.46,
       "qty": 4,
       "shares": null,
-      "max_loss": 188.0,
-      "stop": -94.0,
-      "target": 201.4,
+      "max_loss": 184.0,
+      "stop": -92.0,
+      "target": 205.2,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
+      "pnl": -8.0,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -54,9 +54,9 @@
         "opened_at": "2026-12-24T15:05:29+00:00",
         "closed_at": null,
         "planned": 0.47,
-        "fill": 0.47,
+        "fill": 0.46,
         "fill_model": "live",
-        "slippage": 0.0,
+        "slippage": -0.01,
         "close_price": null,
         "legs": [
           {
@@ -72,16 +72,16 @@
             "side": "short"
           }
         ],
-        "max_profit": 212.0,
-        "stop_at": -94.0,
-        "target_at": 201.4,
+        "max_profit": 216.0,
+        "stop_at": -92.0,
+        "target_at": 205.2,
         "exit_dte": -1,
         "hold_until": null,
         "width": 1.0,
         "orig_qty": null,
         "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "underlying": 739.2901,
+        "value_now": 0.44,
         "why": "SPY 739.32 broke its opening range high 739.06 with the 5-minute, 15-minute and daily trends all up. Buy the 739 call, sell the 740, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
         "liquidity": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47",
@@ -169,6 +169,16 @@
         "ta_score": null,
         "events": [
           {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
+          },
+          {
             "at": "2026-12-24T15:05:30+00:00",
             "agent": "Main agent",
             "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
@@ -196,21 +206,21 @@
       "ticker": "SPY",
       "label": "SPY 739 call",
       "structure": "long_call",
-      "status": "pending",
+      "status": "open",
       "sleeve": "orblong",
       "kind": "debit",
       "mode": "paper",
       "expiration": "2026-12-24",
       "dte": 0,
-      "credit": 0.93,
+      "credit": 0.89,
       "qty": 1,
       "shares": null,
-      "max_loss": 93.0,
-      "stop": -46.5,
-      "target": 1860.0,
+      "max_loss": 89.0,
+      "stop": -44.5,
+      "target": 1780.0,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
+      "pnl": -1.5,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -221,9 +231,9 @@
         "opened_at": "2026-12-24T15:05:30+00:00",
         "closed_at": null,
         "planned": 0.93,
-        "fill": 0.93,
+        "fill": 0.89,
         "fill_model": "live",
-        "slippage": 0.0,
+        "slippage": -0.04,
         "close_price": null,
         "legs": [
           {
@@ -234,15 +244,15 @@
           }
         ],
         "max_profit": null,
-        "stop_at": -46.5,
-        "target_at": 1860.0,
+        "stop_at": -44.5,
+        "target_at": 1780.0,
         "exit_dte": -1,
         "hold_until": null,
         "width": 0.0,
         "orig_qty": null,
         "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "underlying": 739.2901,
+        "value_now": 0.875,
         "why": "Same opening range breakout signal as the spread: 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up. Buy 1 739 call expiring today for about $0.93. Stop at half the premium, no profit cap, out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
         "liquidity": "739C OI 12205 vol 275443 0.92/0.93",
@@ -330,6 +340,16 @@
         "ta_score": null,
         "events": [
           {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
+          },
+          {
             "at": "2026-12-24T15:05:30+00:00",
             "agent": "Main agent",
             "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
@@ -357,21 +377,21 @@
       "ticker": "UPRO",
       "label": "UPRO x2 shares",
       "structure": "stock",
-      "status": "pending",
+      "status": "open",
       "sleeve": "lev3x",
       "kind": "stock",
       "mode": "paper",
       "expiration": "2026-12-25",
       "dte": null,
-      "credit": 126.47,
+      "credit": 126.44,
       "qty": 2,
       "shares": 2,
-      "max_loss": 7.58,
-      "stop": -7.58,
-      "target": 126.46,
-      "stop_price": 122.68,
-      "target_price": 189.7,
-      "pnl": null,
+      "max_loss": 10.12,
+      "stop": -10.12,
+      "target": 126.44,
+      "stop_price": 121.38,
+      "target_price": 189.66,
+      "pnl": 0.04,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -382,21 +402,21 @@
         "opened_at": "2026-12-24T15:05:30+00:00",
         "closed_at": null,
         "planned": 126.47,
-        "fill": 126.47,
+        "fill": 126.44,
         "fill_model": "live",
-        "slippage": 0.0,
+        "slippage": -0.03,
         "close_price": null,
         "legs": [],
         "max_profit": null,
-        "stop_at": -7.58,
-        "target_at": 126.46,
+        "stop_at": -10.12,
+        "target_at": 126.44,
         "exit_dte": null,
         "hold_until": "2026-12-25",
         "width": null,
         "orig_qty": null,
         "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "underlying": 126.46,
+        "value_now": 126.46,
         "why": "SPY opening range breakout up (5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up). Buy 2 UPRO (3x SPY) at $126.47. Stop 122.68 (3%), out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
         "liquidity": "UPRO bid/ask 0.03%",
@@ -483,6 +503,11 @@
         "ticket_at": "2026-12-24T15:05:30+00:00",
         "ta_score": null,
         "events": [
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): UPRO x2 shares at $126.44 at the market"
+          },
           {
             "at": "2026-12-24T15:05:30+00:00",
             "agent": "Main agent",
@@ -599,9 +624,9 @@
       "risk_pct": 0.32,
       "cap": 194.73,
       "max_positions": 2,
-      "at_risk": 188.0,
+      "at_risk": 184.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": -8.0,
       "stats": {
         "trades": 6,
         "win_rate": 66.7,
@@ -611,9 +636,9 @@
         "breakeven_win_rate": 45.1,
         "profit_factor": 2.43,
         "total": 142.0,
-        "slippage_avg": -3.67,
-        "slippage_total": -22.0,
-        "fills": 6,
+        "slippage_avg": -3.71,
+        "slippage_total": -26.0,
+        "fills": 7,
         "excluded": 0
       },
       "realized": 142.0
@@ -623,9 +648,9 @@
       "risk_pct": 0.3,
       "cap": 182.56,
       "max_positions": 1,
-      "at_risk": 93.0,
+      "at_risk": 89.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": -1.5,
       "stats": {
         "trades": 1,
         "win_rate": 0.0,
@@ -635,9 +660,9 @@
         "breakeven_win_rate": null,
         "profit_factor": null,
         "total": -1.0,
-        "slippage_avg": -5.0,
-        "slippage_total": -5.0,
-        "fills": 1,
+        "slippage_avg": -4.5,
+        "slippage_total": -9.0,
+        "fills": 2,
         "excluded": 0
       },
       "realized": -1.0
@@ -647,9 +672,9 @@
       "risk_pct": 0.05,
       "cap": 30.43,
       "max_positions": 2,
-      "at_risk": 7.58,
+      "at_risk": 10.12,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": 0.04,
       "stats": {
         "trades": 1,
         "win_rate": 100.0,
@@ -660,8 +685,8 @@
         "profit_factor": null,
         "total": 0.69,
         "slippage_avg": -0.05,
-        "slippage_total": -0.05,
-        "fills": 1,
+        "slippage_total": -0.11,
+        "fills": 2,
         "excluded": 0
       },
       "realized": 0.69
@@ -3281,31 +3306,20 @@
   },
   "zerodte": {
     "notes": {
-      "SPY": "Ticket built \u00b7 call/put: ticket built \u00b7 UPRO: ticket built",
+      "SPY": "Already traded today",
       "QQQ": "No 5-minute close past the 678.54 to 682.74 opening range on the VWAP side (last close 682.51, 10:00 bar)"
     },
     "detail": {
-      "SPY": {
-        "price": 739.32,
-        "or_high": 739.06,
-        "or_low": 736.27,
-        "vwap": 738.0666,
-        "daily_close": 734.44,
-        "daily_avg": 721.2725,
-        "m15_close": 738.785,
-        "m15_ema": 733.2402411018254,
-        "at": "10:05 AM"
-      },
       "QQQ": {
-        "price": 682.72,
+        "price": 682.62,
         "or_high": 682.74,
         "or_low": 678.54,
-        "vwap": 681.3393,
+        "vwap": 681.3953,
         "daily_close": 677.26,
         "daily_avg": 654.683,
         "m15_close": 682.215,
         "m15_ema": 675.5945452187087,
-        "at": "10:05 AM"
+        "at": "10:08 AM"
       }
     },
     "date": "2026-12-24"
@@ -3601,12 +3615,43 @@
       [
         "10:05",
         608.52
+      ],
+      [
+        "10:06",
+        608.52
+      ],
+      [
+        "10:07",
+        608.52
+      ],
+      [
+        "10:08",
+        599.06
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-24",
-    "series": {}
+    "series": {
+      "16": [
+        [
+          "10:08",
+          -8.0
+        ]
+      ],
+      "17": [
+        [
+          "10:08",
+          -1.5
+        ]
+      ],
+      "18": [
+        [
+          "10:08",
+          0.04
+        ]
+      ]
+    }
   },
   "stats": {
     "trades": 12,
@@ -3617,9 +3662,9 @@
     "breakeven_win_rate": 31.6,
     "profit_factor": 2.16,
     "total": 136.73,
-    "slippage_avg": -2.29,
-    "slippage_total": -27.53,
-    "fills": 12,
+    "slippage_avg": -2.37,
+    "slippage_total": -35.59,
+    "fills": 15,
     "excluded": 2
   },
   "closed": [
@@ -5771,6 +5816,21 @@
   ],
   "events": [
     {
+      "at": "2026-12-24T15:08:26+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): UPRO x2 shares at $126.44 at the market"
+    },
+    {
+      "at": "2026-12-24T15:08:26+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
+    },
+    {
+      "at": "2026-12-24T15:08:26+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
+    },
+    {
       "at": "2026-12-24T15:05:30+00:00",
       "agent": "Scanner",
       "text": "Live scan: 3 new setup(s)"
@@ -5879,21 +5939,6 @@
       "at": "2026-12-23T17:46:19+00:00",
       "agent": "Risk and journal",
       "text": "SPY 732 call is at 0 DTE. Exit or roll per the 14-day rule."
-    },
-    {
-      "at": "2026-12-23T17:46:19+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill (live prices): UPRO x1 shares at $122.70 at the market"
-    },
-    {
-      "at": "2026-12-23T17:46:18+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill (live prices): SPY 732 call at $0.51 at the market"
-    },
-    {
-      "at": "2026-12-23T17:46:18+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper fill (live prices): SPY 732/733 bull call at $0.28 at the market"
     }
   ]
 }
