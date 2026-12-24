@@ -176,6 +176,25 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0, l
             val = value(open_tr, b[0], S)
             pnl = val - FILL - open_tr["debit"]
             reason = None
+            lad = p.get("ladder")         # [(gain as a share of the debit, fraction of the original to sell), ...]
+            if lad:
+                st = open_tr.setdefault("st", 0)
+                open_tr.setdefault("banked", 0.0)
+                open_tr.setdefault("left", 1.0)
+                while st < len(lad) and pnl >= lad[st][0] * open_tr["debit"]:
+                    open_tr["banked"] += lad[st][1] * pnl
+                    open_tr["left"] -= lad[st][1]
+                    st += 1
+                open_tr["st"] = st
+                floor = None if st == 0 else (0.0 if st == 1 else lad[st - 2][0])
+                if floor is not None and pnl <= floor * open_tr["debit"]:
+                    reason = "ladder stop"
+                    pnl = open_tr["banked"] + open_tr["left"] * pnl
+                    out.append({"day": day, "sym": sym, "bull": open_tr["bull"], "t": open_tr["t"],
+                                "r": round(pnl / open_tr["debit"], 3), "usd": round(100 * pnl, 2), "why": reason,
+                                "debit": round(open_tr["debit"], 2)})
+                    open_tr = None
+                    continue
             part = p.get("partial")       # (fraction to sell, gain as a share of the debit)
             if part and not open_tr.get("tp1") and pnl >= part[1] * open_tr["debit"]:
                 open_tr["tp1"] = True
@@ -204,8 +223,8 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0, l
             if tclose >= mins("0000-00-00 " + p["time_exit"]):
                 reason = reason or "time"
             if reason:
-                if open_tr.get("tp1"):
-                    pnl = open_tr["banked"] + open_tr["left"] * pnl
+                if open_tr.get("tp1") or p.get("ladder"):
+                    pnl = open_tr.get("banked", 0.0) + open_tr.get("left", 1.0) * pnl
                 out.append({"day": day, "sym": sym, "bull": open_tr["bull"], "t": open_tr["t"],
                             "r": round(pnl / open_tr["debit"], 3), "usd": round(100 * pnl, 2), "why": reason,
                             "debit": round(open_tr["debit"], 2)})

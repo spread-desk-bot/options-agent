@@ -215,7 +215,7 @@ class Paper:
                                          qty, price, kind, tag=f"desk-{t['ticker'].lower()}")
         oid = self._oid(order)
         width = t.get("width") or 0
-        lv = levels(structure, price, qty=qty, width=width, sleeve=sleeve)
+        lv = levels(structure, price, qty=qty, width=width, sleeve=sleeve, ticker=t.get("ticker"))
         strikes = t.get("legs") if structure in ("bull_put", "bear_call", "iron_condor") else {}
         pid = self.j.add_position(**common, expiration=t["expiration"], credit=price, qty=qty,
                                   max_loss=lv["max_loss"], max_profit=lv["max_profit"], open_order_id=oid,
@@ -268,7 +268,7 @@ class Paper:
                 extra = dict(stop_price=stop, target_price=target)
                 lv = levels("stock", fill, shares=p.shares or p.qty, stop_price=stop, target_price=target)
             else:
-                lv = levels(p.structure, fill, qty=p.qty, width=p.width or 0, sleeve=p.sleeve)
+                lv = levels(p.structure, fill, qty=p.qty, width=p.width or 0, sleeve=p.sleeve, ticker=p.ticker)
             self.j.update_position(p.id, credit=fill, max_loss=lv["max_loss"], max_profit=lv["max_profit"],
                                    entry_net=lv["entry_net"], stop_at=lv["stop_at"], target_at=lv["target_at"],
                                    fill_model="repriced", **extra)
@@ -452,7 +452,7 @@ class Paper:
                     width = width_of({k: v for k, v in (("short_put", p.short_put), ("long_put", p.long_put),
                                                          ("short_call", p.short_call),
                                                          ("long_call", p.long_call)) if v is not None})
-                lv = levels(p.structure, fill, qty=p.qty, width=width or 0, sleeve=p.sleeve)
+                lv = levels(p.structure, fill, qty=p.qty, width=width or 0, sleeve=p.sleeve, ticker=p.ticker)
             self.j.update_position(p.id, status="open", credit=fill, max_loss=lv["max_loss"],
                                    max_profit=lv["max_profit"], entry_net=lv["entry_net"],
                                    stop_at=lv["stop_at"], target_at=lv["target_at"], fill_model="live", **extra)

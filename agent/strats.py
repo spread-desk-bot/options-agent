@@ -391,7 +391,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
             last = f"Spread costs ${natural * 100:.0f}, over the ${cap:.0f} cap"
             continue
         structure = "bull_call" if bull else "bear_put"
-        lv = levels(structure, mid, qty=qty, width=ZDTE_WIDTH, sleeve="zerodte")
+        lv = levels(structure, mid, qty=qty, width=ZDTE_WIDTH, sleeve="zerodte", ticker=ticker)
         trend = "up" if bull else "down"
         ctx = ctx or {}
         f2 = lambda x: "n/a" if x is None else f"{x:.2f}"
@@ -419,7 +419,8 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
              "ta_score": None, "signal": signal,
              "reason": (f"{ticker} {price:.2f} broke its opening range {'high' if bull else 'low'} "
                         f"{hi if bull else lo:.2f} with the 5-minute, 15-minute and daily trends all {trend}. "
-                        f"Buy the {lg.strike:g} {kind}, sell the {sh.strike:g}, expiring today. Stop at -50% of "
+                        f"Buy the {lg.strike:g} {kind}, sell the {sh.strike:g}, expiring today. Stop at "
+                        f"-{int(round(100 * -lv['stop_at'] / lv['max_loss']))}% of "
                         f"the debit, no profit cap, out by 3:30 PM.")}
         return t, "ok"
     return None, last

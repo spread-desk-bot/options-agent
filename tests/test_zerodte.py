@@ -195,3 +195,8 @@ def test_half_day_moves_the_end_of_day_times():
     finally:
         session.set_close("16:00")
     assert strats.zdte_window("SPY") == ((10, 0), (15, 0))
+
+
+def test_spy_orb_stop_is_30_pct_qqq_50():
+    assert levels("bull_call", 0.40, qty=1, width=1.0, sleeve="zerodte", ticker="SPY")["stop_at"] == -12.0
+    assert levels("bull_call", 0.40, qty=1, width=1.0, sleeve="zerodte", ticker="QQQ")["stop_at"] == -20.0
