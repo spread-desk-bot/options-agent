@@ -1,868 +1,34 @@
 {
-  "updated": "2026-12-24T11:10-05:00",
-  "slot": "scan",
+  "updated": "2026-12-24T11:14-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 73,
+    "message_id": 74,
     "chat_type": "private",
-    "at": "2026-12-24T10:16:24-05:00"
+    "at": "2026-12-24T11:14:19-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
     "goal": 1000,
     "goal_days": 182,
     "risk_pct": 0.2,
-    "cap": 121.7,
+    "cap": 146.15,
     "max_positions": 7,
     "total_risk_pct": 0.65,
     "start_date": "2026-12-11"
   },
-  "book_equity": 608.52,
-  "open_pnl": 43.38,
-  "equity": 651.9,
-  "at_risk": 374.12,
-  "positions": [
-    {
-      "id": 16,
-      "ticker": "SPY",
-      "label": "SPY 739/740 bull call",
-      "structure": "bull_call",
-      "status": "open",
-      "sleeve": "zerodte",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-24",
-      "dte": 0,
-      "credit": 0.46,
-      "qty": 4,
-      "shares": null,
-      "max_loss": 184.0,
-      "stop": -92.0,
-      "target": 205.2,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": 56.0,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-24T15:05:29+00:00",
-        "closed_at": null,
-        "planned": 0.47,
-        "fill": 0.46,
-        "fill_model": "live",
-        "slippage": -0.01,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "SPY261224C00739000",
-            "type": "call",
-            "strike": 739.0,
-            "side": "long"
-          },
-          {
-            "occ": "SPY261224C00740000",
-            "type": "call",
-            "strike": 740.0,
-            "side": "short"
-          }
-        ],
-        "max_profit": 216.0,
-        "stop_at": -92.0,
-        "target_at": 205.2,
-        "exit_dte": -1,
-        "hold_until": null,
-        "width": 1.0,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 739.76,
-        "value_now": 0.6,
-        "why": "SPY 739.32 broke its opening range high 739.06 with the 5-minute, 15-minute and daily trends all up. Buy the 739 call, sell the 740, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
-        "liquidity": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47",
-        "pop": 0.11,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 738.06"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 738.78 vs 20 EMA 733.24"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 734.44 vs 20-day average 721.27"
-          },
-          {
-            "check": "Entry window 10:00 AM to 3:00 PM",
-            "ok": true,
-            "saw": "10:05 AM"
-          },
-          {
-            "check": "Debit at most 60% of the $1 width",
-            "ok": true,
-            "saw": "$0.46 mid, $0.47 at the ask"
-          },
-          {
-            "check": "Both legs liquid",
-            "ok": true,
-            "saw": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 2 spy/qqq orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$184 vs $195 cap (32%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "SPY 739.32 broke its opening range high 739.06 with the 5-minute, 15-minute and daily trends all up. Buy the 739 call, sell the 740, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$184 at risk after this trade vs $396 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-24T15:05:29+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-24T15:08:26+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
-          },
-          {
-            "at": "2026-12-24T15:08:26+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 739 call at $0.93 debit"
-          },
-          {
-            "at": "2026-12-24T15:05:29+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-24T15:05:29+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 739/740 bull call at $0.47 debit"
-          }
-        ]
-      }
-    },
-    {
-      "id": 17,
-      "ticker": "SPY",
-      "label": "SPY 739 call",
-      "structure": "long_call",
-      "status": "open",
-      "sleeve": "orblong",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-24",
-      "dte": 0,
-      "credit": 0.89,
-      "qty": 1,
-      "shares": null,
-      "max_loss": 89.0,
-      "stop": -44.5,
-      "target": 1780.0,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": 5.0,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-24T15:05:30+00:00",
-        "closed_at": null,
-        "planned": 0.93,
-        "fill": 0.89,
-        "fill_model": "live",
-        "slippage": -0.04,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "SPY261224C00739000",
-            "type": "call",
-            "strike": 739.0,
-            "side": "long"
-          }
-        ],
-        "max_profit": null,
-        "stop_at": -44.5,
-        "target_at": 1780.0,
-        "exit_dte": -1,
-        "hold_until": null,
-        "width": 0.0,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 739.76,
-        "value_now": 0.94,
-        "why": "Same opening range breakout signal as the spread: 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up. Buy 1 739 call expiring today for about $0.93. Stop at half the premium, no profit cap, out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
-        "liquidity": "739C OI 12205 vol 275443 0.92/0.93",
-        "pop": null,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 738.06"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 738.78 vs 20 EMA 733.24"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 734.44 vs 20-day average 721.27"
-          },
-          {
-            "check": "Entry window 10:00 AM to 3:00 PM",
-            "ok": true,
-            "saw": "10:05 AM"
-          },
-          {
-            "check": "Within 4 strikes of the money and fits the budget",
-            "ok": true,
-            "saw": "739 call at $0.93 (cap $183), delta 0.13"
-          },
-          {
-            "check": "Liquid",
-            "ok": true,
-            "saw": "739C OI 12205 vol 275443 0.92/0.93"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 1 spy orb calls/puts slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$92 vs $183 cap (30%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "Same opening range breakout signal as the spread: 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up. Buy 1 739 call expiring today for about $0.93. Stop at half the premium, no profit cap, out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "739C OI 12205 vol 275443 0.92/0.93"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$280 at risk after this trade vs $396 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-24T15:05:29+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-24T15:08:26+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
-          },
-          {
-            "at": "2026-12-24T15:08:26+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 739 call at $0.93 debit"
-          },
-          {
-            "at": "2026-12-24T15:05:29+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-24T15:05:29+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: SPY 739/740 bull call at $0.47 debit"
-          }
-        ]
-      }
-    },
-    {
-      "id": 18,
-      "ticker": "UPRO",
-      "label": "UPRO x2 shares",
-      "structure": "stock",
-      "status": "open",
-      "sleeve": "lev3x",
-      "kind": "stock",
-      "mode": "paper",
-      "expiration": "2026-12-25",
-      "dte": null,
-      "credit": 126.44,
-      "qty": 2,
-      "shares": 2,
-      "max_loss": 10.12,
-      "stop": -10.12,
-      "target": 126.44,
-      "stop_price": 121.38,
-      "target_price": 189.66,
-      "pnl": 0.43,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-24T15:05:30+00:00",
-        "closed_at": null,
-        "planned": 126.47,
-        "fill": 126.44,
-        "fill_model": "live",
-        "slippage": -0.03,
-        "close_price": null,
-        "legs": [],
-        "max_profit": null,
-        "stop_at": -10.12,
-        "target_at": 126.44,
-        "exit_dte": null,
-        "hold_until": "2026-12-25",
-        "width": null,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 126.655,
-        "value_now": 126.655,
-        "why": "SPY opening range breakout up (5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up). Buy 2 UPRO (3x SPY) at $126.47. Stop 122.68 (3%), out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
-        "liquidity": "UPRO bid/ask 0.03%",
-        "pop": null,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 738.06"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 738.78 vs 20 EMA 733.24"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 734.44 vs 20-day average 721.27"
-          },
-          {
-            "check": "Entry window 10:00 AM to 3:00 PM",
-            "ok": true,
-            "saw": "10:05 AM"
-          },
-          {
-            "check": "UPRO bid/ask under 0.2%",
-            "ok": true,
-            "saw": "126.43 x 126.47"
-          },
-          {
-            "check": "Position up to half the account",
-            "ok": true,
-            "saw": "2 shares x $126.47 = $253; 3% stop risks $8"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "0 of 2 3x etf orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$8 vs $30 cap (5%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "SPY opening range breakout up (5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up). Buy 2 UPRO (3x SPY) at $126.47. Stop 122.68 (3%), out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "UPRO bid/ask 0.03%"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$289 at risk after this trade vs $396 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-24T15:05:30+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T15:08:26+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): UPRO x2 shares at $126.44 at the market"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
-          },
-          {
-            "at": "2026-12-24T15:05:30+00:00",
-            "agent": "Main agent",
-            "text": "Paper buy placed: UPRO x2 shares at $126.47"
-          }
-        ]
-      }
-    },
-    {
-      "id": 19,
-      "ticker": "QQQ",
-      "label": "QQQ 683/684 bull call",
-      "structure": "bull_call",
-      "status": "open",
-      "sleeve": "zerodte",
-      "kind": "debit",
-      "mode": "paper",
-      "expiration": "2026-12-24",
-      "dte": 0,
-      "credit": 0.4,
-      "qty": 2,
-      "shares": null,
-      "max_loss": 80.0,
-      "stop": -40.0,
-      "target": 114.0,
-      "stop_price": null,
-      "target_price": null,
-      "pnl": -18.0,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-24T15:15:31+00:00",
-        "closed_at": null,
-        "planned": 0.4,
-        "fill": 0.4,
-        "fill_model": "live",
-        "slippage": 0.0,
-        "close_price": null,
-        "legs": [
-          {
-            "occ": "QQQ261224C00683000",
-            "type": "call",
-            "strike": 683.0,
-            "side": "long"
-          },
-          {
-            "occ": "QQQ261224C00684000",
-            "type": "call",
-            "strike": 684.0,
-            "side": "short"
-          }
-        ],
-        "max_profit": 120.0,
-        "stop_at": -40.0,
-        "target_at": 114.0,
-        "exit_dte": -1,
-        "hold_until": null,
-        "width": 1.0,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 682.815,
-        "value_now": 0.31,
-        "why": "QQQ 682.86 broke its opening range high 682.74 with the 5-minute, 15-minute and daily trends all up. Buy the 683 call, sell the 684, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up",
-        "liquidity": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53",
-        "pop": 0.33,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "10:10 bar closed 683.17 vs range 678.54 to 682.74 (9:30 to 10:00); now 682.86"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 681.55"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 683.17 vs 20 EMA 676.32"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 677.26 vs 20-day average 654.68"
-          },
-          {
-            "check": "Entry window 10:00 AM to 11:30 AM",
-            "ok": true,
-            "saw": "10:15 AM"
-          },
-          {
-            "check": "Debit at most 60% of the $1 width",
-            "ok": true,
-            "saw": "$0.39 mid, $0.40 at the ask"
-          },
-          {
-            "check": "Both legs liquid",
-            "ok": true,
-            "saw": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "1 of 2 spy/qqq orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$78 vs $195 cap (32%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "QQQ 682.86 broke its opening range high 682.74 with the 5-minute, 15-minute and daily trends all up. Buy the 683 call, sell the 684, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$361 at risk after this trade vs $396 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-24T15:15:31+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T15:16:23+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): TQQQ x5 shares at $55.00 at the market"
-          },
-          {
-            "at": "2026-12-24T15:16:23+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): QQQ 683/684 bull call at $0.40 at the limit"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: TQQQ stock (3x etf orb)"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Paper buy placed: TQQQ x5 shares at $55.01"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Paper order placed: QQQ 683/684 bull call at $0.40 debit"
-          }
-        ]
-      }
-    },
-    {
-      "id": 20,
-      "ticker": "TQQQ",
-      "label": "TQQQ x5 shares",
-      "structure": "stock",
-      "status": "open",
-      "sleeve": "lev3x",
-      "kind": "stock",
-      "mode": "paper",
-      "expiration": "2026-12-25",
-      "dte": null,
-      "credit": 55.0,
-      "qty": 5,
-      "shares": 5,
-      "max_loss": 11.0,
-      "stop": -11.0,
-      "target": 137.5,
-      "stop_price": 52.8,
-      "target_price": 82.5,
-      "pnl": -0.05,
-      "distance_pct": null,
-      "tp_stage": 0,
-      "orig_qty": null,
-      "banked": 0,
-      "next_tp": null,
-      "next_tp_pct": null,
-      "detail": {
-        "opened_at": "2026-12-24T15:15:31+00:00",
-        "closed_at": null,
-        "planned": 55.01,
-        "fill": 55.0,
-        "fill_model": "live",
-        "slippage": -0.01,
-        "close_price": null,
-        "legs": [],
-        "max_profit": null,
-        "stop_at": -11.0,
-        "target_at": 137.5,
-        "exit_dte": null,
-        "hold_until": "2026-12-25",
-        "width": null,
-        "orig_qty": null,
-        "banked": null,
-        "underlying": 54.99,
-        "value_now": 54.99,
-        "why": "QQQ opening range breakout up (5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up). Buy 5 TQQQ (3x QQQ) at $55.01. Stop 53.36 (3%), out by 3:30 PM.",
-        "technicals": "5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up",
-        "liquidity": "TQQQ bid/ask 0.02%",
-        "pop": null,
-        "signal": [
-          {
-            "check": "A 5-minute bar closed past the opening range",
-            "ok": true,
-            "saw": "10:10 bar closed 683.17 vs range 678.54 to 682.74 (9:30 to 10:00); now 682.86"
-          },
-          {
-            "check": "On the upper side of VWAP",
-            "ok": true,
-            "saw": "VWAP 681.55"
-          },
-          {
-            "check": "15-minute trend up",
-            "ok": true,
-            "saw": "close 683.17 vs 20 EMA 676.32"
-          },
-          {
-            "check": "Daily trend up",
-            "ok": true,
-            "saw": "yesterday 677.26 vs 20-day average 654.68"
-          },
-          {
-            "check": "Entry window 10:00 AM to 11:30 AM",
-            "ok": true,
-            "saw": "10:15 AM"
-          },
-          {
-            "check": "TQQQ bid/ask under 0.2%",
-            "ok": true,
-            "saw": "55.00 x 55.01"
-          },
-          {
-            "check": "Position up to half the account",
-            "ok": true,
-            "saw": "5 shares x $55.01 = $275; 3% stop risks $8"
-          }
-        ],
-        "gate": [
-          {
-            "check": "1. Open slot",
-            "passed": true,
-            "detail": "1 of 2 3x etf orb slots used"
-          },
-          {
-            "check": "2. Max loss under cap",
-            "passed": true,
-            "detail": "$8 vs $30 cap (5%)"
-          },
-          {
-            "check": "3. Not correlated",
-            "passed": true,
-            "detail": "Different sector or direction from open positions"
-          },
-          {
-            "check": "4. No earnings before exit",
-            "passed": true,
-            "detail": "ETF, no earnings"
-          },
-          {
-            "check": "5. Setup rules",
-            "passed": true,
-            "detail": "QQQ opening range breakout up (5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up). Buy 5 TQQQ (3x QQQ) at $55.01. Stop 53.36 (3%), out by 3:30 PM."
-          },
-          {
-            "check": "5b. Technical confluence",
-            "passed": true,
-            "detail": "None pts. 5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up"
-          },
-          {
-            "check": "6. Volume and bid/ask",
-            "passed": true,
-            "detail": "TQQQ bid/ask 0.02%"
-          },
-          {
-            "check": "7. Total account risk",
-            "passed": true,
-            "detail": "$371 at risk after this trade vs $396 limit (65%)"
-          }
-        ],
-        "ticket_at": "2026-12-24T15:15:31+00:00",
-        "ta_score": null,
-        "events": [
-          {
-            "at": "2026-12-24T15:16:23+00:00",
-            "agent": "Risk and journal",
-            "text": "Paper fill (live prices): TQQQ x5 shares at $55.00 at the market"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Live scan placed a paper order: TQQQ stock (3x etf orb)"
-          },
-          {
-            "at": "2026-12-24T15:15:31+00:00",
-            "agent": "Main agent",
-            "text": "Paper buy placed: TQQQ x5 shares at $55.01"
-          }
-        ]
-      }
-    }
-  ],
+  "book_equity": 730.74,
+  "open_pnl": 130.8,
+  "equity": 861.54,
+  "at_risk": 0,
+  "positions": [],
   "sleeves": {
     "credit": {
       "label": "Bear call spreads",
       "risk_pct": 0.2,
-      "cap": 121.7,
+      "cap": 146.15,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -886,7 +52,7 @@
     "debit": {
       "label": "Debit spreads and butterflies",
       "risk_pct": 0.15,
-      "cap": 91.28,
+      "cap": 109.61,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -910,7 +76,7 @@
     "options": {
       "label": "Calls and puts",
       "risk_pct": 0.1,
-      "cap": 60.85,
+      "cap": 73.07,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -934,7 +100,7 @@
     "momentum": {
       "label": "Momentum stocks",
       "risk_pct": 0.05,
-      "cap": 30.43,
+      "cap": 36.54,
       "max_positions": 2,
       "at_risk": 0,
       "active": false,
@@ -958,79 +124,79 @@
     "zerodte": {
       "label": "SPY/QQQ ORB",
       "risk_pct": 0.32,
-      "cap": 194.73,
+      "cap": 233.84,
       "max_positions": 2,
-      "at_risk": 264.0,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 38.0,
+      "open_pnl": 0,
       "stats": {
-        "trades": 6,
-        "win_rate": 66.7,
-        "avg_win": 60.25,
+        "trades": 8,
+        "win_rate": 75.0,
+        "avg_win": 55.5,
         "avg_loss": -49.5,
-        "expectancy": 23.67,
-        "breakeven_win_rate": 45.1,
-        "profit_factor": 2.43,
-        "total": 142.0,
+        "expectancy": 29.25,
+        "breakeven_win_rate": 47.1,
+        "profit_factor": 3.36,
+        "total": 234.0,
         "slippage_avg": -3.25,
         "slippage_total": -26.0,
         "fills": 8,
         "excluded": 0
       },
-      "realized": 142.0
+      "realized": 234.0
     },
     "orblong": {
       "label": "SPY ORB calls/puts",
       "risk_pct": 0.3,
-      "cap": 182.56,
+      "cap": 219.22,
       "max_positions": 1,
-      "at_risk": 89.0,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 5.0,
+      "open_pnl": 0,
       "stats": {
-        "trades": 1,
-        "win_rate": 0.0,
-        "avg_win": null,
+        "trades": 2,
+        "win_rate": 50.0,
+        "avg_win": 29.0,
         "avg_loss": -1.0,
-        "expectancy": -1.0,
-        "breakeven_win_rate": null,
-        "profit_factor": null,
-        "total": -1.0,
+        "expectancy": 14.0,
+        "breakeven_win_rate": 3.3,
+        "profit_factor": 29.0,
+        "total": 28.0,
         "slippage_avg": -4.5,
         "slippage_total": -9.0,
         "fills": 2,
         "excluded": 0
       },
-      "realized": -1.0
+      "realized": 28.0
     },
     "lev3x": {
       "label": "3x ETF ORB",
       "risk_pct": 0.05,
-      "cap": 30.43,
+      "cap": 36.54,
       "max_positions": 2,
-      "at_risk": 21.12,
+      "at_risk": 0,
       "active": true,
-      "open_pnl": 0.38,
+      "open_pnl": 0,
       "stats": {
-        "trades": 1,
+        "trades": 3,
         "win_rate": 100.0,
-        "avg_win": 0.69,
+        "avg_win": 0.64,
         "avg_loss": null,
-        "expectancy": 0.69,
+        "expectancy": 0.64,
         "breakeven_win_rate": null,
         "profit_factor": null,
-        "total": 0.69,
+        "total": 1.91,
         "slippage_avg": -0.05,
         "slippage_total": -0.16,
         "fills": 3,
         "excluded": 0
       },
-      "realized": 0.69
+      "realized": 1.91
     },
     "swing": {
       "label": "Swing call spreads",
       "risk_pct": 0.32,
-      "cap": 194.73,
+      "cap": 233.84,
       "max_positions": 1,
       "at_risk": 0,
       "active": true,
@@ -3862,1235 +3028,937 @@
       [
         "11:10",
         651.9
+      ],
+      [
+        "11:11",
+        661.1
+      ],
+      [
+        "11:12",
+        739.78
+      ],
+      [
+        "11:13",
+        747.85
+      ],
+      [
+        "11:14",
+        861.54
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-24",
-    "series": {
-      "16": [
-        [
-          "10:08",
-          -8.0
-        ],
-        [
-          "10:09",
-          -4.0
-        ],
-        [
-          "10:10",
-          4.0
-        ],
-        [
-          "10:11",
-          12.0
-        ],
-        [
-          "10:12",
-          24.0
-        ],
-        [
-          "10:13",
-          32.0
-        ],
-        [
-          "10:14",
-          40.0
-        ],
-        [
-          "10:15",
-          46.0
-        ],
-        [
-          "10:16",
-          48.0
-        ],
-        [
-          "10:17",
-          50.0
-        ],
-        [
-          "10:18",
-          46.0
-        ],
-        [
-          "10:19",
-          32.0
-        ],
-        [
-          "10:20",
-          8.0
-        ],
-        [
-          "10:21",
-          12.0
-        ],
-        [
-          "10:22",
-          -4.0
-        ],
-        [
-          "10:23",
-          14.0
-        ],
-        [
-          "10:24",
-          20.0
-        ],
-        [
-          "10:25",
-          16.0
-        ],
-        [
-          "10:26",
-          28.0
-        ],
-        [
-          "10:27",
-          24.0
-        ],
-        [
-          "10:28",
-          28.0
-        ],
-        [
-          "10:29",
-          44.0
-        ],
-        [
-          "10:30",
-          34.0
-        ],
-        [
-          "10:31",
-          52.0
-        ],
-        [
-          "10:32",
-          36.0
-        ],
-        [
-          "10:33",
-          56.0
-        ],
-        [
-          "10:34",
-          64.0
-        ],
-        [
-          "10:35",
-          72.0
-        ],
-        [
-          "10:36",
-          74.0
-        ],
-        [
-          "10:37",
-          56.0
-        ],
-        [
-          "10:38",
-          44.0
-        ],
-        [
-          "10:39",
-          28.0
-        ],
-        [
-          "10:40",
-          40.0
-        ],
-        [
-          "10:41",
-          32.0
-        ],
-        [
-          "10:42",
-          60.0
-        ],
-        [
-          "10:43",
-          60.0
-        ],
-        [
-          "10:44",
-          64.0
-        ],
-        [
-          "10:45",
-          58.0
-        ],
-        [
-          "10:46",
-          70.0
-        ],
-        [
-          "10:47",
-          86.0
-        ],
-        [
-          "10:48",
-          66.0
-        ],
-        [
-          "10:49",
-          68.0
-        ],
-        [
-          "10:50",
-          56.0
-        ],
-        [
-          "10:51",
-          64.0
-        ],
-        [
-          "10:52",
-          68.0
-        ],
-        [
-          "10:53",
-          74.0
-        ],
-        [
-          "10:54",
-          80.0
-        ],
-        [
-          "10:55",
-          74.0
-        ],
-        [
-          "10:56",
-          76.0
-        ],
-        [
-          "10:57",
-          76.0
-        ],
-        [
-          "10:58",
-          78.0
-        ],
-        [
-          "10:59",
-          76.0
-        ],
-        [
-          "11:00",
-          30.0
-        ],
-        [
-          "11:01",
-          18.0
-        ],
-        [
-          "11:02",
-          32.0
-        ],
-        [
-          "11:03",
-          28.0
-        ],
-        [
-          "11:04",
-          40.0
-        ],
-        [
-          "11:05",
-          36.0
-        ],
-        [
-          "11:06",
-          36.0
-        ],
-        [
-          "11:07",
-          44.0
-        ],
-        [
-          "11:08",
-          40.0
-        ],
-        [
-          "11:09",
-          24.0
-        ],
-        [
-          "11:10",
-          56.0
-        ]
-      ],
-      "17": [
-        [
-          "10:08",
-          -1.5
-        ],
-        [
-          "10:09",
-          -0.5
-        ],
-        [
-          "10:10",
-          3.5
-        ],
-        [
-          "10:11",
-          7.5
-        ],
-        [
-          "10:12",
-          13.5
-        ],
-        [
-          "10:13",
-          22.5
-        ],
-        [
-          "10:14",
-          26.5
-        ],
-        [
-          "10:15",
-          34.0
-        ],
-        [
-          "10:16",
-          32.5
-        ],
-        [
-          "10:17",
-          32.5
-        ],
-        [
-          "10:18",
-          31.0
-        ],
-        [
-          "10:19",
-          16.5
-        ],
-        [
-          "10:20",
-          1.5
-        ],
-        [
-          "10:21",
-          5.5
-        ],
-        [
-          "10:22",
-          -3.5
-        ],
-        [
-          "10:23",
-          5.5
-        ],
-        [
-          "10:24",
-          8.5
-        ],
-        [
-          "10:25",
-          4.5
-        ],
-        [
-          "10:26",
-          12.5
-        ],
-        [
-          "10:27",
-          10.5
-        ],
-        [
-          "10:28",
-          11.5
-        ],
-        [
-          "10:29",
-          18.5
-        ],
-        [
-          "10:30",
-          13.5
-        ],
-        [
-          "10:31",
-          22.5
-        ],
-        [
-          "10:32",
-          16.5
-        ],
-        [
-          "10:33",
-          22.5
-        ],
-        [
-          "10:34",
-          30.0
-        ],
-        [
-          "10:35",
-          36.5
-        ],
-        [
-          "10:36",
-          40.0
-        ],
-        [
-          "10:37",
-          22.5
-        ],
-        [
-          "10:38",
-          19.5
-        ],
-        [
-          "10:39",
-          8.5
-        ],
-        [
-          "10:40",
-          14.5
-        ],
-        [
-          "10:41",
-          5.5
-        ],
-        [
-          "10:42",
-          24.5
-        ],
-        [
-          "10:43",
-          25.5
-        ],
-        [
-          "10:44",
-          26.5
-        ],
-        [
-          "10:45",
-          23.5
-        ],
-        [
-          "10:46",
-          30.0
-        ],
-        [
-          "10:47",
-          37.5
-        ],
-        [
-          "10:48",
-          24.0
-        ],
-        [
-          "10:49",
-          24.5
-        ],
-        [
-          "10:50",
-          16.5
-        ],
-        [
-          "10:51",
-          21.5
-        ],
-        [
-          "10:52",
-          24.5
-        ],
-        [
-          "10:53",
-          26.0
-        ],
-        [
-          "10:54",
-          30.5
-        ],
-        [
-          "10:55",
-          25.0
-        ],
-        [
-          "10:56",
-          25.5
-        ],
-        [
-          "10:57",
-          26.5
-        ],
-        [
-          "10:58",
-          27.0
-        ],
-        [
-          "10:59",
-          24.5
-        ],
-        [
-          "11:00",
-          -2.0
-        ],
-        [
-          "11:01",
-          -10.0
-        ],
-        [
-          "11:02",
-          -9.5
-        ],
-        [
-          "11:03",
-          -6.5
-        ],
-        [
-          "11:04",
-          -1.0
-        ],
-        [
-          "11:05",
-          -4.0
-        ],
-        [
-          "11:06",
-          -2.5
-        ],
-        [
-          "11:07",
-          1.5
-        ],
-        [
-          "11:08",
-          -2.5
-        ],
-        [
-          "11:09",
-          -10.5
-        ],
-        [
-          "11:10",
-          5.0
-        ]
-      ],
-      "18": [
-        [
-          "10:08",
-          0.04
-        ],
-        [
-          "10:09",
-          0.04
-        ],
-        [
-          "10:10",
-          -0.02
-        ],
-        [
-          "10:11",
-          0.12
-        ],
-        [
-          "10:12",
-          0.2
-        ],
-        [
-          "10:13",
-          0.34
-        ],
-        [
-          "10:14",
-          0.51
-        ],
-        [
-          "10:15",
-          0.62
-        ],
-        [
-          "10:16",
-          0.6
-        ],
-        [
-          "10:17",
-          0.46
-        ],
-        [
-          "10:18",
-          0.54
-        ],
-        [
-          "10:19",
-          0.38
-        ],
-        [
-          "10:20",
-          0.12
-        ],
-        [
-          "10:21",
-          0.1
-        ],
-        [
-          "10:22",
-          -0.01
-        ],
-        [
-          "10:23",
-          0.11
-        ],
-        [
-          "10:24",
-          0.21
-        ],
-        [
-          "10:25",
-          0.14
-        ],
-        [
-          "10:26",
-          0.3
-        ],
-        [
-          "10:27",
-          0.31
-        ],
-        [
-          "10:28",
-          0.31
-        ],
-        [
-          "10:29",
-          0.46
-        ],
-        [
-          "10:30",
-          0.37
-        ],
-        [
-          "10:31",
-          0.46
-        ],
-        [
-          "10:32",
-          0.42
-        ],
-        [
-          "10:33",
-          0.55
-        ],
-        [
-          "10:34",
-          0.64
-        ],
-        [
-          "10:35",
-          0.72
-        ],
-        [
-          "10:36",
-          0.78
-        ],
-        [
-          "10:37",
-          0.53
-        ],
-        [
-          "10:38",
-          0.56
-        ],
-        [
-          "10:39",
-          0.36
-        ],
-        [
-          "10:40",
-          0.42
-        ],
-        [
-          "10:41",
-          0.28
-        ],
-        [
-          "10:42",
-          0.52
-        ],
-        [
-          "10:43",
-          0.62
-        ],
-        [
-          "10:44",
-          0.6
-        ],
-        [
-          "10:45",
-          0.61
-        ],
-        [
-          "10:46",
-          0.66
-        ],
-        [
-          "10:47",
-          0.76
-        ],
-        [
-          "10:48",
-          0.7
-        ],
-        [
-          "10:49",
-          0.61
-        ],
-        [
-          "10:50",
-          0.6
-        ],
-        [
-          "10:51",
-          0.56
-        ],
-        [
-          "10:52",
-          0.63
-        ],
-        [
-          "10:53",
-          0.68
-        ],
-        [
-          "10:54",
-          0.71
-        ],
-        [
-          "10:55",
-          0.64
-        ],
-        [
-          "10:56",
-          0.66
-        ],
-        [
-          "10:57",
-          0.66
-        ],
-        [
-          "10:58",
-          0.64
-        ],
-        [
-          "10:59",
-          0.64
-        ],
-        [
-          "11:00",
-          0.26
-        ],
-        [
-          "11:01",
-          -0.02
-        ],
-        [
-          "11:02",
-          0.05
-        ],
-        [
-          "11:03",
-          0.22
-        ],
-        [
-          "11:04",
-          0.35
-        ],
-        [
-          "11:05",
-          0.38
-        ],
-        [
-          "11:06",
-          0.24
-        ],
-        [
-          "11:07",
-          0.4
-        ],
-        [
-          "11:08",
-          0.31
-        ],
-        [
-          "11:09",
-          0.21
-        ],
-        [
-          "11:10",
-          0.43
-        ]
-      ],
-      "19": [
-        [
-          "10:16",
-          -4.0
-        ],
-        [
-          "10:17",
-          -4.0
-        ],
-        [
-          "10:18",
-          -6.0
-        ],
-        [
-          "10:19",
-          -18.0
-        ],
-        [
-          "10:20",
-          -28.0
-        ],
-        [
-          "10:21",
-          -20.0
-        ],
-        [
-          "10:22",
-          -22.0
-        ],
-        [
-          "10:23",
-          -20.0
-        ],
-        [
-          "10:24",
-          -18.0
-        ],
-        [
-          "10:25",
-          -16.0
-        ],
-        [
-          "10:26",
-          -16.0
-        ],
-        [
-          "10:27",
-          -16.0
-        ],
-        [
-          "10:28",
-          -18.0
-        ],
-        [
-          "10:29",
-          -22.0
-        ],
-        [
-          "10:30",
-          -24.0
-        ],
-        [
-          "10:31",
-          -16.0
-        ],
-        [
-          "10:32",
-          -20.0
-        ],
-        [
-          "10:33",
-          -14.0
-        ],
-        [
-          "10:34",
-          -10.0
-        ],
-        [
-          "10:35",
-          -6.0
-        ],
-        [
-          "10:36",
-          -2.0
-        ],
-        [
-          "10:37",
-          -16.0
-        ],
-        [
-          "10:38",
-          -22.0
-        ],
-        [
-          "10:39",
-          -26.0
-        ],
-        [
-          "10:40",
-          -24.0
-        ],
-        [
-          "10:41",
-          -30.0
-        ],
-        [
-          "10:42",
-          -16.0
-        ],
-        [
-          "10:43",
-          -22.0
-        ],
-        [
-          "10:44",
-          -20.0
-        ],
-        [
-          "10:45",
-          -18.0
-        ],
-        [
-          "10:46",
-          -20.0
-        ],
-        [
-          "10:47",
-          -16.0
-        ],
-        [
-          "10:48",
-          -26.0
-        ],
-        [
-          "10:49",
-          -26.0
-        ],
-        [
-          "10:50",
-          -26.0
-        ],
-        [
-          "10:51",
-          -20.0
-        ],
-        [
-          "10:52",
-          -20.0
-        ],
-        [
-          "10:53",
-          -18.0
-        ],
-        [
-          "10:54",
-          -14.0
-        ],
-        [
-          "10:55",
-          -24.0
-        ],
-        [
-          "10:56",
-          -20.0
-        ],
-        [
-          "10:57",
-          -24.0
-        ],
-        [
-          "10:58",
-          -22.0
-        ],
-        [
-          "10:59",
-          -20.0
-        ],
-        [
-          "11:00",
-          -32.0
-        ],
-        [
-          "11:01",
-          -34.0
-        ],
-        [
-          "11:02",
-          -32.0
-        ],
-        [
-          "11:03",
-          -28.0
-        ],
-        [
-          "11:04",
-          -26.0
-        ],
-        [
-          "11:05",
-          -24.0
-        ],
-        [
-          "11:06",
-          -18.0
-        ],
-        [
-          "11:07",
-          -20.0
-        ],
-        [
-          "11:08",
-          -22.0
-        ],
-        [
-          "11:09",
-          -22.0
-        ],
-        [
-          "11:10",
-          -18.0
-        ]
-      ],
-      "20": [
-        [
-          "10:16",
-          0.0
-        ],
-        [
-          "10:17",
-          -0.15
-        ],
-        [
-          "10:18",
-          -0.15
-        ],
-        [
-          "10:19",
-          -0.55
-        ],
-        [
-          "10:20",
-          -0.95
-        ],
-        [
-          "10:21",
-          -0.7
-        ],
-        [
-          "10:22",
-          -0.75
-        ],
-        [
-          "10:23",
-          -0.6
-        ],
-        [
-          "10:24",
-          -0.4
-        ],
-        [
-          "10:25",
-          -0.35
-        ],
-        [
-          "10:26",
-          -0.33
-        ],
-        [
-          "10:27",
-          -0.38
-        ],
-        [
-          "10:28",
-          -0.42
-        ],
-        [
-          "10:29",
-          -0.52
-        ],
-        [
-          "10:30",
-          -0.65
-        ],
-        [
-          "10:31",
-          -0.35
-        ],
-        [
-          "10:32",
-          -0.43
-        ],
-        [
-          "10:33",
-          -0.3
-        ],
-        [
-          "10:34",
-          -0.12
-        ],
-        [
-          "10:35",
-          0.0
-        ],
-        [
-          "10:36",
-          0.23
-        ],
-        [
-          "10:37",
-          -0.32
-        ],
-        [
-          "10:38",
-          -0.47
-        ],
-        [
-          "10:39",
-          -0.67
-        ],
-        [
-          "10:40",
-          -0.58
-        ],
-        [
-          "10:41",
-          -0.78
-        ],
-        [
-          "10:42",
-          -0.29
-        ],
-        [
-          "10:43",
-          -0.4
-        ],
-        [
-          "10:44",
-          -0.34
-        ],
-        [
-          "10:45",
-          -0.27
-        ],
-        [
-          "10:46",
-          -0.32
-        ],
-        [
-          "10:47",
-          -0.2
-        ],
-        [
-          "10:48",
-          -0.5
-        ],
-        [
-          "10:49",
-          -0.4
-        ],
-        [
-          "10:50",
-          -0.47
-        ],
-        [
-          "10:51",
-          -0.25
-        ],
-        [
-          "10:52",
-          -0.22
-        ],
-        [
-          "10:53",
-          -0.15
-        ],
-        [
-          "10:54",
-          -0.08
-        ],
-        [
-          "10:55",
-          -0.25
-        ],
-        [
-          "10:56",
-          -0.24
-        ],
-        [
-          "10:57",
-          -0.26
-        ],
-        [
-          "10:58",
-          -0.24
-        ],
-        [
-          "10:59",
-          -0.19
-        ],
-        [
-          "11:00",
-          -0.58
-        ],
-        [
-          "11:01",
-          -0.67
-        ],
-        [
-          "11:02",
-          -0.63
-        ],
-        [
-          "11:03",
-          -0.44
-        ],
-        [
-          "11:04",
-          -0.3
-        ],
-        [
-          "11:05",
-          -0.2
-        ],
-        [
-          "11:06",
-          -0.12
-        ],
-        [
-          "11:07",
-          -0.12
-        ],
-        [
-          "11:08",
-          -0.15
-        ],
-        [
-          "11:09",
-          -0.23
-        ],
-        [
-          "11:10",
-          -0.05
-        ]
-      ]
-    }
+    "series": {}
   },
   "stats": {
-    "trades": 12,
-    "win_rate": 50.0,
-    "avg_win": 42.38,
+    "trades": 17,
+    "win_rate": 64.7,
+    "avg_win": 34.23,
     "avg_loss": -19.59,
-    "expectancy": 11.39,
-    "breakeven_win_rate": 31.6,
-    "profit_factor": 2.16,
-    "total": 136.73,
+    "expectancy": 15.23,
+    "breakeven_win_rate": 36.4,
+    "profit_factor": 3.2,
+    "total": 258.95,
     "slippage_avg": -2.1,
     "slippage_total": -35.64,
     "fills": 17,
     "excluded": 2
   },
   "closed": [
+    {
+      "id": 19,
+      "ticker": "QQQ",
+      "label": "QQQ 683/684 bull call",
+      "closed_at": "2026-12-24T16:14:19+00:00",
+      "realized": 4.0,
+      "exit_reason": "manual",
+      "credit": 0.4,
+      "debit": 0.42,
+      "mode": "paper",
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 2,
+      "shares": null,
+      "max_loss": 80.0,
+      "expiration": "2026-12-24",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -40.0,
+      "target": 114.0,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-24T15:15:31+00:00",
+        "closed_at": "2026-12-24T16:14:19+00:00",
+        "planned": 0.4,
+        "fill": 0.4,
+        "fill_model": "live",
+        "slippage": 0.0,
+        "close_price": 0.42,
+        "legs": [
+          {
+            "occ": "QQQ261224C00683000",
+            "type": "call",
+            "strike": 683.0,
+            "side": "long"
+          },
+          {
+            "occ": "QQQ261224C00684000",
+            "type": "call",
+            "strike": 684.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 120.0,
+        "stop_at": -40.0,
+        "target_at": 114.0,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "QQQ 682.86 broke its opening range high 682.74 with the 5-minute, 15-minute and daily trends all up. Buy the 683 call, sell the 684, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up",
+        "liquidity": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53",
+        "pop": 0.33,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "10:10 bar closed 683.17 vs range 678.54 to 682.74 (9:30 to 10:00); now 682.86"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 681.55"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 683.17 vs 20 EMA 676.32"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 677.26 vs 20-day average 654.68"
+          },
+          {
+            "check": "Entry window 10:00 AM to 11:30 AM",
+            "ok": true,
+            "saw": "10:15 AM"
+          },
+          {
+            "check": "Debit at most 60% of the $1 width",
+            "ok": true,
+            "saw": "$0.39 mid, $0.40 at the ask"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "1 of 2 spy/qqq orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$78 vs $195 cap (32%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "QQQ 682.86 broke its opening range high 682.74 with the 5-minute, 15-minute and daily trends all up. Buy the 683 call, sell the 684, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "683C OI 6676 vol 168301 0.90/0.92; 684C OI 6476 vol 119216 0.52/0.53"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$361 at risk after this trade vs $396 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-24T15:15:31+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T16:14:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): TQQQ x5 shares sold at the bid $55.10, +0"
+          },
+          {
+            "at": "2026-12-24T16:14:19+00:00",
+            "agent": "Risk and journal",
+            "text": "TQQQ x5 shares: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T16:14:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): QQQ 683/684 bull call sold at the bid $0.42, +4"
+          },
+          {
+            "at": "2026-12-24T16:14:18+00:00",
+            "agent": "Risk and journal",
+            "text": "QQQ 683/684 bull call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T15:16:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): TQQQ x5 shares at $55.00 at the market"
+          },
+          {
+            "at": "2026-12-24T15:16:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): QQQ 683/684 bull call at $0.40 at the limit"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: TQQQ stock (3x etf orb)"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: TQQQ x5 shares at $55.01"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: QQQ 683/684 bull call at $0.40 debit"
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "ticker": "TQQQ",
+      "label": "TQQQ x5 shares",
+      "closed_at": "2026-12-24T16:14:19+00:00",
+      "realized": 0.5,
+      "exit_reason": "manual",
+      "credit": 55.0,
+      "debit": 55.1,
+      "mode": "paper",
+      "sleeve": "lev3x",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 5,
+      "shares": 5,
+      "max_loss": 11.0,
+      "expiration": "2026-12-25",
+      "stop_price": 52.8,
+      "target_price": 82.5,
+      "stop": -11.0,
+      "target": 137.5,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-24T15:15:31+00:00",
+        "closed_at": "2026-12-24T16:14:19+00:00",
+        "planned": 55.01,
+        "fill": 55.0,
+        "fill_model": "live",
+        "slippage": -0.01,
+        "close_price": 55.1,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -11.0,
+        "target_at": 137.5,
+        "exit_dte": null,
+        "hold_until": "2026-12-25",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "QQQ opening range breakout up (5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up). Buy 5 TQQQ (3x QQQ) at $55.01. Stop 53.36 (3%), out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up",
+        "liquidity": "TQQQ bid/ask 0.02%",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "10:10 bar closed 683.17 vs range 678.54 to 682.74 (9:30 to 10:00); now 682.86"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 681.55"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 683.17 vs 20 EMA 676.32"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 677.26 vs 20-day average 654.68"
+          },
+          {
+            "check": "Entry window 10:00 AM to 11:30 AM",
+            "ok": true,
+            "saw": "10:15 AM"
+          },
+          {
+            "check": "TQQQ bid/ask under 0.2%",
+            "ok": true,
+            "saw": "55.00 x 55.01"
+          },
+          {
+            "check": "Position up to half the account",
+            "ok": true,
+            "saw": "5 shares x $55.01 = $275; 3% stop risks $8"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "1 of 2 3x etf orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$8 vs $30 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "QQQ opening range breakout up (5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up). Buy 5 TQQQ (3x QQQ) at $55.01. Stop 53.36 (3%), out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 682.74, above VWAP 681.55; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "TQQQ bid/ask 0.02%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$371 at risk after this trade vs $396 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-24T15:15:31+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T16:14:19+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): TQQQ x5 shares sold at the bid $55.10, +0"
+          },
+          {
+            "at": "2026-12-24T16:14:19+00:00",
+            "agent": "Risk and journal",
+            "text": "TQQQ x5 shares: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T15:16:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): TQQQ x5 shares at $55.00 at the market"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: TQQQ stock (3x etf orb)"
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: TQQQ x5 shares at $55.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "ticker": "UPRO",
+      "label": "UPRO x2 shares",
+      "closed_at": "2026-12-24T16:14:18+00:00",
+      "realized": 0.72,
+      "exit_reason": "manual",
+      "credit": 126.44,
+      "debit": 126.8,
+      "mode": "paper",
+      "sleeve": "lev3x",
+      "structure": "stock",
+      "kind": "stock",
+      "qty": 2,
+      "shares": 2,
+      "max_loss": 10.12,
+      "expiration": "2026-12-25",
+      "stop_price": 121.38,
+      "target_price": 189.66,
+      "stop": -10.12,
+      "target": 126.44,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-24T15:05:30+00:00",
+        "closed_at": "2026-12-24T16:14:18+00:00",
+        "planned": 126.47,
+        "fill": 126.44,
+        "fill_model": "live",
+        "slippage": -0.03,
+        "close_price": 126.8,
+        "legs": [],
+        "max_profit": null,
+        "stop_at": -10.12,
+        "target_at": 126.44,
+        "exit_dte": null,
+        "hold_until": "2026-12-25",
+        "width": null,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY opening range breakout up (5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up). Buy 2 UPRO (3x SPY) at $126.47. Stop 122.68 (3%), out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
+        "liquidity": "UPRO bid/ask 0.03%",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 738.06"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 738.78 vs 20 EMA 733.24"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 734.44 vs 20-day average 721.27"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "10:05 AM"
+          },
+          {
+            "check": "UPRO bid/ask under 0.2%",
+            "ok": true,
+            "saw": "126.43 x 126.47"
+          },
+          {
+            "check": "Position up to half the account",
+            "ok": true,
+            "saw": "2 shares x $126.47 = $253; 3% stop risks $8"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 3x etf orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$8 vs $30 cap (5%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY opening range breakout up (5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up). Buy 2 UPRO (3x SPY) at $126.47. Stop 122.68 (3%), out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "UPRO bid/ask 0.03%"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$289 at risk after this trade vs $396 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-24T15:05:30+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T16:14:18+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): UPRO x2 shares sold at the bid $126.80, +1"
+          },
+          {
+            "at": "2026-12-24T16:14:18+00:00",
+            "agent": "Risk and journal",
+            "text": "UPRO x2 shares: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): UPRO x2 shares at $126.44 at the market"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: UPRO stock (3x etf orb)"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Paper buy placed: UPRO x2 shares at $126.47"
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "ticker": "SPY",
+      "label": "SPY 739/740 bull call",
+      "closed_at": "2026-12-24T16:14:17+00:00",
+      "realized": 88.0,
+      "exit_reason": "manual",
+      "credit": 0.46,
+      "debit": 0.68,
+      "mode": "paper",
+      "sleeve": "zerodte",
+      "structure": "bull_call",
+      "kind": "debit",
+      "qty": 4,
+      "shares": null,
+      "max_loss": 184.0,
+      "expiration": "2026-12-24",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -92.0,
+      "target": 205.2,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-24T15:05:29+00:00",
+        "closed_at": "2026-12-24T16:14:17+00:00",
+        "planned": 0.47,
+        "fill": 0.46,
+        "fill_model": "live",
+        "slippage": -0.01,
+        "close_price": 0.68,
+        "legs": [
+          {
+            "occ": "SPY261224C00739000",
+            "type": "call",
+            "strike": 739.0,
+            "side": "long"
+          },
+          {
+            "occ": "SPY261224C00740000",
+            "type": "call",
+            "strike": 740.0,
+            "side": "short"
+          }
+        ],
+        "max_profit": 216.0,
+        "stop_at": -92.0,
+        "target_at": 205.2,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 1.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "SPY 739.32 broke its opening range high 739.06 with the 5-minute, 15-minute and daily trends all up. Buy the 739 call, sell the 740, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
+        "liquidity": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47",
+        "pop": 0.11,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 738.06"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 738.78 vs 20 EMA 733.24"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 734.44 vs 20-day average 721.27"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "10:05 AM"
+          },
+          {
+            "check": "Debit at most 60% of the $1 width",
+            "ok": true,
+            "saw": "$0.46 mid, $0.47 at the ask"
+          },
+          {
+            "check": "Both legs liquid",
+            "ok": true,
+            "saw": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 2 spy/qqq orb slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$184 vs $195 cap (32%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "SPY 739.32 broke its opening range high 739.06 with the 5-minute, 15-minute and daily trends all up. Buy the 739 call, sell the 740, expiring today. Stop at -50% of the debit, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "739C OI 12205 vol 275443 0.92/0.93; 740C OI 26959 vol 246890 0.46/0.47"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$184 at risk after this trade vs $396 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-24T15:05:29+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): SPY 739 call sold at the bid $1.18, +29"
+          },
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 739 call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): SPY 739/740 bull call sold at the bid $0.68, +88"
+          },
+          {
+            "at": "2026-12-24T16:14:16+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 739/740 bull call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 739 call at $0.93 debit"
+          },
+          {
+            "at": "2026-12-24T15:05:29+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-24T15:05:29+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 739/740 bull call at $0.47 debit"
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "ticker": "SPY",
+      "label": "SPY 739 call",
+      "closed_at": "2026-12-24T16:14:17+00:00",
+      "realized": 29.0,
+      "exit_reason": "manual",
+      "credit": 0.89,
+      "debit": 1.18,
+      "mode": "paper",
+      "sleeve": "orblong",
+      "structure": "long_call",
+      "kind": "debit",
+      "qty": 1,
+      "shares": null,
+      "max_loss": 89.0,
+      "expiration": "2026-12-24",
+      "stop_price": null,
+      "target_price": null,
+      "stop": -44.5,
+      "target": 1780.0,
+      "tp_stage": null,
+      "detail": {
+        "opened_at": "2026-12-24T15:05:30+00:00",
+        "closed_at": "2026-12-24T16:14:17+00:00",
+        "planned": 0.93,
+        "fill": 0.89,
+        "fill_model": "live",
+        "slippage": -0.04,
+        "close_price": 1.18,
+        "legs": [
+          {
+            "occ": "SPY261224C00739000",
+            "type": "call",
+            "strike": 739.0,
+            "side": "long"
+          }
+        ],
+        "max_profit": null,
+        "stop_at": -44.5,
+        "target_at": 1780.0,
+        "exit_dte": -1,
+        "hold_until": null,
+        "width": 0.0,
+        "orig_qty": null,
+        "banked": null,
+        "underlying": null,
+        "value_now": null,
+        "why": "Same opening range breakout signal as the spread: 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up. Buy 1 739 call expiring today for about $0.93. Stop at half the premium, no profit cap, out by 3:30 PM.",
+        "technicals": "5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up",
+        "liquidity": "739C OI 12205 vol 275443 0.92/0.93",
+        "pop": null,
+        "signal": [
+          {
+            "check": "A 5-minute bar closed past the opening range",
+            "ok": true,
+            "saw": "10:00 bar closed 739.29 vs range 736.27 to 739.06 (9:30 to 10:00); now 739.32"
+          },
+          {
+            "check": "On the upper side of VWAP",
+            "ok": true,
+            "saw": "VWAP 738.06"
+          },
+          {
+            "check": "15-minute trend up",
+            "ok": true,
+            "saw": "close 738.78 vs 20 EMA 733.24"
+          },
+          {
+            "check": "Daily trend up",
+            "ok": true,
+            "saw": "yesterday 734.44 vs 20-day average 721.27"
+          },
+          {
+            "check": "Entry window 10:00 AM to 3:00 PM",
+            "ok": true,
+            "saw": "10:05 AM"
+          },
+          {
+            "check": "Within 4 strikes of the money and fits the budget",
+            "ok": true,
+            "saw": "739 call at $0.93 (cap $183), delta 0.13"
+          },
+          {
+            "check": "Liquid",
+            "ok": true,
+            "saw": "739C OI 12205 vol 275443 0.92/0.93"
+          }
+        ],
+        "gate": [
+          {
+            "check": "1. Open slot",
+            "passed": true,
+            "detail": "0 of 1 spy orb calls/puts slots used"
+          },
+          {
+            "check": "2. Max loss under cap",
+            "passed": true,
+            "detail": "$92 vs $183 cap (30%)"
+          },
+          {
+            "check": "3. Not correlated",
+            "passed": true,
+            "detail": "Different sector or direction from open positions"
+          },
+          {
+            "check": "4. No earnings before exit",
+            "passed": true,
+            "detail": "ETF, no earnings"
+          },
+          {
+            "check": "5. Setup rules",
+            "passed": true,
+            "detail": "Same opening range breakout signal as the spread: 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up. Buy 1 739 call expiring today for about $0.93. Stop at half the premium, no profit cap, out by 3:30 PM."
+          },
+          {
+            "check": "5b. Technical confluence",
+            "passed": true,
+            "detail": "None pts. 5-min broke the opening range high 739.06, above VWAP 738.06; 15-min trend up; daily trend up"
+          },
+          {
+            "check": "6. Volume and bid/ask",
+            "passed": true,
+            "detail": "739C OI 12205 vol 275443 0.92/0.93"
+          },
+          {
+            "check": "7. Total account risk",
+            "passed": true,
+            "detail": "$280 at risk after this trade vs $396 limit (65%)"
+          }
+        ],
+        "ticket_at": "2026-12-24T15:05:29+00:00",
+        "ta_score": null,
+        "events": [
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): SPY 739 call sold at the bid $1.18, +29"
+          },
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 739 call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T16:14:17+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper close (manual): SPY 739/740 bull call sold at the bid $0.68, +88"
+          },
+          {
+            "at": "2026-12-24T16:14:16+00:00",
+            "agent": "Risk and journal",
+            "text": "SPY 739/740 bull call: closing it now, as asked."
+          },
+          {
+            "at": "2026-12-24T15:15:31+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739 call at $0.89 at the market"
+          },
+          {
+            "at": "2026-12-24T15:08:26+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY long call (spy orb calls/puts)"
+          },
+          {
+            "at": "2026-12-24T15:05:30+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 739 call at $0.93 debit"
+          },
+          {
+            "at": "2026-12-24T15:05:29+00:00",
+            "agent": "Main agent",
+            "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
+          },
+          {
+            "at": "2026-12-24T15:05:29+00:00",
+            "agent": "Main agent",
+            "text": "Paper order placed: SPY 739/740 bull call at $0.47 debit"
+          }
+        ]
+      }
+    },
     {
       "id": 10,
       "ticker": "IWM",
@@ -7239,6 +6107,56 @@
   ],
   "events": [
     {
+      "at": "2026-12-24T16:14:19+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): TQQQ x5 shares sold at the bid $55.10, +0"
+    },
+    {
+      "at": "2026-12-24T16:14:19+00:00",
+      "agent": "Risk and journal",
+      "text": "TQQQ x5 shares: closing it now, as asked."
+    },
+    {
+      "at": "2026-12-24T16:14:19+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): QQQ 683/684 bull call sold at the bid $0.42, +4"
+    },
+    {
+      "at": "2026-12-24T16:14:18+00:00",
+      "agent": "Risk and journal",
+      "text": "QQQ 683/684 bull call: closing it now, as asked."
+    },
+    {
+      "at": "2026-12-24T16:14:18+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): UPRO x2 shares sold at the bid $126.80, +1"
+    },
+    {
+      "at": "2026-12-24T16:14:18+00:00",
+      "agent": "Risk and journal",
+      "text": "UPRO x2 shares: closing it now, as asked."
+    },
+    {
+      "at": "2026-12-24T16:14:17+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): SPY 739 call sold at the bid $1.18, +29"
+    },
+    {
+      "at": "2026-12-24T16:14:17+00:00",
+      "agent": "Risk and journal",
+      "text": "SPY 739 call: closing it now, as asked."
+    },
+    {
+      "at": "2026-12-24T16:14:17+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper close (manual): SPY 739/740 bull call sold at the bid $0.68, +88"
+    },
+    {
+      "at": "2026-12-24T16:14:16+00:00",
+      "agent": "Risk and journal",
+      "text": "SPY 739/740 bull call: closing it now, as asked."
+    },
+    {
       "at": "2026-12-24T15:16:23+00:00",
       "agent": "Risk and journal",
       "text": "Paper fill (live prices): TQQQ x5 shares at $55.00 at the market"
@@ -7312,56 +6230,6 @@
       "at": "2026-12-24T15:05:30+00:00",
       "agent": "Main agent",
       "text": "Paper order placed: SPY 739 call at $0.93 debit"
-    },
-    {
-      "at": "2026-12-24T15:05:29+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: SPY bull call (spy/qqq orb)"
-    },
-    {
-      "at": "2026-12-24T15:05:29+00:00",
-      "agent": "Main agent",
-      "text": "Paper order placed: SPY 739/740 bull call at $0.47 debit"
-    },
-    {
-      "at": "2026-12-24T14:45:32+00:00",
-      "agent": "Scanner",
-      "text": "Live scanning: full scan every 5 minutes, positions every minute"
-    },
-    {
-      "at": "2026-12-24T14:42:22+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper close (stop): IWM 275/276 bear call bought back at the ask $0.26, -3"
-    },
-    {
-      "at": "2026-12-24T13:30:38+00:00",
-      "agent": "Telegram",
-      "text": "Pre-market brief sent"
-    },
-    {
-      "at": "2026-12-24T13:00:35+00:00",
-      "agent": "Risk and journal",
-      "text": "STOP HIT on IWM 275/276 bear call: P&L $-1 vs stop $0. Close it."
-    },
-    {
-      "at": "2026-12-23T21:15:38+00:00",
-      "agent": "Telegram",
-      "text": "After-close review sent"
-    },
-    {
-      "at": "2026-12-23T21:15:37+00:00",
-      "agent": "Main agent",
-      "text": "No ticket passed every check today"
-    },
-    {
-      "at": "2026-12-23T21:15:37+00:00",
-      "agent": "Scanner",
-      "text": "Scanned 22 option tickers (5 credit-ready, 4 blocked) and swept 4922 stocks for volume spikes (2 found)"
-    },
-    {
-      "at": "2026-12-23T20:30:30+00:00",
-      "agent": "Risk and journal",
-      "text": "Paper close (time): UPRO x1 shares sold at the bid $123.39, +1"
     }
   ]
 }
