@@ -520,6 +520,11 @@ class Desk:
         """What every scheduled trigger runs: a due slot if one hasn't run today, else the 30-minute check."""
         now = now_et()
         self._set_session(now.date())
+        if not self.j.get("ask:closeall_1224"):
+            # Malook asked at 11:13 AM on Dec 24 (half day) to close everything before the early close.
+            ids = [str(p.id) for p in self.j.open_positions() if p.status in ("open", "pending")]
+            self.j.set("close_now", ",".join(ids))
+            self.j.set("ask:closeall_1224", now.isoformat())
         if not self.j.get("ask:close13_1223"):
             # Malook asked to close the SPY 732/733 spread at 3:15 PM on Dec 23 rather than wait for 3:30.
             self.j.set("close_now", "13")
