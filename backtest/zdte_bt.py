@@ -175,6 +175,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0, l
         if open_tr:
             val = value(open_tr, b[0], S)
             pnl = val - FILL - open_tr["debit"]
+            open_tr["mfe"] = max(open_tr.get("mfe", -9), pnl / open_tr["debit"])
             reason = None
             lad = p.get("ladder")         # [(gain as a share of the debit, fraction of the original to sell), ...]
             if lad:
@@ -227,7 +228,7 @@ def trades_for_day(sym, day, b5, b15, ctx, opts_day, sigma, p, extra_days=0.0, l
                     pnl = open_tr.get("banked", 0.0) + open_tr.get("left", 1.0) * pnl
                 out.append({"day": day, "sym": sym, "bull": open_tr["bull"], "t": open_tr["t"],
                             "r": round(pnl / open_tr["debit"], 3), "usd": round(100 * pnl, 2), "why": reason,
-                            "debit": round(open_tr["debit"], 2)})
+                            "debit": round(open_tr["debit"], 2), "mfe": round(open_tr.get("mfe", 0), 3)})
                 open_tr = None
             continue
         if taken >= p["max_trades"] or tclose < max(or_end, w0) or tclose > w1:
