@@ -68,6 +68,8 @@ def gate(ticket: dict, open_positions: list, book_equity: float, liquidity_ok: b
     checks.append({"check": "7. Total account risk", "passed": total <= limit + 1e-9,
                    "detail": f"${total:.0f} at risk after this trade vs ${limit:.0f} limit "
                              f"({TOTAL_RISK_PCT * 100:.0f}%)"})
+    from . import limits
+    checks += limits.checks(ticket, open_positions, book_equity)
     return checks
 
 

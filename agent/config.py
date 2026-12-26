@@ -86,7 +86,16 @@ SLEEVES: dict[str, dict] = {
 # Which sleeves open new trades. Open positions in other sleeves are still managed to their exits.
 # Backtest (Dec 2026): momentum, bearish swings and single-stock spreads showed no edge.
 ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,orblong,lev3x,swing,credit").replace(" ", "").split(","))
-TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.65)  # max loss of everything open, as a share of the account
+TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.40)  # max loss of everything open, as a share of the account
+
+# Same-day ORB limits (account backtest, Oct 21 to Dec 22 2026: the old 65%-total rules had four days
+# of -24% to -29% and a 98% chance of a 40% drawdown in six months at half the modeled edge; these
+# limits: worst day -11%, 15%).
+SAMEDAY_SLEEVES = ("zerodte", "orblong", "lev3x")
+SIGNAL_RISK_PCT = _env_float("SIGNAL_RISK_PCT", 0.20)      # one breakout: spread + call + 3x ETF together
+SAME_DIR_RISK_PCT = _env_float("SAME_DIR_RISK_PCT", 0.30)  # SPY and QQQ breaking the same way, together
+MAX_SAMEDAY_OPEN = int(_env_float("MAX_SAMEDAY_OPEN", 3))  # same-day trades open at once
+DAY_STOP_PCT = _env_float("DAY_STOP_PCT", 0.10)            # down this much today: no new trades until tomorrow
 
 
 @dataclass(frozen=True)

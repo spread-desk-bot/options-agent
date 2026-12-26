@@ -18,7 +18,9 @@ from zoneinfo import ZoneInfo
 
 from . import ladder, session, analyst, momentum, risk, scanner, strats, writer
 from .levels import credit_stop
-from .config import ACTIVE_SLEEVES, DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
+from .config import (ACTIVE_SLEEVES, DAY_STOP_PCT, MAX_SAMEDAY_OPEN, SAME_DIR_RISK_PCT, SAMEDAY_SLEEVES,
+                     SIGNAL_RISK_PCT)
+from .config import DB_PATH, ETFS, RULES, SLEEVES, STATE_PATH, TOTAL_RISK_PCT, WATCHLIST, secrets
 from .journal import Journal
 from .paper import Paper
 from .telegram import HELP, Telegram, parse
@@ -230,6 +232,7 @@ class Desk:
         if equity < RULES.drawdown_alert_level and self.j.alert_once(f"drawdown:{dt.date.today().isoformat()}"):
             alerts.append(f"Account is at ${equity:.0f}, under the ${RULES.drawdown_alert_level:.0f} line. "
                           "Trading continues at normal size, per your rule.")
+        self.open_pnl_now = round(open_pnl, 2)
         return checks, alerts, round(open_pnl, 2)
 
     def _ladder(self, p, c, chain, px, earn, act):
@@ -619,15 +622,23 @@ class Desk:
             self._zdte = {"date": day, "notes": {tk: f"Trades only {strats.window_text(tk)}"
                                                  for tk in strats.ZDTE_TICKERS}}
             return out
-        # Size to the budget, or to what's left under the total-risk limit if that's smaller.
-        cap = min(risk.trade_cap(self.j.book_equity(), "zerodte"), self._room())
+        # Size each trade to its own budget, then to what's left under the position limits
+        # (per breakout, SPY+QQQ the same way, total; see limits.py). Tickets planned earlier in
+        # this run count too, so a breakout's spread, call and ETF share one budget.
+        from . import limits
+        eq = self.j.book_equity()
+        held = self.j.open_positions()
+        planned: list[dict] = []
         for tk in strats.ZDTE_TICKERS:
             try:
                 spread_done = bool(self.j.get(f"zerodte_taken:{day}:{tk}") or self.j.get(f"orb_taken:{day}:{tk}"))
                 long_done = (tk not in strats.ORB_LONG_TICKERS or "orblong" not in ACTIVE_SLEEVES
                              or bool(self.j.get(f"orblong_taken:{day}:{tk}")))
                 lev_done = "lev3x" not in ACTIVE_SLEEVES or bool(self.j.get(f"lev3x_taken:{day}:{tk}"))
-                if spread_done and long_done and lev_done:
+                if spread_done or self.j.get(f"orblong_taken:{day}:{tk}") or self.j.get(f"lev3x_taken:{day}:{tk}"):
+                    # One entry per breakout: whatever fit the limits went in together when the
+                    # signal fired; nothing is added later in the day (a stopped-out spread
+                    # frees its budget, but not for a late call on the same signal).
                     notes[tk] = "Already traded today"
                     continue
                 w = strats.zdte_window(tk)
@@ -656,28 +667,60 @@ class Desk:
                 detail[tk] = {"price": price, "or_high": hi, "or_low": lo, "vwap": vwap, **ctx,
                               "at": now.strftime("%I:%M %p").lstrip("0")}
                 chain = self.md.chain(tk, day)
-                t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now, ctx=ctx)
-                if t is None and why.startswith(("Spread costs", "Debit", "Liquidity", "Bid/ask", "No strike")):
-                    # The signal fired but no spread fit; the single option can still trade it.
-                    t0, _ = strats.build_zerodte(tk, price, bars, up, m15, chain, day, 10_000, now, ctx=ctx)
+                # First the signal alone (no budget), to learn the direction; then size to the limits.
+                t0, why0 = strats.build_zerodte(tk, price, bars, up, m15, chain, day, 10_000, now, ctx=ctx)
+                if t0 is None:
+                    notes[tk] = why0 if not spread_done else "Spread already traded today"
+                    continue
+                bull = t0["direction"] == "bullish"
+
+                def left():
+                    return limits.room(held + planned, eq, tk, bull)
+
+                def full(r):
+                    if r["slots_left"] <= 0:
+                        return f"{limits.MAX_SAMEDAY_OPEN} same-day trades already open"
+                    if r["dollars"] < 1:
+                        return (f"position limits full (left: breakout ${max(r['signal'], 0):.0f}, same way "
+                                f"${max(r['direction'], 0):.0f}, total ${max(r['total'], 0):.0f})")
+                    return None
+                r = left()
+                if full(r):
+                    notes[tk] = "Signal fired, no trade: " + full(r)
+                    continue
+                t = None
+                if not spread_done:
+                    cap = min(risk.trade_cap(eq, "zerodte"), r["dollars"])
+                    t, why = strats.build_zerodte(tk, price, bars, up, m15, chain, day, cap, now, ctx=ctx)
+                    notes[tk] = "Ticket built" if t else why
+                    if t:
+                        out.append(t)
+                        planned.append(t)
                 else:
-                    t0 = t
-                notes[tk] = ("Ticket built" if t else why) if not spread_done else "Spread already traded today"
-                if t and not spread_done:
-                    out.append(t)
-                if t0 and not long_done:
-                    lcap = min(risk.trade_cap(self.j.book_equity(), "orblong"), self._room())
-                    lt, lwhy = strats.build_orb_long(t0, price, chain, lcap)
-                    notes[tk] += " · call/put: " + ("ticket built" if lt else lwhy)
-                    if lt:
-                        out.append(lt)
-                if t0 and not lev_done:
-                    etf = strats.LEV_ETFS[tk][0 if t0["direction"] == "bullish" else 1]
-                    q = (self.md.quotes_bulk([etf]) or {}).get(etf) or {}
-                    et, ewhy = strats.build_lev3x(t0, q, self.j.book_equity(), self._room(), now.date())
-                    notes[tk] += f" · {etf}: " + ("ticket built" if et else ewhy)
-                    if et:
-                        out.append(et)
+                    notes[tk] = "Spread already traded today"
+                if not long_done:
+                    r = left()
+                    if full(r):
+                        notes[tk] += " · call/put: " + full(r)
+                    else:
+                        lcap = min(risk.trade_cap(eq, "orblong"), r["dollars"])
+                        lt, lwhy = strats.build_orb_long(t0, price, chain, lcap)
+                        notes[tk] += " · call/put: " + ("ticket built" if lt else lwhy)
+                        if lt:
+                            out.append(lt)
+                            planned.append(lt)
+                if not lev_done:
+                    etf = strats.LEV_ETFS[tk][0 if bull else 1]
+                    r = left()
+                    if full(r):
+                        notes[tk] += f" · {etf}: " + full(r)
+                    else:
+                        q = (self.md.quotes_bulk([etf]) or {}).get(etf) or {}
+                        et, ewhy = strats.build_lev3x(t0, q, eq, r["dollars"], now.date())
+                        notes[tk] += f" · {etf}: " + ("ticket built" if et else ewhy)
+                        if et:
+                            out.append(et)
+                            planned.append(et)
             except Exception as e:
                 notes[tk] = f"Data error: {str(e)[:80]}"
         self._zdte = {"date": day, "notes": notes, "detail": detail}
@@ -732,6 +775,17 @@ class Desk:
         self.j.set(f"{tag}_notes:{day}", json.dumps(notes))
         self.j.set(f"{tag}_detail:{day}", json.dumps(detail))
         return out
+
+    def _day_stopped(self, today: str) -> bool:
+        """True once today's P&L (realized + open) reaches -DAY_STOP_PCT of the day's starting equity."""
+        now_eq = self.j.book_equity() + (getattr(self, "open_pnl_now", 0.0) or 0.0)
+        key = f"day_start_eq:{today}"
+        start = self.j.get(key)
+        if start is None:
+            self.j.set(key, f"{now_eq:.2f}")
+            return False
+        start = float(start)
+        return start > 0 and now_eq - start <= -DAY_STOP_PCT * start
 
     def _room(self) -> float:
         """Dollars of risk still allowed under the total-risk limit."""
@@ -809,6 +863,11 @@ class Desk:
             # after-close sweep (full daily bars) is still how momentum trades get picked.
             if self.j.get(f"pause_new:{today}"):
                 # Asked for no new trades today (Dec 24: flat into the half-day close).
+                continue
+            if self._day_stopped(today):
+                if self.j.alert_once(f"daystop:{today}"):
+                    out.append(f"Down {DAY_STOP_PCT * 100:.0f}% or more today, so no new trades until tomorrow. "
+                               "Open positions keep their stops and exits.")
                 continue
             if self.delayed_data:
                 # Every entry is priced and timed off the live feed; never open a trade on delayed data.
@@ -1140,6 +1199,9 @@ class Desk:
                          "risk_pct": RULES.risk_per_trade_pct, "cap": risk.trade_cap(eq),
                          "max_positions": sum(c["max_positions"] for k, c in SLEEVES.items() if k in ACTIVE_SLEEVES),
                          "total_risk_pct": TOTAL_RISK_PCT,
+                         "signal_risk_pct": SIGNAL_RISK_PCT, "same_dir_risk_pct": SAME_DIR_RISK_PCT,
+                         "max_sameday_open": MAX_SAMEDAY_OPEN, "day_stop_pct": DAY_STOP_PCT,
+                         "sameday_open": sum(1 for p in self.j.open_positions() if p.sleeve in SAMEDAY_SLEEVES),
                          "start_date": curve[0]["date"] if curve else dt.date.today().isoformat()},
             "book_equity": eq,
             "open_pnl": open_pnl,

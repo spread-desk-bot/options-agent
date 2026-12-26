@@ -23,6 +23,12 @@ from .levels import levels
 MIN_STOP_PCT = 0.04  # matches momentum.STOP_RANGE[0]
 
 
+
+def _after_close(now) -> bool:
+    """Unfilled entries are dropped at 3:59 PM ET (tests patch this, so they don't depend on the clock)."""
+    from zoneinfo import ZoneInfo
+    return now.astimezone(ZoneInfo("America/New_York")).time() >= dt.time(15, 59)
+
 def reanchor(planned: float | None, fill: float, stop: float | None, target: float | None):
     """Keep a stock's stop and target the same % away from the actual fill as they were
     from the planned entry. The sandbox can fill away from the live price the plan used,
@@ -405,7 +411,7 @@ class Paper:
         et = ZoneInfo("America/New_York")
         now = dt.datetime.now(dt.timezone.utc)
         et_today = now.astimezone(et).date()
-        late = now.astimezone(et).time() >= dt.time(15, 59)
+        late = _after_close(now)
         self._reprice_legacy()
         for p in self.j.positions_with_status("pending"):
             if p.mode != "paper":
