@@ -128,7 +128,15 @@ class Spread:
         g = (px - self.debit) / self.debit
         self.mfe = max(self.mfe, g)
         rule = self.rule
-        if rule == "current":
+        if isinstance(rule, tuple):         # ("tp", gain, share to sell, move stop to breakeven)
+            _, lvl, frac, be = rule
+            if self.stage == 0 and g >= lvl:
+                n = self.qty if frac >= 1 else max(1, round(self.qty * frac)) if self.qty >= 2 else self.qty
+                self._sell(n, px)
+                self.stage = 1
+                if be:
+                    self.stop = 0.0
+        elif rule == "current":
             if self.stage == 0 and g >= 1.0:
                 n = self.qty
                 self._sell(n // 3 if n >= 3 else (1 if n == 2 else 0), px)
@@ -188,6 +196,7 @@ class Single:
         self.orig = self.qty
         self.max_loss = self.qty * self.debit * 100 if self.qty else 0
         self.stop, self.stage, self.banked = -0.5, 0, 0.0
+        self.mfe = -9
         self.open = self.qty > 0
 
     def value(self, b):
@@ -201,9 +210,14 @@ class Single:
     def step(self, b, tclose):
         px = self.value(b) - FILL
         g = (px - self.debit) / self.debit
-        if self.stage == 0 and g >= 0.5:
-            self._sell(self.qty // 2 if self.qty >= 2 else self.qty, px)
-            self.stage, self.stop = 1, 0.0
+        self.mfe = max(self.mfe, g)
+        lvl, frac, be = (0.5, 0.5, True) if not isinstance(self.rule, tuple) else self.rule[1:]
+        if self.stage == 0 and g >= lvl:
+            n = self.qty if frac >= 1 else max(1, round(self.qty * frac)) if self.qty >= 2 else self.qty
+            self._sell(n, px)
+            self.stage = 1
+            if be:
+                self.stop = 0.0
         if self.qty == 0:
             self.open = False
             return
