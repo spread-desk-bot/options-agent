@@ -85,7 +85,8 @@ SLEEVES: dict[str, dict] = {
 }
 # Which sleeves open new trades. Open positions in other sleeves are still managed to their exits.
 # Backtest (Dec 2026): momentum, bearish swings and single-stock spreads showed no edge.
-ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,orblong,lev3x,swing,credit").replace(" ", "").split(","))
+# 3x ETF ORB (lev3x) paused Dec 26: about +0.7% a trading day in the account backtest, not worth it.
+ACTIVE_SLEEVES = set(os.environ.get("ACTIVE_SLEEVES", "zerodte,orblong,swing,credit").replace(" ", "").split(","))
 TOTAL_RISK_PCT = _env_float("TOTAL_RISK_PCT", 0.40)  # max loss of everything open, as a share of the account
 
 # Same-day ORB limits (account backtest, Oct 21 to Dec 22 2026: the old 65%-total rules had four days
