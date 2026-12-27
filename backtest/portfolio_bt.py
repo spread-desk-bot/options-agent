@@ -31,6 +31,8 @@ WINDOWS = {"SPY": (600, 900), "QQQ": (600, 690)}     # minutes after midnight, e
 TIME_EXIT = 930                                       # 3:30 PM
 STOP = {"SPY": 0.30, "QQQ": 0.50}
 ETF_SLIP = 0.0005
+FILTER = "daily+15m"                                  # trend filter: daily+15m, daily, 15m, none
+MAX_DEBIT = 0.60                                      # first strike from the money priced under this
 
 
 # ---------------------------------------------------------------- signals and price paths
@@ -85,7 +87,11 @@ def find_signal(sym, d):
             continue
         k = bisect.bisect_right(t15, (day, tclose)) - 1
         up15 = (b15[k][4] > e15[k]) if k >= 19 else None
-        if up15 is None or up15 != bull or ctx["sma20_up"] != bull:
+        need15 = FILTER in ("daily+15m", "15m")
+        needd = FILTER in ("daily+15m", "daily")
+        if need15 and (up15 is None or up15 != bull):
+            continue
+        if needd and ctx["sma20_up"] != bull:
             continue
         return {"sym": sym, "i": i, "bull": bull, "S0": S, "t": tclose}
     return None
@@ -100,10 +106,10 @@ class Spread:
         bull, S, t = sig["bull"], sig["S0"], b5[sig["i"]][0]
         self.K = None
         atm = round(S)
-        for step in range(6):
+        for step in range(10):
             K = atm + step if bull else atm - step
             val = pr.spread(bull, K, t, S)
-            if 0.05 < val <= 0.60:
+            if 0.05 < val <= MAX_DEBIT:
                 self.K, self.debit = K, val + FILL
                 break
         self.qty = int(budget // (self.debit * 100)) if self.K is not None else 0
