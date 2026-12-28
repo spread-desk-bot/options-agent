@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-28T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-28T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 75,
+    "message_id": 77,
     "chat_type": "private",
-    "at": "2026-12-24T16:15:34-05:00"
+    "at": "2026-12-28T08:30:33-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -2513,6 +2513,10 @@
       ],
       [
         "08:15",
+        730.74
+      ],
+      [
+        "08:30",
         730.74
       ]
     ]
@@ -5589,6 +5593,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-28T13:30:34+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
+    {
       "at": "2026-12-24T21:15:35+00:00",
       "agent": "Telegram",
       "text": "After-close review sent"
@@ -5707,11 +5716,6 @@
       "at": "2026-12-24T15:08:26+00:00",
       "agent": "Risk and journal",
       "text": "Paper fill (live prices): SPY 739/740 bull call at $0.46 at the market"
-    },
-    {
-      "at": "2026-12-24T15:05:30+00:00",
-      "agent": "Scanner",
-      "text": "Live scan: 3 new setup(s)"
     }
   ]
 }
