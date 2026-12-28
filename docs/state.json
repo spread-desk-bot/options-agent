@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-28T10:15-05:00",
-  "slot": "scan",
+  "updated": "2026-12-28T10:16-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 78,
+    "message_id": 79,
     "chat_type": "private",
-    "at": "2026-12-28T10:15:30-05:00"
+    "at": "2026-12-28T10:16:23-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -25,8 +25,8 @@
     "start_date": "2026-12-11"
   },
   "book_equity": 730.74,
-  "open_pnl": 0,
-  "equity": 730.74,
+  "open_pnl": -2.0,
+  "equity": 728.74,
   "at_risk": 102.0,
   "positions": [
     {
@@ -34,7 +34,7 @@
       "ticker": "SPY",
       "label": "SPY 737/738 bull call",
       "structure": "bull_call",
-      "status": "pending",
+      "status": "open",
       "sleeve": "zerodte",
       "kind": "debit",
       "mode": "paper",
@@ -48,7 +48,7 @@
       "target": 93.1,
       "stop_price": null,
       "target_price": null,
-      "pnl": null,
+      "pnl": -2.0,
       "distance_pct": null,
       "tp_stage": 0,
       "orig_qty": null,
@@ -85,8 +85,8 @@
         "width": 1.0,
         "orig_qty": null,
         "banked": null,
-        "underlying": null,
-        "value_now": null,
+        "underlying": 737.44,
+        "value_now": 0.5,
         "why": "SPY 737.50 broke its opening range high 737.34 with the 5-minute, 15-minute and daily trends all up. Buy the 737 call, sell the 738, expiring today. Stop at -30% of the debit, no profit cap, out by 3:30 PM.",
         "technicals": "5-min broke the opening range high 737.34, above VWAP 736.07; 15-min trend up; daily trend up",
         "liquidity": "737C OI 2179 vol 138705 1.34/1.35; 738C OI 4107 vol 116021 0.84/0.85",
@@ -188,6 +188,11 @@
         "ticket_at": "2026-12-28T15:15:30+00:00",
         "ta_score": null,
         "events": [
+          {
+            "at": "2026-12-28T15:16:23+00:00",
+            "agent": "Risk and journal",
+            "text": "Paper fill (live prices): SPY 737/738 bull call at $0.51 at the limit"
+          },
           {
             "at": "2026-12-28T15:15:30+00:00",
             "agent": "Main agent",
@@ -306,7 +311,7 @@
       "max_positions": 2,
       "at_risk": 102.0,
       "active": true,
-      "open_pnl": 0,
+      "open_pnl": -2.0,
       "stats": {
         "trades": 8,
         "win_rate": 75.0,
@@ -316,9 +321,9 @@
         "breakeven_win_rate": 47.1,
         "profit_factor": 3.36,
         "total": 234.0,
-        "slippage_avg": -3.25,
+        "slippage_avg": -2.89,
         "slippage_total": -26.0,
-        "fills": 8,
+        "fills": 9,
         "excluded": 0
       },
       "realized": 234.0
@@ -2772,31 +2777,20 @@
   },
   "zerodte": {
     "notes": {
-      "SPY": "Ticket built \u00b7 call/put: Only options under $0.30 fit, too far out of the money",
+      "SPY": "Already traded today",
       "QQQ": "Broke up but the 15-minute trend is down"
     },
     "detail": {
-      "SPY": {
-        "price": 737.5,
-        "or_high": 737.34,
-        "or_low": 734.78,
-        "vwap": 736.0717,
-        "daily_close": 740.23,
-        "daily_avg": 722.449,
-        "m15_close": 737.53,
-        "m15_ema": 737.4164701178057,
-        "at": "10:15 AM"
-      },
       "QQQ": {
-        "price": 676.885,
+        "price": 676.96,
         "or_high": 676.45,
         "or_low": 672.19,
-        "vwap": 675.1429,
+        "vwap": 675.1565,
         "daily_close": 680.84,
         "daily_avg": 657.0285,
         "m15_close": 677.01,
         "m15_ema": 678.7042157726803,
-        "at": "10:15 AM"
+        "at": "10:16 AM"
       }
     },
     "date": "2026-12-28"
@@ -3131,12 +3125,23 @@
       [
         "10:15",
         730.74
+      ],
+      [
+        "10:16",
+        728.74
       ]
     ]
   },
   "pnl_history": {
     "date": "2026-12-28",
-    "series": {}
+    "series": {
+      "21": [
+        [
+          "10:16",
+          -2.0
+        ]
+      ]
+    }
   },
   "stats": {
     "trades": 17,
@@ -3147,9 +3152,9 @@
     "breakeven_win_rate": 36.4,
     "profit_factor": 3.2,
     "total": 258.95,
-    "slippage_avg": -2.1,
+    "slippage_avg": -1.98,
     "slippage_total": -35.64,
-    "fills": 17,
+    "fills": 18,
     "excluded": 2
   },
   "closed": [
@@ -6206,6 +6211,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-28T15:16:23+00:00",
+      "agent": "Risk and journal",
+      "text": "Paper fill (live prices): SPY 737/738 bull call at $0.51 at the limit"
+    },
+    {
       "at": "2026-12-28T15:15:31+00:00",
       "agent": "Scanner",
       "text": "Live scan: 1 new setup(s)"
@@ -6324,11 +6334,6 @@
       "at": "2026-12-24T15:15:31+00:00",
       "agent": "Main agent",
       "text": "Paper buy placed: TQQQ x5 shares at $55.01"
-    },
-    {
-      "at": "2026-12-24T15:15:31+00:00",
-      "agent": "Main agent",
-      "text": "Live scan placed a paper order: QQQ bull call (spy/qqq orb)"
     }
   ]
 }
