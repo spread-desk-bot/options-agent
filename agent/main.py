@@ -776,6 +776,23 @@ class Desk:
         self.j.set(f"{tag}_detail:{day}", json.dumps(detail))
         return out
 
+    def _shadow(self, now) -> list[str]:
+        """5-minute vs 1-minute entry shadow test (agent/shadow.py). No orders; can never stop a run."""
+        try:
+            from . import shadow
+            return shadow.tick(self, now)
+        except Exception as e:
+            print(f"Shadow test skipped: {e}")
+            return []
+
+    def _shadow_summary(self):
+        try:
+            from . import shadow
+            return shadow.summary(self.j)
+        except Exception as e:
+            print(f"Shadow summary skipped: {e}")
+            return None
+
     def _day_stopped(self, today: str) -> bool:
         """True once today's P&L (realized + open) reaches -DAY_STOP_PCT of the day's starting equity."""
         now_eq = self.j.book_equity() + (getattr(self, "open_pnl_now", 0.0) or 0.0)
@@ -811,6 +828,7 @@ class Desk:
             except Exception as e:
                 print(f"Momentum sweep skipped: {e}")
         ztix = self.zerodte_tickets(now)
+        out += self._shadow(now)
         stix = self.swing_tickets(now) + self.bear_tickets(now)
         tickets = self.build_tickets(candidates, extra=mtix + ztix + stix, record=False)
         today = now.date().isoformat()
@@ -843,6 +861,7 @@ class Desk:
             except Exception as e:
                 print(f"Watchlist check skipped: {e}")
         ztix = self.zerodte_tickets(now)
+        out += self._shadow(now)
         tickets = self.build_tickets([], extra=mtix + ztix, record=False) if (mtix or ztix) else []
         acted, notes = self.act_on(tickets, now)
         out += notes
@@ -1214,6 +1233,7 @@ class Desk:
             "tickets": tix,
             "momentum": mom,
             "zerodte": zerodte,
+            "shadow": self._shadow_summary(),
             "swing": {"date": today_iso, "notes": json.loads(self.j.get(f"swing_notes:{today_iso}") or "{}"),
                       "detail": json.loads(self.j.get(f"swing_detail:{today_iso}") or "{}")},
             "bear": {"date": today_iso, "notes": json.loads(self.j.get(f"bear_notes:{today_iso}") or "{}"),

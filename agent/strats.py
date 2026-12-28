@@ -316,7 +316,8 @@ def m15_numbers(bars_15m: list[dict], now) -> tuple[float | None, float | None]:
 
 
 def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool | None, m15_up: bool | None,
-                  chain: list, expiration: str, cap: float, now, ctx: dict | None = None) -> tuple[dict | None, str]:
+                  chain: list, expiration: str, cap: float, now, ctx: dict | None = None,
+                  bar_minutes: int = 5) -> tuple[dict | None, str]:
     """SPY/QQQ opening range breakout, only with the trend agreeing on three timeframes:
     the 5-minute price outside the 30-minute opening range and on that side of VWAP, the
     15-minute close on that side of its 20 EMA, and the daily close on that side of its 20-day
@@ -334,7 +335,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
 
     def ended(b):
         t = str(b["time"])[:16].replace(" ", "T")
-        m = int(t[11:13]) * 60 + int(t[14:16]) + 5
+        m = int(t[11:13]) * 60 + int(t[14:16]) + bar_minutes
         return f"{t[:11]}{m // 60:02d}:{m % 60:02d}" <= stamp
     closed = [b for b in bars_5m if ended(b)]
     hi, lo, vwap, done = opening_range(closed)
@@ -349,7 +350,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
     elif lastc < lo and lastc < vwap:
         bull = False
     else:
-        return None, (f"No 5-minute close past the {lo:.2f} to {hi:.2f} opening range on the VWAP side "
+        return None, (f"No {bar_minutes}-minute close past the {lo:.2f} to {hi:.2f} opening range on the VWAP side "
                       f"(last close {lastc:.2f}, {bar} bar)")
     if (bull and price <= hi) or (not bull and price >= lo):
         return None, f"The {bar} bar closed past the range but the price is back inside ({price:.2f})"
@@ -396,7 +397,7 @@ def build_zerodte(ticker: str, price: float, bars_5m: list[dict], daily_up: bool
         ctx = ctx or {}
         f2 = lambda x: "n/a" if x is None else f"{x:.2f}"
         signal = [
-            {"check": "A 5-minute bar closed past the opening range", "ok": True,
+            {"check": f"A {bar_minutes}-minute bar closed past the opening range", "ok": True,
              "saw": f"{bar} bar closed {lastc:.2f} vs range {lo:.2f} to {hi:.2f} (9:30 to 10:00); now {price:.2f}"},
             {"check": f"On the {'upper' if bull else 'lower'} side of VWAP", "ok": True, "saw": f"VWAP {vwap:.2f}"},
             {"check": f"15-minute trend {trend}", "ok": True,

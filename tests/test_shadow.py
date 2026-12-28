@@ -1,0 +1,121 @@
+"""Shadow test of 5-minute vs 1-minute ORB entries: records both, marks them, never places orders."""
+import datetime as dt
+import os
+import tempfile
+from zoneinfo import ZoneInfo
+
+os.environ.setdefault("AGENT_DB", os.path.join(tempfile.mkdtemp(), "test.db"))
+
+from agent import shadow, strats  # noqa: E402
+from tests.test_zerodte import DAY, chain  # noqa: E402
+
+ET = ZoneInfo("America/New_York")
+
+
+def bars(step, n_range, breakout_at=None):
+    """Opening range 599-600.5, then a close at 601 from `breakout_at` (minutes after 10:00)."""
+    out, m = [], 9 * 60 + 30
+    while m < 9 * 60 + 30 + n_range:
+        hh, mm = divmod(m, 60)
+        after = m + step - 1 >= 600 + (breakout_at if breakout_at is not None else 999)
+        c = 601.0 if after else 600.0
+        out.append({"time": f"{DAY}T{hh:02d}:{mm:02d}:00", "open": c, "high": max(c, 600.5) if m < 600 else c + 0.1,
+                    "low": 599.0 if m < 600 else c - 0.1, "close": c, "volume": 1e6, "vwap": None})
+        m += step
+    return out
+
+
+class MD:
+    def __init__(self, at_minute):
+        self.at = at_minute          # minutes after 10:00 when the 1-minute close breaks out
+        self.q = {}
+
+    def expirations(self, tk):
+        return [DAY]
+
+    def daily_history(self, tk, days=60):
+        d0 = dt.date(2026, 11, 10)
+        return [{"date": (d0 + dt.timedelta(days=i)).isoformat(), "close": 570 + i} for i in range(30)]
+
+    def timesales(self, tk, start, end, interval="5min"):
+        if interval == "15min":
+            return [{"time": f"2026-12-15T{9 + (i * 15 + 30) // 60:02d}:{(i * 15 + 30) % 60:02d}",
+                     "close": 590 + i * 0.2} for i in range(26)]
+        stop = int(end[11:13]) * 60 + int(end[14:16]) - 9 * 60 - 30
+        if interval == "1min":
+            return bars(1, stop, self.at)
+        return bars(5, stop, self.at)
+
+    def chain(self, tk, day):
+        return chain(601.0)
+
+    def quotes_bulk(self, syms):
+        return {s: self.q.get(s, {"bid": 0.0, "ask": 0.0}) for s in syms}
+
+
+class Desk:
+    def __init__(self, md):
+        from agent.journal import Journal
+        self.j = Journal(os.path.join(tempfile.mkdtemp(), "t.db"))
+        self.md = md
+
+    def price(self, tk):
+        return 601.0
+
+
+def at(h, m):
+    return dt.datetime(2026, 12, 16, h, m, tzinfo=ET)
+
+
+def test_one_minute_close_enters_before_the_five_minute_close():
+    d = Desk(MD(at_minute=2))       # the 10:02 one-minute bar closes past the range
+    shadow.tick(d, at(10, 3))
+    got = {r[0]: r[1] for r in d.j.db.execute("select variant, entry_at from shadow where ticker='SPY'")}
+    assert "1m" in got and "5m" not in got       # the 10:00-10:05 five-minute bar hasn't closed yet
+    shadow.tick(d, at(10, 6))
+    got = {r[0]: r[1] for r in d.j.db.execute("select variant, entry_at from shadow where ticker='SPY'")}
+    assert set(got) == {"1m", "5m"} and got["1m"] < got["5m"]
+    shadow.tick(d, at(10, 7))                    # one entry per version per day
+    assert d.j.db.execute("select count(*) from shadow where ticker='SPY'").fetchone()[0] == 2
+
+
+def test_exits_follow_the_live_spread_rules():
+    md = MD(at_minute=2)
+    d = Desk(md)
+    shadow.tick(d, at(10, 6))
+    row = d.j.db.execute("select id, long_occ, short_occ, entry, stop from shadow where ticker='SPY' and "
+                         "variant='5m'").fetchone()
+    _, lo, sh, entry, stop = row
+    assert stop == -0.30                          # SPY stop
+    def setv(v):                                  # spread mid = v + 0.02 so the marked value is v
+        md.q = {lo: {"bid": v + 0.03, "ask": v + 0.03}, sh: {"bid": 0.01, "ask": 0.01}}
+    setv(entry * 2.05)                           # +105%: a third sold, stop to breakeven
+    shadow.tick(d, at(11, 0))
+    st, stage, stp = d.j.db.execute("select status, stage, stop from shadow where id=?", (row[0],)).fetchone()
+    assert (st, stage, stp) == ("open", 1, 0.0)
+    setv(entry)                                   # back to breakeven: closed, keeps the banked third
+    shadow.tick(d, at(11, 1))
+    st, r, why = d.j.db.execute("select status, r, why from shadow where id=?", (row[0],)).fetchone()
+    assert st == "closed" and why == "breakeven stop" and abs(r - 1.05 / 3) < 0.01
+
+
+def test_everything_closes_at_330_and_reports_once():
+    md = MD(at_minute=2)
+    d = Desk(md)
+    shadow.tick(d, at(10, 6))
+    for lo, sh in d.j.db.execute("select long_occ, short_occ from shadow").fetchall():
+        md.q[lo] = {"bid": 0.50, "ask": 0.52}
+        md.q[sh] = {"bid": 0.10, "ask": 0.12}
+    out = shadow.tick(d, at(15, 31))
+    assert d.j.db.execute("select count(*) from shadow where status='open'").fetchone()[0] == 0
+    assert out and out[0].startswith("Shadow test (no orders)")
+    assert shadow.tick(d, at(15, 32)) == []
+    s = shadow.summary(d.j)
+    assert s["totals"]["5m"]["trades"] >= 1 and s["totals"]["1m"]["trades"] >= 1
+
+
+def test_never_places_orders():
+    import inspect
+    src = inspect.getsource(shadow)
+    assert "paper" not in src.lower().replace("no orders", "") and ".place" not in src and "submit" not in src
+    assert strats.build_zerodte.__defaults__[-1] == 5     # live entries still use 5-minute closes
