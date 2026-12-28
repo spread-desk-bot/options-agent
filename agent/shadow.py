@@ -8,6 +8,14 @@ Both versions use the same rules as the live spread (same filters, windows, stri
 take-profit and 3:30 exit) and are priced the same way: the mid of the two legs, $0.02 worse than the
 mid on every entry and exit. Results are in R (profit divided by the debit), for one spread, with
 the take-profit selling a third.
+
+Each shadow trade is also tagged with two checks the backtest pointed to (Dec 28: 8 of 11 losing
+ORB trades broke straight into a nearby level, and most went against the opening gap), so the
+dashboard can show how each rule would have done before any of them goes live:
+  - gap: the opening gap in % (+ = the same way as the trade)
+  - room: distance to the next level the trade runs into (Asia 00:00-03:00, London 03:00-08:00,
+    pre-market 08:00-09:30 high/low, prior day high/low), in opening-range widths
+Rules compared: skip against the gap; skip a level within half a range; skip when both.
 """
 from __future__ import annotations
 
@@ -29,13 +37,63 @@ create table if not exists shadow (
   direction text, entry_at text, underlying real, long_occ text, short_occ text,
   width real, entry real, stop real, stage integer default 0, banked real default 0,
   left real default 1, peak real, status text default 'open', exit_at text, r real, why text,
+  gap real, room real, levels text,
   unique(day, ticker, variant)
 )"""
+
+RULES = {
+    "all": ("Every entry", lambda t: True),
+    "gap": ("Skip against the opening gap", lambda t: t["gap"] is None or t["gap"] >= 0),
+    "level": ("Skip a level within half a range", lambda t: t["room"] is None or t["room"] >= 0.5),
+    "both": ("Skip when both are true", lambda t: not (t["gap"] is not None and t["gap"] < 0
+                                                     and t["room"] is not None and t["room"] < 0.5)),
+}
 
 
 def _db(j):
     j.db.execute(SCHEMA)
+    have = {r[1] for r in j.db.execute("pragma table_info(shadow)")}
+    for col in ("gap real", "room real", "levels text"):
+        if col.split()[0] not in have:
+            j.db.execute(f"alter table shadow add column {col}")
     return j.db
+
+
+def _levels(desk, tk, day):
+    """Asia, London and pre-market high/low from today's overnight bars, plus the prior day's
+    high/low and close (cached for the day)."""
+    key = f"shadow_levels:{day}:{tk}"
+    got = desk.j.get(key)
+    if got:
+        return json.loads(got)
+    bars = desk.md.timesales(tk, f"{day} 00:00", f"{day} 09:29", interval="5min", session="all")
+    out = {}
+    for name, a, b in (("asia", "00:00", "03:00"), ("london", "03:00", "08:00"), ("pre", "08:00", "09:30")):
+        xs = [x for x in bars if a <= str(x["time"])[11:16] < b]
+        if xs:
+            out[name + "_high"] = max(x["high"] for x in xs)
+            out[name + "_low"] = min(x["low"] for x in xs)
+    prior = [r for r in (desk.md.daily_history(tk, days=10) or []) if str(r.get("date")) < day]
+    if prior:
+        p = prior[-1]
+        out.update(prev_high=float(p["high"]), prev_low=float(p["low"]), prev_close=float(p["close"]))
+    if bars or prior:
+        desk.j.set(key, json.dumps(out))
+    return out
+
+
+def _tags(lv, bars_today, price, bull):
+    """(gap % with the trade, room to the next level in range widths)."""
+    from . import momentum
+    hi, lo, _, _ = momentum.opening_range(bars_today)
+    gap = room = None
+    if bars_today and lv.get("prev_close"):
+        o = float(bars_today[0]["open"])
+        gap = round((o / lv["prev_close"] - 1) * 100 * (1 if bull else -1), 3)
+    if hi is not None and hi > lo:
+        ahead = [v for k, v in lv.items() if k != "prev_close" and (v > price if bull else v < price)]
+        room = round(min(abs(v - price) for v in ahead) / (hi - lo), 3) if ahead else 9.0
+    return gap, room
 
 
 def _inputs(desk, tk, now, day):
@@ -131,10 +189,19 @@ def _enter(db, desk, now, day):
                 continue
             entry = round(t["price"] + FILL, 2)
             stop = -ZERO_DTE_STOP.get(tk, ZERO_DTE["stop_pct_of_debit"])
+            bull = t["direction"] == "bullish"
+            try:
+                lv = _levels(desk, tk, day)
+                gap, room = _tags(lv, bars, inp["price"], bull)
+            except Exception as e:           # the tags are extra: a missing pull never blocks the entry
+                print(f"Shadow levels skipped: {e}")
+                lv, gap, room = {}, None, None
             db.execute("insert or ignore into shadow (day, ticker, variant, direction, entry_at, underlying, "
-                       "long_occ, short_occ, width, entry, stop, peak) values (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       "long_occ, short_occ, width, entry, stop, peak, gap, room, levels) "
+                       "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (day, tk, var, t["direction"], now.isoformat(timespec="minutes"), inp["price"],
-                        t["order_legs"][0]["occ"], t["order_legs"][1]["occ"], t["width"], entry, stop, 0.0))
+                        t["order_legs"][0]["occ"], t["order_legs"][1]["occ"], t["width"], entry, stop, 0.0,
+                        gap, room, json.dumps(lv)))
     db.commit()
 
 
@@ -157,16 +224,22 @@ def tick(desk, now) -> list[str]:
 def summary(j) -> dict:
     """Totals per version for the dashboard and the weekly journal."""
     db = _db(j)
-    rows = db.execute("select day, ticker, variant, direction, entry_at, entry, status, r, why, peak "
+    rows = db.execute("select day, ticker, variant, direction, entry_at, entry, status, r, why, peak, gap, room "
                       "from shadow order by day desc, ticker, variant").fetchall()
-    keys = ("day", "ticker", "variant", "direction", "entry_at", "entry", "status", "r", "why", "peak")
+    keys = ("day", "ticker", "variant", "direction", "entry_at", "entry", "status", "r", "why", "peak", "gap", "room")
     trades = [dict(zip(keys, r)) for r in rows]
-    tot = {}
-    for v in VARIANTS:
-        rs = [t["r"] for t in trades if t["variant"] == v and t["status"] == "closed"]
-        tot[v] = {"trades": len(rs), "wins": sum(1 for x in rs if x > 0), "total_r": round(sum(rs), 2),
-                  "avg_r": round(sum(rs) / len(rs), 3) if rs else None}
-    return {"since": START, "totals": tot, "trades": trades[:60]}
+
+    def agg(ts):
+        rs = [t["r"] for t in ts if t["status"] == "closed"]
+        return {"trades": len(rs), "wins": sum(1 for x in rs if x > 0), "total_r": round(sum(rs), 2),
+                "avg_r": round(sum(rs) / len(rs), 3) if rs else None}
+    tot = {v: agg([t for t in trades if t["variant"] == v]) for v in VARIANTS}
+    rules = [{"rule": k, "label": lab, **{v: agg([t for t in trades if t["variant"] == v and keep(t)])
+                                          for v in VARIANTS}}
+             for k, (lab, keep) in RULES.items()]
+    for t in trades:
+        t["skipped_by"] = [k for k, (_, keep) in RULES.items() if k != "all" and not keep(t)]
+    return {"since": START, "totals": tot, "rules": rules, "trades": trades[:60]}
 
 
 def report_line(db, day) -> str | None:
@@ -184,4 +257,8 @@ def report_line(db, day) -> str | None:
     tot = db.execute("select variant, round(sum(r), 2), count(*) from shadow where status='closed' "
                      "group by variant").fetchall()
     run = ", ".join(f"{v.replace('m', '-min')} {s:+.2f}R over {n}" for v, s, n in tot)
-    return "Shadow test (no orders), 5-minute vs 1-minute entries today: " + "; ".join(parts) + f". So far: {run}."
+    tags = db.execute("select ticker, gap, room from shadow where day=? and variant='5m'", (day,)).fetchall()
+    tag = "; ".join(f"{tk} gap {g:+.2f}%, next level {r:.2f} ranges away" for tk, g, r in tags
+                    if g is not None and r is not None)
+    return ("Shadow test (no orders), 5-minute vs 1-minute entries today: " + "; ".join(parts) + f". So far: {run}."
+            + (f" Checks: {tag}." if tag else ""))

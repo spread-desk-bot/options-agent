@@ -37,9 +37,16 @@ class MD:
 
     def daily_history(self, tk, days=60):
         d0 = dt.date(2026, 11, 10)
-        return [{"date": (d0 + dt.timedelta(days=i)).isoformat(), "close": 570 + i} for i in range(30)]
+        rows = [{"date": (d0 + dt.timedelta(days=i)).isoformat(), "close": 570 + i, "high": 571 + i,
+                 "low": 569 + i} for i in range(30)]
+        rows[-1].update(close=602.0, high=603.0, low=598.0)     # Dec 9 in this data: prior day
+        return rows
 
-    def timesales(self, tk, start, end, interval="5min"):
+    def timesales(self, tk, start, end, interval="5min", session="open"):
+        if session == "all":       # overnight: Asia high 601.5, London 600.8, pre-market 600.6
+            return [{"time": f"{DAY}T01:00:00", "open": 600, "high": 601.5, "low": 599.5, "close": 600, "volume": 1},
+                    {"time": f"{DAY}T05:00:00", "open": 600, "high": 600.8, "low": 599.6, "close": 600, "volume": 1},
+                    {"time": f"{DAY}T09:00:00", "open": 600, "high": 600.6, "low": 599.7, "close": 600, "volume": 1}]
         if interval == "15min":
             return [{"time": f"2026-12-15T{9 + (i * 15 + 30) // 60:02d}:{(i * 15 + 30) % 60:02d}",
                      "close": 590 + i * 0.2} for i in range(26)]
@@ -133,3 +140,20 @@ def test_starts_on_dec_29(monkeypatch):
     d = Desk(MD(at_minute=2))
     assert shadow.tick(d, at(10, 6)) == []
     assert d.j.db.execute("select count(*) from sqlite_master where name='shadow'").fetchone()[0] == 0
+
+
+def test_gap_and_level_tags_and_rule_totals():
+    md = MD(at_minute=2)
+    d = Desk(md)
+    shadow.tick(d, at(10, 6))
+    gap, room = d.j.db.execute("select gap, room from shadow where ticker='SPY' and variant='5m'").fetchone()
+    assert gap == round((600.0 / 602.0 - 1) * 100, 3)        # opened below the prior close, trade is long
+    assert room == round((601.5 - 601.0) / 1.5, 3)            # Asia high half a dollar above, range $1.50
+    for lo, sh in d.j.db.execute("select long_occ, short_occ from shadow").fetchall():
+        md.q[lo] = {"bid": 0.50, "ask": 0.52}
+        md.q[sh] = {"bid": 0.10, "ask": 0.12}
+    shadow.tick(d, at(15, 31))
+    s = shadow.summary(d.j)
+    by = {r["rule"]: r for r in s["rules"]}
+    assert by["all"]["5m"]["trades"] >= 1 and by["both"]["5m"]["trades"] == 0
+    assert set(s["trades"][0]["skipped_by"]) == {"gap", "level", "both"}

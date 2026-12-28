@@ -166,10 +166,12 @@ class Tradier:
             data["tag"] = tag
         return self._send("POST", f"/accounts/{account}/orders", data).get("order") or {}
 
-    def timesales(self, symbol: str, start: str, end: str, interval: str = "5min") -> list[dict]:
-        """Intraday bars between two 'YYYY-MM-DD HH:MM' times (Eastern), regular session only."""
+    def timesales(self, symbol: str, start: str, end: str, interval: str = "5min",
+                  session: str = "open") -> list[dict]:
+        """Intraday bars between two 'YYYY-MM-DD HH:MM' times (Eastern). Regular session only,
+        unless session="all" (overnight and pre-market too, for the Asia/London/pre-market levels)."""
         data = self._get("/markets/timesales", symbol=symbol, interval=interval, start=start, end=end,
-                         session_filter="open")
+                         session_filter=session)
         out = []
         for b in _as_list((data.get("series") or {}).get("data")):
             try:
