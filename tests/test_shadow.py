@@ -1,5 +1,7 @@
 """Shadow test of 5-minute vs 1-minute ORB entries: records both, marks them, never places orders."""
 import datetime as dt
+
+import pytest
 import os
 import tempfile
 from zoneinfo import ZoneInfo
@@ -67,6 +69,11 @@ def at(h, m):
     return dt.datetime(2026, 12, 16, h, m, tzinfo=ET)
 
 
+@pytest.fixture(autouse=True)
+def _start(monkeypatch):
+    monkeypatch.setattr(shadow, "START", DAY)
+
+
 def test_one_minute_close_enters_before_the_five_minute_close():
     d = Desk(MD(at_minute=2))       # the 10:02 one-minute bar closes past the range
     shadow.tick(d, at(10, 3))
@@ -119,3 +126,10 @@ def test_never_places_orders():
     src = inspect.getsource(shadow)
     assert "paper" not in src.lower().replace("no orders", "") and ".place" not in src and "submit" not in src
     assert strats.build_zerodte.__defaults__[-1] == 5     # live entries still use 5-minute closes
+
+
+def test_starts_on_dec_29(monkeypatch):
+    monkeypatch.setattr(shadow, "START", "2026-12-29")
+    d = Desk(MD(at_minute=2))
+    assert shadow.tick(d, at(10, 6)) == []
+    assert d.j.db.execute("select count(*) from sqlite_master where name='shadow'").fetchone()[0] == 0

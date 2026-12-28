@@ -19,6 +19,8 @@ from .levels import ZERO_DTE, ZERO_DTE_STOP
 
 VARIANTS = {"5m": 5, "1m": 1}
 FILL = 0.02
+# Went live at 10:20 AM on Dec 28, after that day's SPY entry, so the comparison starts the next day.
+START = "2026-12-29"
 
 SCHEMA = """
 create table if not exists shadow (
@@ -140,7 +142,7 @@ def tick(desk, now) -> list[str]:
     """One step each run in market hours: mark open shadow trades, then look for new entries.
     Returns a Telegram line once a day after the 3:30 exits. Never places an order."""
     day = now.date().isoformat()
-    if (now.hour, now.minute) < (9, 31) or (now.hour, now.minute) > (16, 0):
+    if day < START or (now.hour, now.minute) < (9, 31) or (now.hour, now.minute) > (16, 0):
         return []
     db = _db(desk.j)
     out = _mark(db, desk, now)
@@ -164,7 +166,7 @@ def summary(j) -> dict:
         rs = [t["r"] for t in trades if t["variant"] == v and t["status"] == "closed"]
         tot[v] = {"trades": len(rs), "wins": sum(1 for x in rs if x > 0), "total_r": round(sum(rs), 2),
                   "avg_r": round(sum(rs) / len(rs), 3) if rs else None}
-    return {"since": "2026-12-28", "totals": tot, "trades": trades[:60]}
+    return {"since": START, "totals": tot, "trades": trades[:60]}
 
 
 def report_line(db, day) -> str | None:
