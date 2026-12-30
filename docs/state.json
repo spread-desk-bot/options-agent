@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T15:25-05:00",
+  "updated": "2026-12-30T15:30-05:00",
   "slot": "scan",
   "mode": "paper",
   "data_feed": "live",
@@ -223,17 +223,17 @@
       "realized": 0
     }
   },
-  "scanned_at": "2026-12-30T15:25-05:00",
+  "scanned_at": "2026-12-30T15:30-05:00",
   "candidates": [
     {
       "ticker": "IONQ",
       "status": "scan only",
       "bias": "neutral",
-      "iv_rank": 70.1,
+      "iv_rank": 70.0,
       "iv_source": "HV proxy",
       "em_pct": 27.9,
       "note": "Passed scanner filters",
-      "rel_volume": 1.62,
+      "rel_volume": 1.65,
       "avg_volume": 33876402.3,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -247,15 +247,15 @@
         "bear": 1,
         "range": 4,
         "range_max": 5,
-        "rsi": 57.1,
+        "rsi": 56.9,
         "adx": 16.6,
-        "rs_vs_spy": 24.3,
+        "rs_vs_spy": 24.0,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 34.28, 20d 31.64, 50d 29.88",
+            "saw": "price 34.22, 20d 31.64, 50d 29.88",
             "bull": 1,
             "bear": 0
           },
@@ -273,7 +273,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.152 (rising)",
+            "saw": "+0.148 (rising)",
             "bull": 1,
             "bear": 0
           },
@@ -285,7 +285,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+24.3% over 20 days",
+            "saw": "+24.0% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -333,7 +333,7 @@
       "iv_source": "HV proxy",
       "em_pct": 29.4,
       "note": "Passed scanner filters",
-      "rel_volume": 0.52,
+      "rel_volume": 0.53,
       "avg_volume": 37711755.95,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -349,13 +349,13 @@
         "range_max": 5,
         "rsi": 37.8,
         "adx": 42.3,
-        "rs_vs_spy": -25.7,
+        "rs_vs_spy": -25.6,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 62.32, 20d 63.31, 50d 95.14",
+            "saw": "price 62.35, 20d 63.31, 50d 95.14",
             "bull": 0,
             "bear": 1
           },
@@ -373,7 +373,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+2.620 (falling)",
+            "saw": "+2.622 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -385,7 +385,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-25.7% over 20 days",
+            "saw": "-25.6% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -426,112 +426,6 @@
       }
     },
     {
-      "ticker": "CEG",
-      "status": "scan only",
-      "bias": "neutral",
-      "iv_rank": 51.0,
-      "iv_source": "HV proxy",
-      "em_pct": 13.7,
-      "note": "Passed scanner filters",
-      "rel_volume": 0.35,
-      "avg_volume": 3785746.35,
-      "notes": {
-        "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
-        "debit": "Paused (no edge in the backtest)",
-        "butterfly": "Paused (no edge in the backtest)",
-        "options": "Paused (no edge in the backtest)"
-      },
-      "ta": {
-        "bias": "neutral",
-        "bull": 3,
-        "bear": 2,
-        "range": 4,
-        "range_max": 5,
-        "rsi": 53.5,
-        "adx": 16.2,
-        "rs_vs_spy": 7.3,
-        "candle": "bearish engulfing",
-        "sweep": null,
-        "factors": [
-          {
-            "factor": "Trend (20/50-day)",
-            "saw": "price 268.49, 20d 258.72, 50d 258.15",
-            "bull": 1,
-            "bear": 0
-          },
-          {
-            "factor": "Long-term (200-day)",
-            "saw": "below 272.04",
-            "bull": 0,
-            "bear": 1
-          },
-          {
-            "factor": "RSI",
-            "saw": "54",
-            "bull": 1,
-            "bear": 0
-          },
-          {
-            "factor": "MACD histogram",
-            "saw": "+2.667 (falling)",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Market structure",
-            "saw": "mixed swings",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Relative strength vs SPY",
-            "saw": "+7.3% over 20 days",
-            "bull": 1,
-            "bear": 0
-          },
-          {
-            "factor": "Volume confirmation",
-            "saw": "down day on 0.3x volume",
-            "bull": 0,
-            "bear": 0
-          },
-          {
-            "factor": "Candle",
-            "saw": "bearish engulfing",
-            "bull": 0,
-            "bear": 1
-          }
-        ],
-        "range_checks": [
-          {
-            "check": "ADX under 20 (no strong trend)",
-            "saw": "16",
-            "ok": true
-          },
-          {
-            "check": "RSI 40 to 60",
-            "saw": "54",
-            "ok": true
-          },
-          {
-            "check": "Bollinger Bands tight",
-            "saw": "width at 100% of its range",
-            "ok": false
-          },
-          {
-            "check": "Price near the 20-day",
-            "saw": "1.0 ATR away",
-            "ok": true
-          },
-          {
-            "check": "No trending structure",
-            "saw": "mixed swings",
-            "ok": true
-          }
-        ]
-      }
-    },
-    {
       "ticker": "COIN",
       "status": "scan only",
       "bias": "bearish",
@@ -539,7 +433,7 @@
       "iv_source": "HV proxy",
       "em_pct": 23.4,
       "note": "Passed scanner filters",
-      "rel_volume": 0.49,
+      "rel_volume": 0.5,
       "avg_volume": 10062120.95,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -561,7 +455,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 92.98, 20d 96.95, 50d 119.37",
+            "saw": "price 93.00, 20d 96.95, 50d 119.37",
             "bull": 0,
             "bear": 1
           },
@@ -579,7 +473,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+1.859 (falling)",
+            "saw": "+1.860 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -635,11 +529,11 @@
       "ticker": "IWM",
       "status": "scan only",
       "bias": "bearish",
-      "iv_rank": 38.7,
+      "iv_rank": 38.6,
       "iv_source": "HV proxy",
       "em_pct": 5.5,
       "note": "Passed scanner filters",
-      "rel_volume": 0.59,
+      "rel_volume": 0.6,
       "avg_volume": 22461369.85,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -653,7 +547,7 @@
         "bear": 5,
         "range": 1,
         "range_max": 5,
-        "rsi": 41.2,
+        "rsi": 41.3,
         "adx": 22.2,
         "rs_vs_spy": -3.5,
         "candle": null,
@@ -661,7 +555,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 262.04, 20d 267.14, 50d 271.93",
+            "saw": "price 262.10, 20d 267.14, 50d 271.93",
             "bull": 0,
             "bear": 1
           },
@@ -679,7 +573,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.285 (falling)",
+            "saw": "+0.289 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -735,10 +629,10 @@
       "ticker": "XLE",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 65.6,
+      "iv_rank": 65.5,
       "iv_source": "HV proxy",
       "em_pct": 7.3,
-      "note": "Mixed technicals (bull 2, bear 1, range 2/5)",
+      "note": "Mixed technicals (bull 3, bear 1, range 2/5)",
       "rel_volume": 0.41,
       "avg_volume": 29640651.3,
       "notes": {
@@ -749,19 +643,19 @@
       },
       "ta": {
         "bias": "mixed",
-        "bull": 2,
+        "bull": 3,
         "bear": 1,
         "range": 2,
         "range_max": 5,
-        "rsi": 55.1,
+        "rsi": 55.2,
         "adx": 18.0,
-        "rs_vs_spy": 0.5,
+        "rs_vs_spy": 0.6,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 62.59, 20d 61.14, 50d 63.13",
+            "saw": "price 62.61, 20d 61.14, 50d 63.13",
             "bull": 0,
             "bear": 0
           },
@@ -779,8 +673,8 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.489 (falling)",
-            "bull": 0,
+            "saw": "+0.491 (rising)",
+            "bull": 1,
             "bear": 0
           },
           {
@@ -791,7 +685,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+0.5% over 20 days",
+            "saw": "+0.6% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -839,7 +733,7 @@
       "iv_source": "HV proxy",
       "em_pct": 4.3,
       "note": "Mixed technicals (bull 0, bear 3, range 3/5)",
-      "rel_volume": 0.51,
+      "rel_volume": 0.52,
       "avg_volume": 2571392.45,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -853,7 +747,7 @@
         "bear": 3,
         "range": 3,
         "range_max": 5,
-        "rsi": 48.0,
+        "rsi": 48.1,
         "adx": 17.9,
         "rs_vs_spy": -0.7,
         "candle": null,
@@ -861,7 +755,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 498.71, 20d 498.34, 50d 508.15",
+            "saw": "price 498.76, 20d 498.35, 50d 508.16",
             "bull": 0,
             "bear": 0
           },
@@ -879,7 +773,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+1.769 (falling)",
+            "saw": "+1.773 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -935,7 +829,7 @@
       "ticker": "XLF",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 52.5,
+      "iv_rank": 52.3,
       "iv_source": "HV proxy",
       "em_pct": 5.3,
       "note": "Mixed technicals (bull 1, bear 2, range 3/5)",
@@ -953,15 +847,15 @@
         "bear": 2,
         "range": 3,
         "range_max": 5,
-        "rsi": 49.0,
+        "rsi": 49.2,
         "adx": 13.7,
-        "rs_vs_spy": -1.1,
+        "rs_vs_spy": -1.0,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 55.45, 20d 55.30, 50d 56.26",
+            "saw": "price 55.49, 20d 55.31, 50d 56.27",
             "bull": 0,
             "bear": 0
           },
@@ -979,7 +873,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.185 (falling)",
+            "saw": "+0.187 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -991,7 +885,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-1.1% over 20 days",
+            "saw": "-1.0% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -1020,7 +914,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "0.2 ATR away",
+            "saw": "0.3 ATR away",
             "ok": true
           },
           {
@@ -1061,7 +955,7 @@
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 729.10, 20d 722.63, 50d 736.66",
+            "saw": "price 729.13, 20d 722.63, 50d 736.66",
             "bull": 0,
             "bear": 0
           },
@@ -1079,7 +973,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+3.545 (falling)",
+            "saw": "+3.547 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1126,6 +1020,112 @@
       }
     },
     {
+      "ticker": "CEG",
+      "status": "watch",
+      "bias": "mixed",
+      "iv_rank": 49.5,
+      "iv_source": "HV proxy",
+      "em_pct": 13.7,
+      "note": "Mixed technicals (bull 3, bear 2, range 3/5)",
+      "rel_volume": 0.36,
+      "avg_volume": 3785746.35,
+      "notes": {
+        "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
+        "debit": "Paused (no edge in the backtest)",
+        "butterfly": "Paused (no edge in the backtest)",
+        "options": "Paused (no edge in the backtest)"
+      },
+      "ta": {
+        "bias": "mixed",
+        "bull": 3,
+        "bear": 2,
+        "range": 3,
+        "range_max": 5,
+        "rsi": 54.4,
+        "adx": 16.2,
+        "rs_vs_spy": 7.9,
+        "candle": "bearish engulfing",
+        "sweep": null,
+        "factors": [
+          {
+            "factor": "Trend (20/50-day)",
+            "saw": "price 270.05, 20d 258.80, 50d 258.18",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "Long-term (200-day)",
+            "saw": "below 272.05",
+            "bull": 0,
+            "bear": 1
+          },
+          {
+            "factor": "RSI",
+            "saw": "54",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "MACD histogram",
+            "saw": "+2.767 (falling)",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Market structure",
+            "saw": "mixed swings",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Relative strength vs SPY",
+            "saw": "+7.9% over 20 days",
+            "bull": 1,
+            "bear": 0
+          },
+          {
+            "factor": "Volume confirmation",
+            "saw": "down day on 0.4x volume",
+            "bull": 0,
+            "bear": 0
+          },
+          {
+            "factor": "Candle",
+            "saw": "bearish engulfing",
+            "bull": 0,
+            "bear": 1
+          }
+        ],
+        "range_checks": [
+          {
+            "check": "ADX under 20 (no strong trend)",
+            "saw": "16",
+            "ok": true
+          },
+          {
+            "check": "RSI 40 to 60",
+            "saw": "54",
+            "ok": true
+          },
+          {
+            "check": "Bollinger Bands tight",
+            "saw": "width at 100% of its range",
+            "ok": false
+          },
+          {
+            "check": "Price near the 20-day",
+            "saw": "1.1 ATR away",
+            "ok": false
+          },
+          {
+            "check": "No trending structure",
+            "saw": "mixed swings",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
       "ticker": "XLK",
       "status": "watch",
       "bias": "mixed",
@@ -1133,7 +1133,7 @@
       "iv_source": "HV proxy",
       "em_pct": 8.3,
       "note": "Mixed technicals (bull 2, bear 1, range 3/5)",
-      "rel_volume": 0.46,
+      "rel_volume": 0.48,
       "avg_volume": 11474605.9,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1173,7 +1173,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+1.272 (falling)",
+            "saw": "+1.271 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1229,7 +1229,7 @@
       "ticker": "TSLA",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 44.7,
+      "iv_rank": 44.6,
       "iv_source": "HV proxy",
       "em_pct": 15.2,
       "note": "Mixed technicals (bull 2, bear 2, range 3/5)",
@@ -1247,15 +1247,15 @@
         "bear": 2,
         "range": 3,
         "range_max": 5,
-        "rsi": 51.8,
+        "rsi": 51.5,
         "adx": 10.0,
-        "rs_vs_spy": -7.6,
+        "rs_vs_spy": -7.8,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 386.34, 20d 381.41, 50d 384.39",
+            "saw": "price 385.66, 20d 381.38, 50d 384.38",
             "bull": 0,
             "bear": 0
           },
@@ -1273,7 +1273,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+1.386 (falling)",
+            "saw": "+1.343 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1285,7 +1285,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-7.6% over 20 days",
+            "saw": "-7.8% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1347,15 +1347,15 @@
         "bear": 0,
         "range": 3,
         "range_max": 5,
-        "rsi": 50.4,
+        "rsi": 50.3,
         "adx": 13.4,
-        "rs_vs_spy": 3.4,
+        "rs_vs_spy": 3.3,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 473.21, 20d 459.75, 50d 481.55",
+            "saw": "price 473.00, 20d 459.73, 50d 481.55",
             "bull": 0,
             "bear": 0
           },
@@ -1373,7 +1373,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+4.971 (falling)",
+            "saw": "+4.958 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1385,7 +1385,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+3.4% over 20 days",
+            "saw": "+3.3% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -1429,11 +1429,11 @@
       "ticker": "QQQ",
       "status": "watch",
       "bias": "mixed",
-      "iv_rank": 43.5,
+      "iv_rank": 43.6,
       "iv_source": "HV proxy",
       "em_pct": 6.5,
       "note": "Mixed technicals (bull 2, bear 1, range 3/5)",
-      "rel_volume": 0.5,
+      "rel_volume": 0.51,
       "avg_volume": 42605593.4,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1449,13 +1449,13 @@
         "range_max": 5,
         "rsi": 51.5,
         "adx": 16.8,
-        "rs_vs_spy": 1.2,
+        "rs_vs_spy": 1.1,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 668.71, 20d 659.18, 50d 670.16",
+            "saw": "price 668.66, 20d 659.17, 50d 670.16",
             "bull": 0,
             "bear": 0
           },
@@ -1473,7 +1473,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+3.777 (falling)",
+            "saw": "+3.774 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1485,7 +1485,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+1.2% over 20 days",
+            "saw": "+1.1% over 20 days",
             "bull": 0,
             "bear": 0
           },
@@ -1533,7 +1533,7 @@
       "iv_source": "HV proxy",
       "em_pct": 15.8,
       "note": "Sideways but IV not high enough for a condor",
-      "rel_volume": 0.46,
+      "rel_volume": 0.47,
       "avg_volume": 253813604.0,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1547,15 +1547,15 @@
         "bear": 3,
         "range": 4,
         "range_max": 5,
-        "rsi": 43.6,
+        "rsi": 43.5,
         "adx": 28.6,
-        "rs_vs_spy": -11.6,
+        "rs_vs_spy": -11.7,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 136.32, 20d 135.51, 50d 162.61",
+            "saw": "price 136.22, 20d 135.50, 50d 162.60",
             "bull": 0,
             "bear": 0
           },
@@ -1573,7 +1573,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+2.934 (falling)",
+            "saw": "+2.928 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1585,7 +1585,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-11.6% over 20 days",
+            "saw": "-11.7% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1629,11 +1629,11 @@
       "ticker": "RIOT",
       "status": "watch",
       "bias": "neutral",
-      "iv_rank": 35.7,
+      "iv_rank": 35.4,
       "iv_source": "HV proxy",
       "em_pct": 25.1,
       "note": "Sideways but IV not high enough for a condor",
-      "rel_volume": 0.59,
+      "rel_volume": 0.6,
       "avg_volume": 14677498.9,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1647,15 +1647,15 @@
         "bear": 4,
         "range": 5,
         "range_max": 5,
-        "rsi": 46.3,
+        "rsi": 46.5,
         "adx": 7.4,
-        "rs_vs_spy": -14.1,
+        "rs_vs_spy": -13.9,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 16.82, 20d 17.79, 50d 16.62",
+            "saw": "price 16.86, 20d 17.79, 50d 16.62",
             "bull": 0,
             "bear": 0
           },
@@ -1673,7 +1673,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "-0.061 (falling)",
+            "saw": "-0.058 (falling)",
             "bull": 0,
             "bear": 1
           },
@@ -1685,7 +1685,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-14.1% over 20 days",
+            "saw": "-13.9% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1714,7 +1714,7 @@
           },
           {
             "check": "Price near the 20-day",
-            "saw": "0.8 ATR away",
+            "saw": "0.7 ATR away",
             "ok": true
           },
           {
@@ -1729,11 +1729,11 @@
       "ticker": "OKLO",
       "status": "watch",
       "bias": "neutral",
-      "iv_rank": 34.2,
+      "iv_rank": 34.0,
       "iv_source": "HV proxy",
       "em_pct": 27.2,
       "note": "Sideways but IV not high enough for a condor",
-      "rel_volume": 0.72,
+      "rel_volume": 0.73,
       "avg_volume": 8749212.15,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1747,15 +1747,15 @@
         "bear": 4,
         "range": 4,
         "range_max": 5,
-        "rsi": 41.6,
+        "rsi": 41.8,
         "adx": 17.3,
-        "rs_vs_spy": -15.5,
+        "rs_vs_spy": -15.4,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 19.16, 20d 19.98, 50d 22.23",
+            "saw": "price 19.20, 20d 19.98, 50d 22.23",
             "bull": 0,
             "bear": 1
           },
@@ -1773,7 +1773,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.252 (falling)",
+            "saw": "+0.254 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1785,7 +1785,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-15.5% over 20 days",
+            "saw": "-15.4% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -1833,7 +1833,7 @@
       "iv_source": "HV proxy",
       "em_pct": 25.9,
       "note": "IV too low to sell",
-      "rel_volume": 0.37,
+      "rel_volume": 0.38,
       "avg_volume": 29336323.95,
       "notes": {
         "credit": "Only the QQQ/IWM bear call setup trades credit spreads now",
@@ -1849,7 +1849,7 @@
         "range_max": 5,
         "rsi": 51.3,
         "adx": 17.5,
-        "rs_vs_spy": 2.9,
+        "rs_vs_spy": 3.0,
         "candle": null,
         "sweep": null,
         "factors": [
@@ -1885,7 +1885,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+2.9% over 20 days",
+            "saw": "+3.0% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -1947,15 +1947,15 @@
         "bear": 0,
         "range": 2,
         "range_max": 5,
-        "rsi": 69.8,
+        "rsi": 69.9,
         "adx": 24.4,
-        "rs_vs_spy": 18.4,
+        "rs_vs_spy": 18.5,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 211.40, 20d 192.30, 50d 181.50",
+            "saw": "price 211.53, 20d 192.31, 50d 181.50",
             "bull": 1,
             "bear": 0
           },
@@ -1973,7 +1973,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+2.166 (falling)",
+            "saw": "+2.175 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -1985,7 +1985,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+18.4% over 20 days",
+            "saw": "+18.5% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -2039,7 +2039,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.72,
+      "rel_volume": 0.73,
       "avg_volume": 24022853.9,
       "notes": {},
       "ta": {
@@ -2050,7 +2050,7 @@
         "range_max": 5,
         "rsi": 48.5,
         "adx": 16.5,
-        "rs_vs_spy": 7.2,
+        "rs_vs_spy": 7.3,
         "candle": null,
         "sweep": null,
         "factors": [
@@ -2086,7 +2086,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+7.2% over 20 days",
+            "saw": "+7.3% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -2134,7 +2134,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.56,
+      "rel_volume": 0.57,
       "avg_volume": 34449748.6,
       "notes": {},
       "ta": {
@@ -2143,15 +2143,15 @@
         "bear": 4,
         "range": 2,
         "range_max": 5,
-        "rsi": 39.5,
+        "rsi": 39.6,
         "adx": 21.7,
-        "rs_vs_spy": -26.5,
+        "rs_vs_spy": -26.3,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 4.45, 20d 4.89, 50d 5.92",
+            "saw": "price 4.46, 20d 4.89, 50d 5.92",
             "bull": 0,
             "bear": 1
           },
@@ -2169,7 +2169,7 @@
           },
           {
             "factor": "MACD histogram",
-            "saw": "+0.086 (falling)",
+            "saw": "+0.087 (falling)",
             "bull": 0,
             "bear": 0
           },
@@ -2181,7 +2181,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "-26.5% over 20 days",
+            "saw": "-26.3% over 20 days",
             "bull": 0,
             "bear": 1
           },
@@ -2229,7 +2229,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.57,
+      "rel_volume": 0.58,
       "avg_volume": 33988737.05,
       "notes": {},
       "ta": {
@@ -2324,7 +2324,7 @@
       "iv_source": "-",
       "em_pct": null,
       "note": "Price under $15",
-      "rel_volume": 0.61,
+      "rel_volume": 0.62,
       "avg_volume": 31927143.85,
       "notes": {},
       "ta": {
@@ -2333,15 +2333,15 @@
         "bear": 1,
         "range": 3,
         "range_max": 5,
-        "rsi": 52.2,
+        "rsi": 52.1,
         "adx": 16.6,
-        "rs_vs_spy": 2.8,
+        "rs_vs_spy": 2.7,
         "candle": null,
         "sweep": null,
         "factors": [
           {
             "factor": "Trend (20/50-day)",
-            "saw": "price 12.64, 20d 12.26, 50d 12.30",
+            "saw": "price 12.63, 20d 12.26, 50d 12.30",
             "bull": 0,
             "bear": 0
           },
@@ -2371,7 +2371,7 @@
           },
           {
             "factor": "Relative strength vs SPY",
-            "saw": "+2.8% over 20 days",
+            "saw": "+2.7% over 20 days",
             "bull": 1,
             "bear": 0
           },
@@ -2556,13 +2556,53 @@
   },
   "swing": {
     "date": "2026-12-30",
-    "notes": {},
-    "detail": {}
+    "notes": {
+      "SPY": "Below its 200-day average (738.04), no bullish swing",
+      "QQQ": "Below its 200-day average (689.71), no bullish swing"
+    },
+    "detail": {
+      "SPY": {
+        "price": 729.03,
+        "sma50": 736.66,
+        "sma200": 738.04,
+        "rsi2": 0,
+        "high20": 740.23,
+        "at": "3:30 PM"
+      },
+      "QQQ": {
+        "price": 668.57,
+        "sma50": 670.16,
+        "sma200": 689.71,
+        "rsi2": 0,
+        "high20": 680.84,
+        "at": "3:30 PM"
+      }
+    }
   },
   "bear": {
     "date": "2026-12-30",
-    "notes": {},
-    "detail": {}
+    "notes": {
+      "QQQ": "Downtrend, but not overbought (2-day RSI 0, needs over 90)",
+      "IWM": "Downtrend, but not overbought (2-day RSI 0, needs over 90)"
+    },
+    "detail": {
+      "QQQ": {
+        "price": 668.57,
+        "sma50": 670.16,
+        "sma200": 689.71,
+        "rsi2": 0,
+        "high20": 680.84,
+        "at": "3:30 PM"
+      },
+      "IWM": {
+        "price": 262.08,
+        "sma50": 271.93,
+        "sma200": 280.64,
+        "rsi2": 0,
+        "high20": 276.97,
+        "at": "3:30 PM"
+      }
+    }
   },
   "active_sleeves": [
     "credit",
@@ -4119,6 +4159,26 @@
       ],
       [
         "15:25",
+        694.74
+      ],
+      [
+        "15:26",
+        694.74
+      ],
+      [
+        "15:27",
+        694.74
+      ],
+      [
+        "15:28",
+        694.74
+      ],
+      [
+        "15:29",
+        694.74
+      ],
+      [
+        "15:30",
         694.74
       ]
     ]
