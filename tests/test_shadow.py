@@ -79,6 +79,7 @@ def at(h, m):
 @pytest.fixture(autouse=True)
 def _start(monkeypatch):
     monkeypatch.setattr(shadow, "START", DAY)
+    monkeypatch.setattr(shadow, "VARIANT_START", {})
 
 
 def test_one_minute_close_enters_before_the_five_minute_close():
@@ -88,9 +89,10 @@ def test_one_minute_close_enters_before_the_five_minute_close():
     assert "1m" in got and "5m" not in got       # the 10:00-10:05 five-minute bar hasn't closed yet
     shadow.tick(d, at(10, 6))
     got = {r[0]: r[1] for r in d.j.db.execute("select variant, entry_at from shadow where ticker='SPY'")}
-    assert set(got) == {"1m", "5m"} and got["1m"] < got["5m"]
+    assert {"1m", "5m"} <= set(got) and got["1m"] < got["5m"]
     shadow.tick(d, at(10, 7))                    # one entry per version per day
-    assert d.j.db.execute("select count(*) from shadow where ticker='SPY'").fetchone()[0] == 2
+    n = d.j.db.execute("select count(*) from shadow where ticker='SPY'").fetchone()[0]
+    assert n == 3                                # 5-minute, 1-minute, 5-minute with the 5-day trend
 
 
 def test_exits_follow_the_live_spread_rules():
@@ -157,3 +159,22 @@ def test_gap_and_level_tags_and_rule_totals():
     by = {r["rule"]: r for r in s["rules"]}
     assert by["all"]["5m"]["trades"] >= 1 and by["both"]["5m"]["trades"] == 0
     assert set(s["trades"][0]["skipped_by"]) == {"gap", "level", "both"}
+
+
+def test_five_day_trend_version_takes_what_the_20_day_check_skips():
+    md = MD(at_minute=2)
+    d0 = dt.date(2026, 11, 10)
+    closes = [620.0] * 25 + [590.0, 592.0, 594.0, 596.0, 598.0]   # under the 20-day average, over the 5-day
+    md.daily_history = lambda tk, days=60: [{"date": (d0 + dt.timedelta(days=i)).isoformat(), "close": c,
+                                             "high": c + 1, "low": c - 1} for i, c in enumerate(closes)]
+    d = Desk(md)
+    shadow.tick(d, at(10, 6))
+    got = {r[0] for r in d.j.db.execute("select variant from shadow where ticker='SPY'")}
+    assert got == {"5d"}
+
+
+def test_five_day_version_starts_jan_2(monkeypatch):
+    monkeypatch.setattr(shadow, "VARIANT_START", {"5d": "2027-01-02"})
+    d = Desk(MD(at_minute=2))
+    shadow.tick(d, at(10, 6))
+    assert {r[0] for r in d.j.db.execute("select variant from shadow")} == {"5m", "1m"}

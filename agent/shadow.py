@@ -25,7 +25,12 @@ import json
 from . import momentum, session, strats
 from .levels import ZERO_DTE, ZERO_DTE_STOP
 
-VARIANTS = {"5m": 5, "1m": 1}
+# version -> (bar minutes, daily trend average in days). "5d" is the live entry with a faster daily
+# trend check (5-day average instead of 20): in the Dec 31 replay of 50 days it took 44 trades for
+# +15.4R vs 36 for +13.7R, positive in both halves, and caught Dec 30's QQQ drop.
+VARIANTS = {"5m": (5, 20), "1m": (1, 20), "5d": (5, 5)}
+VARIANT_START = {"5d": "2027-01-02"}   # added midday Dec 31: start on a clean day
+VARIANT_LABEL = {"5m": "5-minute", "1m": "1-minute", "5d": "5-minute, 5-day trend"}
 FILL = 0.02
 # Went live at 10:20 AM on Dec 28, after that day's SPY entry, so the comparison starts the next day.
 START = "2026-12-29"
@@ -97,17 +102,21 @@ def _tags(lv, bars_today, price, bull):
 
 
 def _inputs(desk, tk, now, day):
-    key = f"orb_daily2:{day}:{tk}"
+    key = f"orb_daily3:{day}:{tk}"
     cached = desk.j.get(key)
     if cached is None:
-        dc, da = strats.daily_numbers(desk.md.daily_history(tk, days=60), day)
-        desk.j.set(key, json.dumps([dc, da]))
+        hist = desk.md.daily_history(tk, days=60)
+        dc, da = strats.daily_numbers(hist, day)
+        closes = [float(b["close"]) for b in hist if str(b.get("date", ""))[:10] < day]
+        da5 = sum(closes[-5:]) / 5 if len(closes) >= 5 else None
+        desk.j.set(key, json.dumps([dc, da, da5]))
     else:
-        dc, da = json.loads(cached)
+        dc, da, da5 = json.loads(cached)
     start = (now - dt.timedelta(days=6)).strftime("%Y-%m-%d") + " 09:30"
     b15 = desk.md.timesales(tk, start, f"{day} {now:%H:%M}", interval="15min")
     mc, me = strats.m15_numbers(b15, now)
-    return {"up": None if dc is None else dc > da, "m15": None if mc is None else mc > me,
+    return {"up": None if dc is None else dc > da, "up5": None if dc is None or da5 is None else dc > da5,
+            "m15": None if mc is None else mc > me,
             "ctx": {"daily_close": dc, "daily_avg": da, "m15_close": mc, "m15_ema": me},
             "price": desk.price(tk)}
 
@@ -169,21 +178,25 @@ def _enter(db, desk, now, day):
         if not (w[0] <= (now.hour, now.minute) <= w[1]):
             continue
         have = {r[0] for r in db.execute("select variant from shadow where day=? and ticker=?", (day, tk))}
-        todo = [v for v in VARIANTS if v not in have]
+        todo = [v for v in VARIANTS if v not in have and day >= VARIANT_START.get(v, START)]
         if not todo or day not in (desk.md.expirations(tk) or []):
             continue
         inp = _inputs(desk, tk, now, day)
         chain = None
+        fetched = {}
         for var in todo:
-            n = VARIANTS[var]
-            bars = desk.md.timesales(tk, f"{day} 09:30", f"{day} {now:%H:%M}",
-                                     interval="5min" if n == 5 else "1min")
+            n, avg = VARIANTS[var]
+            if n not in fetched:
+                fetched[n] = desk.md.timesales(tk, f"{day} 09:30", f"{day} {now:%H:%M}",
+                                               interval="5min" if n == 5 else "1min")
+            bars = fetched[n]
+            up = inp["up"] if avg == 20 else inp["up5"]
             if chain is None:
                 hi, lo, vwap, done = momentum.opening_range(bars)
                 if hi is None:
                     continue
                 chain = desk.md.chain(tk, day)
-            t, why = strats.build_zerodte(tk, inp["price"], bars, inp["up"], inp["m15"], chain, day, 10_000, now,
+            t, why = strats.build_zerodte(tk, inp["price"], bars, up, inp["m15"], chain, day, 10_000, now,
                                           ctx=inp["ctx"], bar_minutes=n)
             if not t:
                 continue
@@ -239,7 +252,7 @@ def summary(j) -> dict:
              for k, (lab, keep) in RULES.items()]
     for t in trades:
         t["skipped_by"] = [k for k, (_, keep) in RULES.items() if k != "all" and not keep(t)]
-    return {"since": START, "totals": tot, "rules": rules, "trades": trades[:60]}
+    return {"since": START, "variants": VARIANT_LABEL, "totals": tot, "rules": rules, "trades": trades[:60]}
 
 
 def report_line(db, day) -> str | None:
@@ -251,14 +264,14 @@ def report_line(db, day) -> str | None:
     for tk in ("SPY", "QQQ"):
         got = {v: (r, at) for (t, v, r, at) in rows if t == tk}
         if got:
-            bits = [f"{v.replace('m', '-min')} {got[v][0]:+.2f}R ({got[v][1][11:16]})" if v in got else
-                    f"{v.replace('m', '-min')} no entry" for v in VARIANTS]
+            bits = [f"{VARIANT_LABEL[v]} {got[v][0]:+.2f}R ({got[v][1][11:16]})" if v in got else
+                    f"{VARIANT_LABEL[v]} no entry" for v in VARIANTS]
             parts.append(f"{tk}: " + ", ".join(bits))
     tot = db.execute("select variant, round(sum(r), 2), count(*) from shadow where status='closed' "
                      "group by variant").fetchall()
-    run = ", ".join(f"{v.replace('m', '-min')} {s:+.2f}R over {n}" for v, s, n in tot)
+    run = ", ".join(f"{VARIANT_LABEL.get(v, v)} {s:+.2f}R over {n}" for v, s, n in tot)
     tags = db.execute("select ticker, gap, room from shadow where day=? and variant='5m'", (day,)).fetchall()
     tag = "; ".join(f"{tk} gap {g:+.2f}%, next level {r:.2f} ranges away" for tk, g, r in tags
                     if g is not None and r is not None)
-    return ("Shadow test (no orders), 5-minute vs 1-minute entries today: " + "; ".join(parts) + f". So far: {run}."
+    return ("Shadow test (no orders) today: " + "; ".join(parts) + f". So far: {run}."
             + (f" Checks: {tag}." if tag else ""))
