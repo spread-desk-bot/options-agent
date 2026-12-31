@@ -262,12 +262,13 @@ def main_ext():
     data = {"meta": {"made": dt.datetime.utcnow().isoformat(timespec="seconds")},
             "daily": {}, "intraday": {}, "options": {}, "ext": {}}
     man = {"steps": {}}
+    data["daily"]["VIX"] = history(T, "VIX", "2025-01-01")
     for s in ("SPY", "QQQ"):
         data["daily"][s] = history(T, s, "2025-01-01")
         data["intraday"][s] = {}
-        for iv, sess in (("5min", "open"), ("15min", "open")):
+        for iv, sess, back in (("5min", "open", 56), ("15min", "open", 56), ("1min", "open", 27)):
             by = {}
-            for b in timesales(T, s, f"{(today - dt.timedelta(days=56)).isoformat()} 09:30", f"{today} 16:00", iv, sess):
+            for b in timesales(T, s, f"{(today - dt.timedelta(days=back)).isoformat()} 09:30", f"{today} 16:00", iv, sess):
                 by.setdefault(b[0][:10], []).append(b)
             data["intraday"][s][iv] = by
         by = {}
