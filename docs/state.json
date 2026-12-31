@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-31T12:02-05:00",
-  "slot": "scan",
+  "updated": "2026-12-31T12:04-05:00",
+  "slot": "fast",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
@@ -2451,21 +2451,26 @@
     },
     "detail": {
       "SPY": {
-        "price": 721.3,
+        "price": 721.51,
         "or_high": 729.1799,
         "or_low": 724.81,
-        "vwap": 724.5902,
+        "vwap": 724.5681,
         "daily_close": 729.61,
         "daily_avg": 722.6575,
         "m15_close": 721.34,
         "m15_ema": 725.7106926023114,
-        "at": "12:02 PM"
+        "at": "12:04 PM"
       }
     },
     "date": "2026-12-31"
   },
   "shadow": {
     "since": "2026-12-29",
+    "variants": {
+      "5m": "5-minute",
+      "1m": "1-minute",
+      "5d": "5-minute, 5-day trend"
+    },
     "totals": {
       "5m": {
         "trades": 0,
@@ -2474,6 +2479,12 @@
         "avg_r": null
       },
       "1m": {
+        "trades": 0,
+        "wins": 0,
+        "total_r": 0,
+        "avg_r": null
+      },
+      "5d": {
         "trades": 0,
         "wins": 0,
         "total_r": 0,
@@ -2495,6 +2506,12 @@
           "wins": 0,
           "total_r": 0,
           "avg_r": null
+        },
+        "5d": {
+          "trades": 0,
+          "wins": 0,
+          "total_r": 0,
+          "avg_r": null
         }
       },
       {
@@ -2507,6 +2524,12 @@
           "avg_r": null
         },
         "1m": {
+          "trades": 0,
+          "wins": 0,
+          "total_r": 0,
+          "avg_r": null
+        },
+        "5d": {
           "trades": 0,
           "wins": 0,
           "total_r": 0,
@@ -2527,6 +2550,12 @@
           "wins": 0,
           "total_r": 0,
           "avg_r": null
+        },
+        "5d": {
+          "trades": 0,
+          "wins": 0,
+          "total_r": 0,
+          "avg_r": null
         }
       },
       {
@@ -2539,6 +2568,12 @@
           "avg_r": null
         },
         "1m": {
+          "trades": 0,
+          "wins": 0,
+          "total_r": 0,
+          "avg_r": null
+        },
+        "5d": {
           "trades": 0,
           "wins": 0,
           "total_r": 0,
@@ -3301,6 +3336,14 @@
       ],
       [
         "12:02",
+        694.74
+      ],
+      [
+        "12:03",
+        694.74
+      ],
+      [
+        "12:04",
         694.74
       ]
     ]
