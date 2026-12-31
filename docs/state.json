@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-31T08:15-05:00",
-  "slot": "check",
+  "updated": "2026-12-31T08:30-05:00",
+  "slot": "premarket",
   "mode": "paper",
   "data_feed": "live",
   "telegram": {
     "status": "sent",
-    "message_id": 85,
+    "message_id": 86,
     "chat_type": "private",
-    "at": "2026-12-30T16:15:27-05:00"
+    "at": "2026-12-31T08:30:28-05:00"
   },
   "settings": {
     "starting_capital": 500.0,
@@ -2585,6 +2585,10 @@
       ],
       [
         "08:15",
+        694.74
+      ],
+      [
+        "08:30",
         694.74
       ]
     ]
@@ -5862,6 +5866,11 @@
   ],
   "events": [
     {
+      "at": "2026-12-31T13:30:29+00:00",
+      "agent": "Telegram",
+      "text": "Pre-market brief sent"
+    },
+    {
       "at": "2026-12-30T21:15:28+00:00",
       "agent": "Telegram",
       "text": "After-close review sent"
@@ -5980,11 +5989,6 @@
       "at": "2026-12-28T13:30:34+00:00",
       "agent": "Telegram",
       "text": "Pre-market brief sent"
-    },
-    {
-      "at": "2026-12-24T21:15:35+00:00",
-      "agent": "Telegram",
-      "text": "After-close review sent"
     }
   ]
 }
